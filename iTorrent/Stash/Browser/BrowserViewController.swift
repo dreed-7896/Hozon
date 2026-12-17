@@ -1191,10 +1191,11 @@ final class BrowserViewController: UIViewController {
             let headers = await tab.downloadHeaders(for: media, includeCookies: media.kind == .file)
             let title = tab.title.isEmpty ? media.pageTitle : tab.title
             let page = tab.url.flatMap { ["http", "https"].contains($0.scheme?.lowercased() ?? "") ? $0 : nil }
-            var poster = media.poster
-            if poster == nil { poster = await tab.pageImage() }
+            // Both the player's poster and the page's picture: the larger one becomes the thumbnail.
+            let pageImage = await tab.pageImage()
             let id = FileDownloadService.shared.add(media.url, page: tab.isPrivate ? nil : page, title: title,
-                                                    kind: media.kind == .hls ? .hls : .file, headers: headers, poster: poster)
+                                                    kind: media.kind == .hls ? .hls : .file, headers: headers,
+                                                    poster: media.poster ?? pageImage, pagePoster: pageImage)
             if id != nil {
                 UINotificationFeedbackGenerator().notificationOccurred(.success)
                 toast("Saving to Downloads", action: "View") { AppRootController.current?.showDownloads() }

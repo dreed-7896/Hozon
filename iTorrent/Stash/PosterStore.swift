@@ -2,8 +2,8 @@
 //  PosterStore.swift
 //  Drift
 //
-//  The picture a site shows for its video (the player's poster, else the page's og:image),
-//  saved when a download starts. It's the download's thumbnail in the list, the gallery and
+//  The picture a site shows for its video (the player's poster or the page's og:image, whichever
+//  is larger), saved when a download starts. It's the download's thumbnail in the list, the gallery and
 //  Files, which is usually a better picture than a frame picked from the video.
 //
 
@@ -38,24 +38,41 @@ final class PosterStore: @unchecked Sendable {
 
     /// Downloads `poster` for download `id`, sending the page as the Referer.
     func fetch(_ poster: URL, for id: UUID, headers: [String: String]? = nil) {
-        guard ["http", "https"].contains(poster.scheme?.lowercased() ?? ""), posterFile(for: id) == nil else { return }
-        var request = URLRequest(url: poster, timeoutInterval: 20)
-        for key in ["Referer", "User-Agent"] {
-            if let value = headers?[key] { request.setValue(value, forHTTPHeaderField: key) }
-        }
+        fetch([poster], for: id, headers: headers)
+    }
+
+    /// Saves the best of `candidates` (the video's poster, the page's og:image…) for download `id`:
+    /// the largest one that isn't black or blank. Sends the page as the Referer.
+    func fetch(_ candidates: [URL], for id: UUID, headers: [String: String]? = nil) {
+        var seen = Set<URL>()
+        let urls = candidates.filter { ["http", "https"].contains($0.scheme?.lowercased() ?? "") && seen.insert($0).inserted }
+        guard !urls.isEmpty, posterFile(for: id) == nil else { return }
         let destination = file(for: id)
-        URLSession.shared.dataTask(with: request) { data, response, _ in
-            guard let data, (response as? HTTPURLResponse).map({ (200..<300).contains($0.statusCode) }) ?? true,
-                  let image = UIImage(data: data), image.size.width >= 64, image.size.height >= 36 else { return }
-            let scaled = Self.downscaled(image, maxSide: 960)
-            guard let jpeg = scaled.jpegData(compressionQuality: 0.85) else { return }
+        Task.detached(priority: .utility) {
+            var best: UIImage?
+            for url in urls {
+                var request = URLRequest(url: url, timeoutInterval: 20)
+                for key in ["Referer", "User-Agent"] {
+                    if let value = headers?[key] { request.setValue(value, forHTTPHeaderField: key) }
+                }
+                guard let result = try? await URLSession.shared.data(for: request),
+                      (result.1 as? HTTPURLResponse).map({ (200..<300).contains($0.statusCode) }) ?? true,
+                      let image = UIImage(data: result.0), image.size.width >= 64, image.size.height >= 36,
+                      !ThumbnailProvider.isMostlyDark(image) else { continue }
+                if best.map({ Self.area(image) > Self.area($0) }) ?? true { best = image }
+            }
+            guard let best, let jpeg = Self.downscaled(best, maxSide: 1280).jpegData(compressionQuality: 0.88) else { return }
             try? jpeg.write(to: destination, options: .atomic)
             DispatchQueue.main.async {
                 if let download = FileDownloadService.shared.downloads.first(where: { $0.id == id }) {
                     FileDownloadService.shared.updates.send(download)
                 }
             }
-        }.resume()
+        }
+    }
+
+    private static func area(_ image: UIImage) -> CGFloat {
+        image.size.width * image.scale * image.size.height * image.scale
     }
 
     func remove(_ id: UUID) {

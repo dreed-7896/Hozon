@@ -134,7 +134,7 @@ final class FileDownloadService: NSObject, ObservableObject, URLSessionDownloadD
 
     @discardableResult
     func add(_ url: URL, page: URL? = nil, title: String? = nil, kind: FileDownload.Kind? = nil,
-             headers: [String: String]? = nil, name: String? = nil, poster: URL? = nil) -> UUID? {
+             headers: [String: String]? = nil, name: String? = nil, poster: URL? = nil, pagePoster: URL? = nil) -> UUID? {
         guard ["http", "https"].contains(url.scheme?.lowercased()), url.host != nil else { return nil }
         let kind = kind ?? (HLSDownloader.isPlaylist(url) ? .hls : nil)
         if let existing = downloads.first(where: { $0.url == url && $0.state != .completed }) {
@@ -143,7 +143,7 @@ final class FileDownloadService: NSObject, ObservableObject, URLSessionDownloadD
                 downloads[index].title = downloads[index].title ?? title
                 publish(existing.id)
             }
-            if let poster { PosterStore.shared.fetch(poster, for: existing.id, headers: headers) }
+            PosterStore.shared.fetch([poster, pagePoster].compactMap { $0 }, for: existing.id, headers: headers)
             if [.paused, .failed].contains(existing.state) { resume(existing.id) }
             DownloadQueue.shared.startPendingDownloads()
             return existing.id
@@ -153,8 +153,8 @@ final class FileDownloadService: NSObject, ObservableObject, URLSessionDownloadD
                                 page: page == url ? nil : page, title: title)
         item.kind = kind
         item.headers = headers
-        item.poster = poster
-        if let poster { PosterStore.shared.fetch(poster, for: item.id, headers: headers) }
+        item.poster = poster ?? pagePoster
+        PosterStore.shared.fetch([poster, pagePoster].compactMap { $0 }, for: item.id, headers: headers)
         if kind == .hls { item.name = HLSDownloader.fileName(title: title, url: url, fragmented: false) }
         downloads.insert(item, at: 0)
         publish(item.id)
