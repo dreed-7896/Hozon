@@ -8,8 +8,8 @@ struct SharedLink: Codable, Hashable {
 }
 
 enum SharedDownloadInbox {
-    static let group = "group.com.dreed7896.IDownloader.live-activity"
-    static let notification = "com.dreed7896.IDownloader.sharedURL"
+    static let group = "group.com.dreed7896.hozon.live-activity"
+    static let notification = "com.dreed7896.hozon.sharedURL"
     // Sideloading can replace the original group with a team-suffixed identifier.
     // Read the groups granted to this signed bundle instead of assuming the build-time ID.
     private static let signedGroups: [String] = {

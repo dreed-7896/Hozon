@@ -174,7 +174,7 @@ private extension PreferencesViewModel {
         let version = "Drift: v\(appVersion)-\(appBuild) | LibTorrent: v\(libtorrentVersion)"
         sections.append(.init(id: "version", header: %"preferences.version", footer: version, style: .insetGrouped) {
             PRButtonViewModel(with: .init(title: %"preferences.version.github", value: Just(%"common.open").eraseToAnyPublisher(), selectAction: { [unowned self] in
-                UIApplication.shared.open(.init(string: "https://github.com/dreed-7896/IDownloader")!)
+                UIApplication.shared.open(.init(string: "https://github.com/dreed-7896/hozon")!)
                 dismissSelection.send()
             }))
         })

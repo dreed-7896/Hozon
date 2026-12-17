@@ -13,7 +13,7 @@ with zipfile.ZipFile(ipa) as archive:
     if len(paths) != 1:
         raise ValueError('Expected one top-level app Info.plist')
     info = plistlib.loads(archive.read(paths[0]))
-assert info['CFBundleIdentifier'] == 'com.dreed7896.IDownloader'
+assert info['CFBundleIdentifier'] == 'com.dreed7896.hozon'
 assert info['CFBundleDisplayName'] == 'Drift'
 assert info['CFBundleName'] in ('Drift', 'Stash', 'Pulled')  # product name stays Pulled for update continuity
 version = {

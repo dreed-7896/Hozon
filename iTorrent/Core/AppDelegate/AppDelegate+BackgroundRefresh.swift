@@ -11,7 +11,7 @@ import UIKit
 extension AppDelegate {
     func registerBackgroundRefresh() {
         BGTaskScheduler.shared.register(
-            forTaskWithIdentifier: "com.dreed7896.IDownloader.refresh",
+            forTaskWithIdentifier: "com.dreed7896.hozon.refresh",
             using: nil
         ) { task in
             self.handleAppRefresh(task)
@@ -23,7 +23,7 @@ extension AppDelegate {
 
 private extension AppDelegate {
     func scheduleBackgroundRssFetch() {
-        let rssFetchTask = BGAppRefreshTaskRequest(identifier: "com.dreed7896.IDownloader.refresh")
+        let rssFetchTask = BGAppRefreshTaskRequest(identifier: "com.dreed7896.hozon.refresh")
         rssFetchTask.earliestBeginDate = nil
         do {
             try BGTaskScheduler.shared.submit(rssFetchTask)

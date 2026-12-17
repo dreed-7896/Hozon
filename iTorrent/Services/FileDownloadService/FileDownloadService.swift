@@ -67,7 +67,7 @@ struct FileDownload: Codable, Identifiable {
 /// Download bodies are streamed to disk by the system, including while suspended.
 final class FileDownloadService: NSObject, ObservableObject, URLSessionDownloadDelegate, @unchecked Sendable {
     static let shared = FileDownloadService()
-    static let sessionIdentifier = "com.dreed7896.IDownloader.files"
+    static let sessionIdentifier = "com.dreed7896.hozon.files"
     @Published private(set) var downloads: [FileDownload] = []
     let updates = PassthroughSubject<FileDownload, Never>()
     var backgroundCompletion: (() -> Void)?

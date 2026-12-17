@@ -10,7 +10,7 @@
 	<string>Drift</string>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
-		<string>com.dreed7896.IDownloader.refresh</string>
+		<string>com.dreed7896.hozon.refresh</string>
 	</array>
 	<key>CFBundleDocumentTypes</key>
 	<array>
@@ -35,7 +35,7 @@
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>CFBundleURLName</key>
-			<string>com.dreed7896.IDownloader.magnet</string>
+			<string>com.dreed7896.hozon.magnet</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>magnet</string>
@@ -45,7 +45,7 @@
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>CFBundleURLName</key>
-			<string>com.dreed7896.IDownloader.links</string>
+			<string>com.dreed7896.hozon.links</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>stash</string>

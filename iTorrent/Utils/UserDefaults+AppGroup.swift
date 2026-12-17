@@ -9,6 +9,6 @@ import Foundation
 
 extension UserDefaults {
     static var itorrentGroup: UserDefaults {
-        UserDefaults(suiteName: "group.com.dreed7896.IDownloader.live-activity") ?? .standard
+        UserDefaults(suiteName: "group.com.dreed7896.hozon.live-activity") ?? .standard
     }
 }

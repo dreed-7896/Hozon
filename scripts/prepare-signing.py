@@ -7,7 +7,7 @@ from pathlib import Path
 
 app = Path(sys.argv[1])
 root = Path(__file__).resolve().parent.parent
-group = 'group.com.dreed7896.IDownloader.live-activity'
+group = 'group.com.dreed7896.hozon.live-activity'
 
 
 def sign(bundle, entitlements=None):

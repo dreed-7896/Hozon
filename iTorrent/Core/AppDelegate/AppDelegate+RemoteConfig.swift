@@ -57,7 +57,7 @@ private extension AppDelegate {
                    let remoteURL = URL(string: remoteURI) {
                     updateURL = remoteURL
                 } else {
-                    updateURL = URL(string: "https://github.com/dreed-7896/IDownloader")!
+                    updateURL = URL(string: "https://github.com/dreed-7896/hozon")!
                 }
 
                 await UIApplication.shared.open(updateURL)
