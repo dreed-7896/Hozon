@@ -25,14 +25,14 @@ version = {
     'minOSVersion': info.get('MinimumOSVersion', '16.0'),
     'localizedDescription': 'Latest Drift build from main.',
 }
-source_url = 'https://github.com/dreed-7896/IDownloader/releases/download/nightly/source.json'
+source_url = 'https://github.com/dreed-7896/hozon/releases/download/nightly/source.json'
 app = {
     'name': 'Drift',
     'bundleIdentifier': info['CFBundleIdentifier'],
     'developerName': 'Raahat',
     'subtitle': 'A light browser that saves any video',
     'localizedDescription': 'Drift is a minimal web browser that saves the videos you watch. Play a video on any site and tap the download button to save it, including HLS streams. Tabs, private tabs, bookmarks, history and an ad blocker. The Downloads tab keeps everything from before: parallel file downloads, torrents and magnet links, sharing from other apps, Live Activities, a video gallery and a built-in player.',
-    'iconURL': 'https://raw.githubusercontent.com/dreed-7896/IDownloader/main/docs/branding/icon.png',
+    'iconURL': 'https://raw.githubusercontent.com/dreed-7896/hozon/main/docs/branding/icon.png',
     'tintColor': '3DD6A3',
     'versions': [version],
     # Compatibility fields for source readers that use the legacy app format.
@@ -50,7 +50,7 @@ source = {
     'name': 'Drift',
     'identifier': 'com.dreed7896.IDownloader.source',
     'sourceURL': source_url,
-    'website': 'https://github.com/dreed-7896/IDownloader',
+    'website': 'https://github.com/dreed-7896/hozon',
     'subtitle': 'Latest Drift builds',
     'iconURL': app['iconURL'],
     'tintColor': app['tintColor'],

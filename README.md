@@ -4,19 +4,13 @@ A downloader for iOS that saves videos, files and torrents, with a built-in brow
 
 ## Install
 
-Add the combined source in **SideStore**, **AltStore** or **LiveContainer**. It lists both Drift and Midoku:
+Add this source in **SideStore**, **AltStore** or **LiveContainer**:
 
 ```
-https://github.com/dreed-7896/Midoku/releases/download/source/apps.json
+https://github.com/dreed-7896/hozon/releases/download/nightly/source.json
 ```
 
-The Drift-only source still works:
-
-```
-https://github.com/dreed-7896/IDownloader/releases/download/nightly/source.json
-```
-
-Every successful build on `main` publishes a new IPA; the combined source picks it up within 30 minutes. iOS/iPadOS 16 or later is required. Updating from Stash keeps your downloads and settings.
+Every successful build on `main` publishes a new IPA to it. iOS/iPadOS 16 or later is required. Updating from Stash keeps your downloads and settings.
 
 ## Downloads (home)
 
@@ -88,8 +82,8 @@ iOS lets a share extension open its app only through a workaround. If iOS refuse
 Clone with submodules:
 
 ```sh
-git clone --recurse-submodules https://github.com/dreed-7896/IDownloader.git
-cd IDownloader
+git clone --recurse-submodules https://github.com/dreed-7896/hozon.git
+cd hozon
 brew install boost
 ./Submodules/LibTorrent-Swift/make.sh
 open iTorrent.xcworkspace
@@ -97,7 +91,7 @@ open iTorrent.xcworkspace
 
 All work is committed and pushed directly to `main`; no other branches are created (see `CLAUDE.md`).
 
-Use Xcode 26.6 and the `iTorrent` scheme. The inherited workspace and target names are retained as internal build identifiers. The installed app is named `Drift` (formerly Stash) (the built product is still `Pulled.app`). Its existing bundle identity (`com.dreed7896.IDownloader`), App Group, and background session identifiers are retained so updates preserve downloads, settings, sharing, and Live Activities. The repository and source URL stay stable.
+Use Xcode 26.6 and the `iTorrent` scheme. The inherited workspace and target names are retained as internal build identifiers. The installed app is named `Drift` (formerly Stash) (the built product is still `Pulled.app`). Its existing bundle identity (`com.dreed7896.IDownloader`), App Group, and background session identifiers are retained so updates preserve downloads, settings, sharing, and Live Activities. The repository was renamed from IDownloader to hozon; the old source URL redirects to the new one.
 
 The **Build and publish Stash** workflow (the IPA is still named `Stash.ipa`) builds each push to `main` and publishes it. Each build gets its own version (`1.0.<run number>`) and permanent release download URL. The source metadata reads the version, bundle identifier, minimum iOS version, and size from the actual packaged IPA.
 
