@@ -1,6 +1,6 @@
 //
 //  BrowserStore.swift
-//  Drift
+//  Hozon
 //
 //  Bookmarks, history, search engine, open tabs and browser switches, kept in UserDefaults.
 //
@@ -74,7 +74,7 @@ final class BrowserStore: ObservableObject {
     @Published var autoClearMinutes: Int { didSet { defaults.set(autoClearMinutes, forKey: "browser.autoClearMinutes") } }
     /// Auto-clear also closes the open tabs.
     @Published var autoClearClosesTabs: Bool { didSet { defaults.set(autoClearClosesTabs, forKey: "browser.autoClearClosesTabs") } }
-    /// Videos played on web pages open in Drift's own player.
+    /// Videos played on web pages open in Hozon's own player.
     @Published var opensVideosInPlayer: Bool { didSet { defaults.set(opensVideosInPlayer, forKey: "browser.opensVideosInPlayer") } }
     /// Sites where the ad blocker is off.
     @Published var adBlockAllowlist: [String] { didSet { save(adBlockAllowlist, "browser.adBlockAllowlist") } }

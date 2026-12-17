@@ -14,8 +14,8 @@ with zipfile.ZipFile(ipa) as archive:
         raise ValueError('Expected one top-level app Info.plist')
     info = plistlib.loads(archive.read(paths[0]))
 assert info['CFBundleIdentifier'] == 'com.dreed7896.hozon'
-assert info['CFBundleDisplayName'] == 'Drift'
-assert info['CFBundleName'] in ('Drift', 'Stash', 'Pulled')  # product name stays Pulled for update continuity
+assert info['CFBundleDisplayName'] == 'Hozon'
+assert info['CFBundleName'] in ('Hozon', 'Stash', 'Pulled')  # product name stays Pulled for update continuity
 version = {
     'version': info['CFBundleShortVersionString'],
     'buildVersion': info['CFBundleVersion'],
@@ -23,15 +23,15 @@ version = {
     'downloadURL': download_url,
     'size': Path(ipa).stat().st_size,
     'minOSVersion': info.get('MinimumOSVersion', '16.0'),
-    'localizedDescription': 'Latest Drift build from main.',
+    'localizedDescription': 'Latest Hozon build from main.',
 }
 source_url = 'https://github.com/dreed-7896/hozon/releases/download/nightly/source.json'
 app = {
-    'name': 'Drift',
+    'name': 'Hozon',
     'bundleIdentifier': info['CFBundleIdentifier'],
     'developerName': 'Raahat',
     'subtitle': 'A light browser that saves any video',
-    'localizedDescription': 'Drift is a minimal web browser that saves the videos you watch. Play a video on any site and tap the download button to save it, including HLS streams. Tabs, private tabs, bookmarks, history and an ad blocker. The Downloads tab keeps everything from before: parallel file downloads, torrents and magnet links, sharing from other apps, Live Activities, a video gallery and a built-in player.',
+    'localizedDescription': 'Hozon is a minimal web browser that saves the videos you watch. Play a video on any site and tap the download button to save it, including HLS streams. Tabs, private tabs, bookmarks, history and an ad blocker. The Downloads tab keeps everything from before: parallel file downloads, torrents and magnet links, sharing from other apps, Live Activities, a video gallery and a built-in player.',
     'iconURL': 'https://raw.githubusercontent.com/dreed-7896/hozon/main/docs/branding/icon.png',
     'tintColor': '3DD6A3',
     'versions': [version],
@@ -47,15 +47,15 @@ app = {
     },
 }
 source = {
-    'name': 'Drift',
+    'name': 'Hozon',
     'identifier': 'com.dreed7896.IDownloader.source',
     'sourceURL': source_url,
     'website': 'https://github.com/dreed-7896/hozon',
-    'subtitle': 'Latest Drift builds',
+    'subtitle': 'Latest Hozon builds',
     'iconURL': app['iconURL'],
     'tintColor': app['tintColor'],
     'apps': [app],
     'news': [],
 }
 Path(output).write_text(json.dumps(source, indent=2) + '\n')
-print(f"Published source metadata for Drift {version['version']} ({version['buildVersion']})")
+print(f"Published source metadata for Hozon {version['version']} ({version['buildVersion']})")

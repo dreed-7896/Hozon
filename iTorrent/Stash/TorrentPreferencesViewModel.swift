@@ -1,6 +1,6 @@
 //
 //  TorrentPreferencesViewModel.swift
-//  Drift
+//  Hozon
 //
 //  Settings that only matter for torrents, on their own page: seeding, upload speed and the
 //  torrent network (proxy, trackers, connection).

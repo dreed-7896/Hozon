@@ -1,6 +1,6 @@
 //
 //  SiteIcon.swift
-//  Drift
+//  Hozon
 //
 //  Thumbnails for favorites, bookmarks and history: the site's own icon (the one the page
 //  declares, else its apple-touch-icon, else a favicon service), cached on disk by host.
@@ -119,7 +119,7 @@ struct SiteIcon: View {
 /// when you visit it again, so their tiles show the page itself.
 final class PageSnapshotStore {
     static let shared = PageSnapshotStore()
-    static let updated = Notification.Name("DriftPageSnapshotUpdated")
+    static let updated = Notification.Name("HozonPageSnapshotUpdated")
 
     private let memory = NSCache<NSString, UIImage>()
     private let directory: URL = {

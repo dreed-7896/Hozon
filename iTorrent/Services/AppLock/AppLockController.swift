@@ -125,12 +125,12 @@ final class AppLockController {
         context.localizedCancelTitle = "Cancel"
         var error: NSError?
         guard context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else {
-            (coverWindow?.rootViewController as? LockScreenViewController)?.showError(error?.localizedDescription ?? "Set a device passcode to unlock Drift.")
+            (coverWindow?.rootViewController as? LockScreenViewController)?.showError(error?.localizedDescription ?? "Set a device passcode to unlock Hozon.")
             return
         }
         self.context = context
         authenticationInProgress = true
-        context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Unlock Drift to access your downloads.") { [weak self] success, error in
+        context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Unlock Hozon to access your downloads.") { [weak self] success, error in
             Task { @MainActor [weak self] in
                 guard let self, self.context === context else { return }
                 self.context = nil
@@ -162,7 +162,7 @@ private final class LockScreenViewController: UIViewController {
         icon.tintColor = .secondaryLabel
         icon.heightAnchor.constraint(equalToConstant: 64).isActive = true
         let title = UILabel()
-        title.text = "Drift is locked"
+        title.text = "Hozon is locked"
         title.font = .preferredFont(forTextStyle: .title2)
         title.textAlignment = .center
         detail.text = "Authenticate to access your downloads and files."
@@ -257,7 +257,7 @@ final class AppLockSettingsViewController: UITableViewController, ToolbarHidingP
         authenticating = true
         tableView.reloadData()
         NotificationCenter.default.post(name: .appLockConfigurationAuthentication, object: true)
-        context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: enabled ? "Enable app lock for Drift." : "Turn off app lock for Drift.") { [weak self] success, error in
+        context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: enabled ? "Enable app lock for Hozon." : "Turn off app lock for Hozon.") { [weak self] success, error in
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 self.authenticating = false

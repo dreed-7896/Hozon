@@ -1,6 +1,6 @@
 //
 //  AccentIcon.swift
-//  Drift
+//  Hozon
 //
 //  The app icon follows the accent: each preset color in Settings has a copy of the icon with
 //  the card in that color (AppIcon-Blue and so on in the asset catalog). The default green and

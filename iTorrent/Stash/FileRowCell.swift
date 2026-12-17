@@ -1,6 +1,6 @@
 //
 //  FileRowCell.swift
-//  Drift
+//  Hozon
 //
 //  File list row: a rounded thumbnail (or a tinted file-type tile), the name and a meta line.
 //  Also the section header and the empty state used by the Files and Videos screens.

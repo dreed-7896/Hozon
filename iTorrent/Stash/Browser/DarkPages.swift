@@ -1,6 +1,6 @@
 //
 //  DarkPages.swift
-//  Drift
+//  Hozon
 //
 //  Dark pages done properly: no inverting. The web view asks sites for their own dark theme
 //  (prefers-color-scheme), and pages that have none get their colors remapped: light
@@ -13,12 +13,12 @@
 import Foundation
 
 enum DarkPages {
-    /// Defines `window.__driftDark` (enable/disable). Safe to run more than once.
+    /// Defines `window.__hozonDark` (enable/disable). Safe to run more than once.
     static let source = #"""
     (function () {
-      if (window.__driftDark) { return; }
+      if (window.__hozonDark) { return; }
       var api = {};
-      window.__driftDark = api;
+      window.__hozonDark = api;
       var on = false, gen = 0, styles = [], inline = [], sheets = new WeakSet(), cache = new Map();
       var probe = null, observer = null, timer = null, rescan = null, queue = [], native = false;
 
@@ -28,13 +28,13 @@ enum DarkPages {
         if (el) { return; }
         el = document.createElement("style");
         el.id = id;
-        el.setAttribute("data-drift", "1");
+        el.setAttribute("data-hozon", "1");
         el.textContent = text;
         (document.head || document.documentElement).appendChild(el);
       }
-      function base(add) { css("drift-dark-base", ":root{color-scheme:dark!important}", add); }
+      function base(add) { css("hozon-dark-base", ":root{color-scheme:dark!important}", add); }
       // Until the page is checked it stays dark, so it doesn't flash white.
-      function shield(add) { css("drift-dark-shield", "html,body{background-color:#151517!important}", add); }
+      function shield(add) { css("hozon-dark-shield", "html,body{background-color:#151517!important}", add); }
 
       // MARK: colors
       function alpha(v) {
@@ -60,7 +60,7 @@ enum DarkPages {
         if (m) { result = [+m[1], +m[2], +m[3], alpha(m[4])]; }
         else if (/^#[0-9a-f]{3,8}$/.test(low)) { result = hex(low); }
         else if (document.documentElement) {
-          if (!probe) { probe = document.createElement("i"); probe.style.display = "none"; probe.setAttribute("data-drift", "1"); }
+          if (!probe) { probe = document.createElement("i"); probe.style.display = "none"; probe.setAttribute("data-hozon", "1"); }
           if (!probe.isConnected) { document.documentElement.appendChild(probe); }
           probe.style.color = "";
           probe.style.color = value;
@@ -190,7 +190,7 @@ enum DarkPages {
       function add(text) {
         if (!text) { return; }
         var el = document.createElement("style");
-        el.setAttribute("data-drift", "1");
+        el.setAttribute("data-hozon", "1");
         el.textContent = text;
         document.documentElement.appendChild(el);
         styles.push(el);
@@ -212,7 +212,7 @@ enum DarkPages {
       function sheet(s) {
         if (!s || sheets.has(s)) { return; }
         var owner = s.ownerNode;
-        if (owner && owner.getAttribute && owner.getAttribute("data-drift")) { return; }
+        if (owner && owner.getAttribute && owner.getAttribute("data-hozon")) { return; }
         var list = null;
         try { list = s.cssRules; } catch (e) { list = null; }
         if (!list) {
@@ -244,8 +244,8 @@ enum DarkPages {
             var list = [r];
             if (r.querySelectorAll) { list = list.concat(Array.prototype.slice.call(r.querySelectorAll("*"), 0, 4000)); }
             list.forEach(function (el) {
-              if (el.nodeType !== 1 || el.__driftGen === gen || skipTags.test(el.tagName)) { return; }
-              el.__driftGen = gen;
+              if (el.nodeType !== 1 || el.__hozonGen === gen || skipTags.test(el.tagName)) { return; }
+              el.__hozonGen = gen;
               var cs = getComputedStyle(el);
               var bg = parse(cs.backgroundColor);
               if (bg && bg[3] > 0.3 && lum(bg) > 0.55) { writes.push([el, "background-color", fmt(shift(bg, "bg"))]); }
@@ -284,7 +284,7 @@ enum DarkPages {
           observer = new MutationObserver(function (records) {
             records.forEach(function (record) {
               record.addedNodes.forEach(function (node) {
-                if (node.nodeType !== 1 || (node.getAttribute && node.getAttribute("data-drift"))) { return; }
+                if (node.nodeType !== 1 || (node.getAttribute && node.getAttribute("data-hozon"))) { return; }
                 if (node.tagName === "STYLE" || node.tagName === "LINK") {
                   if (node.sheet) { sheet(node.sheet); }
                   node.addEventListener("load", function () { sheet(node.sheet); }, { once: true });
@@ -344,9 +344,9 @@ enum DarkPages {
 
     /// Script that turns dark pages on or off in a page that's already open.
     static func toggle(_ enabled: Bool) -> String {
-        source + (enabled ? "\nwindow.__driftDark.enable();" : "\nwindow.__driftDark && window.__driftDark.disable();")
+        source + (enabled ? "\nwindow.__hozonDark.enable();" : "\nwindow.__hozonDark && window.__hozonDark.disable();")
     }
 
     /// Injected at document start while dark pages are on.
-    static var startScript: String { source + "\nwindow.__driftDark.enable();" }
+    static var startScript: String { source + "\nwindow.__hozonDark.enable();" }
 }

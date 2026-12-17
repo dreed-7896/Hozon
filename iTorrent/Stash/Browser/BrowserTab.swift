@@ -1,6 +1,6 @@
 //
 //  BrowserTab.swift
-//  Drift
+//  Hozon
 //
 //  One browser tab: its web view (created when first shown), loading state and the videos
 //  the media sniffer found on its page.
@@ -97,7 +97,7 @@ final class BrowserTab: NSObject, ObservableObject, Identifiable {
     private(set) var userAgent: String?
     /// The URL to load when the web view is first created (restored tabs load lazily).
     var pendingURL: URL?
-    /// Called when the page starts a video that should open in Drift's player.
+    /// Called when the page starts a video that should open in Hozon's player.
     var playHandler: ((BrowserTab, [String: Any], WKFrameInfo) -> Void)?
 
     private var providedConfiguration: WKWebViewConfiguration?

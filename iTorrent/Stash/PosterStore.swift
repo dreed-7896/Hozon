@@ -1,6 +1,6 @@
 //
 //  PosterStore.swift
-//  Drift
+//  Hozon
 //
 //  The picture a site shows for its video (the player's poster or the page's og:image, whichever
 //  is larger), saved when a download starts. It's the download's thumbnail in the list, the gallery and

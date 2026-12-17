@@ -3,11 +3,11 @@
 <plist version="1.0">
 <dict>
     <key>NSFaceIDUsageDescription</key>
-    <string>Use Face ID to unlock Drift and protect your downloaded files.</string>
+    <string>Use Face ID to unlock Hozon and protect your downloaded files.</string>
 	<key>CFBundleName</key>
-	<string>Drift</string>
+	<string>Hozon</string>
 	<key>CFBundleDisplayName</key>
-	<string>Drift</string>
+	<string>Hozon</string>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
 		<string>com.dreed7896.hozon.refresh</string>

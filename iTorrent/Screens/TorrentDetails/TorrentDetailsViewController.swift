@@ -1,6 +1,6 @@
 //
 //  TorrentDetailsViewController.swift
-//  Drift
+//  Hozon
 //
 //  A torrent's details, in the same design as a file download's details: a hero with the
 //  state, a status card with progress and speed, the main actions, then files, options and
@@ -322,7 +322,7 @@ struct TorrentDetailsView: View {
                 DetailCircleLabel(icon: .more)
             }
             .accessibilityLabel("More")
-            DriftCircleButton(icon: .delete, label: "Delete", size: 48, tint: .sCoral) { model.remove() }
+            HozonCircleButton(icon: .delete, label: "Delete", size: 48, tint: .sCoral) { model.remove() }
         }
     }
 

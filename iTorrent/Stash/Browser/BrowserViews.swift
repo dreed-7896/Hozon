@@ -1,6 +1,6 @@
 //
 //  BrowserViews.swift
-//  Drift
+//  Hozon
 //
 //  SwiftUI screens of the browser: the start page, the tab switcher, the list of videos
 //  found on a page, and bookmarks & history. Rounded, dark-first, Hugeicons throughout.
@@ -11,7 +11,7 @@ import SwiftUI
 // MARK: - Shared pieces
 
 /// Slight press feedback: fades and shrinks a touch.
-struct DriftPressStyle: ButtonStyle {
+struct HozonPressStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .opacity(configuration.isPressed ? 0.7 : 1)
@@ -21,7 +21,7 @@ struct DriftPressStyle: ButtonStyle {
 }
 
 /// A round icon button on a soft surface (close, share, clear…).
-struct DriftCircleButton: View {
+struct HozonCircleButton: View {
     let icon: Icon
     var label: String
     var size: CGFloat = 38
@@ -37,13 +37,13 @@ struct DriftCircleButton: View {
                 .overlay(Circle().strokeBorder(Color.sBorder, lineWidth: 1))
                 .contentShape(Circle())
         }
-        .buttonStyle(DriftPressStyle())
+        .buttonStyle(HozonPressStyle())
         .accessibilityLabel(label)
     }
 }
 
 /// A capsule button: accent-filled when prominent, soft surface otherwise.
-struct DriftCapsuleButton: View {
+struct HozonCapsuleButton: View {
     let title: String
     var icon: Icon?
     var prominent = false
@@ -63,7 +63,7 @@ struct DriftCapsuleButton: View {
             .overlay(Capsule().strokeBorder((prominent ? Color.clear : Color.sBorder), lineWidth: 1))
             .contentShape(Capsule())
         }
-        .buttonStyle(DriftPressStyle())
+        .buttonStyle(HozonPressStyle())
     }
 }
 
@@ -124,7 +124,7 @@ struct StartPageView: View {
                                 }
                                 .frame(maxWidth: .infinity)
                             }
-                            .buttonStyle(DriftPressStyle())
+                            .buttonStyle(HozonPressStyle())
                             .contextMenu {
                                 Button(role: .destructive) {
                                     store.favorites.removeAll { $0.id == favorite.id }
@@ -141,7 +141,7 @@ struct StartPageView: View {
                             }
                             .frame(maxWidth: .infinity)
                         }
-                        .buttonStyle(DriftPressStyle())
+                        .buttonStyle(HozonPressStyle())
                         .accessibilityLabel("Add to start page")
                     }
                     .padding(.horizontal, 18)
@@ -161,7 +161,7 @@ struct StartPageView: View {
                     .foregroundStyle(Color.sText2)
                     .padding(.bottom, 4)
             }
-            Text(isPrivate ? "Private" : "Drift")
+            Text(isPrivate ? "Private" : "Hozon")
                 .font(.sDisplay(52, .heavy))
                 .tracking(-1.6)
                 .foregroundStyle(LinearGradient(colors: isPrivate ? [Color.sText, Color.sText2] : [Brand.mint, Brand.teal],
@@ -204,7 +204,7 @@ struct TabsView: View {
                         .frame(height: 36)
                         .background(Capsule().fill(Color.sCoral.opacity(0.12)))
                 }
-                .buttonStyle(DriftPressStyle())
+                .buttonStyle(HozonPressStyle())
             }
             .padding(.horizontal, 18)
             .padding(.top, 16)
@@ -227,15 +227,15 @@ struct TabsView: View {
             }
 
             HStack(spacing: 10) {
-                DriftCapsuleButton(title: "Private", icon: .incognito) {
+                HozonCapsuleButton(title: "Private", icon: .incognito) {
                     session.newTab(isPrivate: true)
                     onDone()
                 }
-                DriftCapsuleButton(title: "New tab", icon: .add, prominent: true) {
+                HozonCapsuleButton(title: "New tab", icon: .add, prominent: true) {
                     session.newTab()
                     onDone()
                 }
-                DriftCapsuleButton(title: "Done", action: onDone)
+                HozonCapsuleButton(title: "Done", action: onDone)
             }
             .padding(.horizontal, 16)
             .padding(.top, 12)
@@ -309,7 +309,7 @@ private struct TabCard: View {
             .shadow(color: .black.opacity(0.25), radius: 10, y: 5)
             .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         }
-        .buttonStyle(DriftPressStyle())
+        .buttonStyle(HozonPressStyle())
         // Overlaid after the card's button so it always receives its own taps.
         .overlay(alignment: .topTrailing) {
             Button(action: onClose) {
@@ -367,7 +367,7 @@ struct MediaSheetView: View {
                         .lineLimit(1)
                 }
                 Spacer()
-                DriftCircleButton(icon: .stop, label: "Close", action: onClose)
+                HozonCircleButton(icon: .stop, label: "Close", action: onClose)
             }
 
             if tab.media.isEmpty {
@@ -421,7 +421,7 @@ private struct MediaRow: View {
                     .frame(height: 36)
                     .background(Capsule().fill(Color.sMint))
                 }
-                .buttonStyle(DriftPressStyle())
+                .buttonStyle(HozonPressStyle())
             } else {
                 Text("Not supported")
                     .font(.sInter(11, .semibold))
@@ -499,7 +499,7 @@ struct LibraryView: View {
     private var header: some View {
         HStack(alignment: .center, spacing: 10) {
             if section == 0, let folder = store.folder(folderID) {
-                DriftCircleButton(icon: .back, label: "Back") {
+                HozonCircleButton(icon: .back, label: "Back") {
                     withAnimation(.easeOut(duration: 0.2)) { folderID = folder.parentID }
                 }
                 Text(folder.name)
@@ -510,14 +510,14 @@ struct LibraryView: View {
             }
             Spacer()
             if section == 0 {
-                DriftCircleButton(icon: .folderAdd, label: "New folder") {
+                HozonCircleButton(icon: .folderAdd, label: "New folder") {
                     promptText = ""
                     prompt = .newFolder
                 }
             } else if !store.history.isEmpty {
-                DriftCircleButton(icon: .delete, label: "Clear history", tint: .sCoral) { confirmClear = true }
+                HozonCircleButton(icon: .delete, label: "Clear history", tint: .sCoral) { confirmClear = true }
             }
-            DriftCircleButton(icon: .stop, label: "Close", action: onClose)
+            HozonCircleButton(icon: .stop, label: "Close", action: onClose)
         }
         .padding(.horizontal, 20)
         .padding(.top, 22)
@@ -564,7 +564,7 @@ struct LibraryView: View {
                 }
             }
         }
-        .buttonStyle(DriftPressStyle())
+        .buttonStyle(HozonPressStyle())
         .contextMenu {
             Button {
                 promptText = folder.name
@@ -607,7 +607,7 @@ struct LibraryView: View {
                 }
             }
         }
-        .buttonStyle(DriftPressStyle())
+        .buttonStyle(HozonPressStyle())
         .contextMenu {
             Button { onOpenInNewTab(bookmark.url) } label: { Label("Open in new tab", image: Icon.addSquare.assetName) }
             Button {
@@ -705,7 +705,7 @@ struct LibraryView: View {
             .padding(.vertical, 4)
             .contentShape(Rectangle())
         }
-        .buttonStyle(DriftPressStyle())
+        .buttonStyle(HozonPressStyle())
         .listRowBackground(Color.clear)
         .listRowSeparatorTint(Color.sDivider)
         .contextMenu {

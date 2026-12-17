@@ -18,13 +18,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Drift"
+            "value" : "Hozon"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drift"
+            "value" : "Hozon"
           }
         }
       }
@@ -36,7 +36,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Drift uses the local network to discover playback devices and cast video on your network."
+            "value" : "Hozon uses the local network to discover playback devices and cast video on your network."
           }
         }
       }

@@ -1,6 +1,6 @@
 //
 //  HLSDownloader.swift
-//  Drift
+//  Hozon
 //
 //  Turns an HLS stream into one file: picks the best variant, lists its segments (with byte
 //  ranges, fMP4 init sections and AES-128 keys) and decrypts each segment as it arrives.

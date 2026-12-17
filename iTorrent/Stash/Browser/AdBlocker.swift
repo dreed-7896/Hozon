@@ -1,6 +1,6 @@
 //
 //  AdBlocker.swift
-//  Drift
+//  Hozon
 //
 //  Blocks ads four ways:
 //  1. Network: a WebKit content blocker built from ad, tracker, pop-under and video-ad servers
@@ -161,7 +161,7 @@ enum AdBlocker {
     static func ruleList(allowlist: [String]) async -> WKContentRuleList? {
         let sortedList = allowlist.sorted()
         let signature = "\(hosts.count)-" + sortedList.joined(separator: ",")
-        let identifier = "DriftAdBlock.v3." + stableHash(signature)
+        let identifier = "HozonAdBlock.v3." + stableHash(signature)
         if let cached = cache[identifier] { return cached }
         guard let store = WKContentRuleListStore.default() else { return nil }
         let existing: WKContentRuleList? = await withCheckedContinuation { continuation in
@@ -234,8 +234,8 @@ enum PageScripts {
     /// Removes invisible full-page links that open an ad on the first tap (pop-unders, tab-unders).
     static let tapGuardSource = #"""
     (function () {
-      if (window.__driftTapGuard) { return; }
-      window.__driftTapGuard = true;
+      if (window.__hozonTapGuard) { return; }
+      window.__hozonTapGuard = true;
       function crossSite(a) {
         try {
           var host = new URL(a.href, location.href).hostname.split(".").slice(-2).join(".");

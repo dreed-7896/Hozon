@@ -1,6 +1,6 @@
 //
 //  MediaSniffer.swift
-//  Drift
+//  Hozon
 //
 //  A user script injected into every frame. It reports video it sees on the page to the app:
 //  <video>/<source> elements, media and HLS/DASH playlists requested through fetch or XHR,
@@ -10,7 +10,7 @@
 import WebKit
 
 enum MediaSniffer {
-    static let handlerName = "driftMedia"
+    static let handlerName = "hozonMedia"
 
     static var userScript: WKUserScript {
         WKUserScript(source: source, injectionTime: .atDocumentStart, forMainFrameOnly: false)
@@ -18,8 +18,8 @@ enum MediaSniffer {
 
     private static let source = #"""
     (function () {
-      if (window.__driftSniffer) { return; }
-      window.__driftSniffer = true;
+      if (window.__hozonSniffer) { return; }
+      window.__hozonSniffer = true;
       var seen = {};
       var mediaExt = /\.(mp4|m4v|mov|webm|mkv|flv|avi|3gp|ogv|mpg|mpeg|wmv)(\?|#|$)/i;
       var hlsExt = /\.m3u8(\?|#|$)/i;
@@ -37,7 +37,7 @@ enum MediaSniffer {
         seen[key] = level;
         var message = { url: url, kind: kind, frame: location.href, title: document.title };
         if (extra) { for (var k in extra) { message[k] = extra[k]; } }
-        try { window.webkit.messageHandlers.driftMedia.postMessage(message); } catch (e) {}
+        try { window.webkit.messageHandlers.hozonMedia.postMessage(message); } catch (e) {}
       }
 
       function classify(url, type, extra) {
@@ -87,15 +87,15 @@ enum MediaSniffer {
 
       var originalOpen = XMLHttpRequest.prototype.open;
       XMLHttpRequest.prototype.open = function (method, url) {
-        this.__driftURL = url ? abs(String(url)) : null;
-        classify(this.__driftURL, "");
+        this.__hozonURL = url ? abs(String(url)) : null;
+        classify(this.__hozonURL, "");
         return originalOpen.apply(this, arguments);
       };
       var originalSend = XMLHttpRequest.prototype.send;
       XMLHttpRequest.prototype.send = function () {
         var request = this;
         request.addEventListener("load", function () {
-          try { classify(request.responseURL || request.__driftURL, request.getResponseHeader("content-type")); } catch (e) {}
+          try { classify(request.responseURL || request.__hozonURL, request.getResponseHeader("content-type")); } catch (e) {}
         });
         return originalSend.apply(this, arguments);
       };

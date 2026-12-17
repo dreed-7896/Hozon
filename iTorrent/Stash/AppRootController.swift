@@ -1,6 +1,6 @@
 //
 //  AppRootController.swift
-//  Drift
+//  Hozon
 //
 //  Downloads is the app: a navigation stack with the downloads list at its root, from which
 //  details, files, the player and settings push in. The browser is a full-screen cover that

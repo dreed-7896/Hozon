@@ -1,6 +1,6 @@
 //
 //  BrowserSession.swift
-//  Drift
+//  Hozon
 //
 //  The open tabs and the selected one. Regular tabs are restored on the next launch.
 //

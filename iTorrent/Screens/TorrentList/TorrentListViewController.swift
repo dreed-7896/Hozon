@@ -1,6 +1,6 @@
 //
 //  TorrentListViewController.swift
-//  Drift
+//  Hozon
 //
 //  Downloads, the app's home screen: what's running now and filter chips above the list of
 //  downloads, and a floating dock at the bottom with Files, the Browser and New download.
@@ -17,7 +17,7 @@ import SwiftUI
 import UIKit
 
 /// The element kind of the header above the downloads list.
-private let downloadsHeaderKind = "drift.downloads.header"
+private let downloadsHeaderKind = "hozon.downloads.header"
 
 class TorrentListViewController<VM: TorrentListViewModel>: BaseViewController<VM> {
     @IBOutlet private var collectionView: MvvmCollectionView!

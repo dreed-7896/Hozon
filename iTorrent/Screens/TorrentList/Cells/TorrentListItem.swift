@@ -1,6 +1,6 @@
 //
 //  TorrentListItem.swift
-//  Drift
+//  Hozon
 //
 //  One row of the downloads list: a rounded tile (the video's own thumbnail once it's saved,
 //  otherwise a tinted icon for its kind), the name, a soft status pill with the transfer details,
@@ -158,7 +158,7 @@ private struct QuickActionButton: View {
             .frame(width: Self.side, height: Self.side)
             .contentShape(Circle())
         }
-        .buttonStyle(DriftPressStyle())
+        .buttonStyle(HozonPressStyle())
         .accessibilityLabel(pausing ? "Pause" : failed ? "Retry" : "Resume")
         .accessibilityValue(pausing ? "\(Int(viewModel.progress * 100)) percent" : "")
     }

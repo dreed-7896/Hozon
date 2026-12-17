@@ -418,7 +418,7 @@ struct FileDownloadDetailsView: View {
                 DetailCircleLabel(icon: .share)
             }
             .accessibilityLabel("Share")
-            DriftCircleButton(icon: .delete, label: "Delete", size: 48, tint: .sCoral) { model.remove() }
+            HozonCircleButton(icon: .delete, label: "Delete", size: 48, tint: .sCoral) { model.remove() }
         }
     }
 

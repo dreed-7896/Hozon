@@ -1,4 +1,4 @@
-name: Build and publish Stash
+name: Build and publish Hozon
 on:
   push:
     branches: [main]
@@ -32,25 +32,25 @@ jobs:
           set -o pipefail
           xcodebuild -workspace iTorrent.xcworkspace -scheme iTorrent \
             -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
-            -archivePath "$RUNNER_TEMP/Stash.xcarchive" -skipMacroValidation \
+            -archivePath "$RUNNER_TEMP/Hozon.xcarchive" -skipMacroValidation \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY='' \
             DEVELOPMENT_TEAM='' PROVISIONING_PROFILE_SPECIFIER='' \
             MARKETING_VERSION="1.0.$BUILD_NUMBER" CURRENT_PROJECT_VERSION="$BUILD_NUMBER.$BUILD_ATTEMPT" \
             archive | tee "$RUNNER_TEMP/build.log"
       - name: Preserve App Group entitlements for sideload signing
-        run: python3 scripts/prepare-signing.py "$RUNNER_TEMP/Stash.xcarchive/Products/Applications/Pulled.app"
+        run: python3 scripts/prepare-signing.py "$RUNNER_TEMP/Hozon.xcarchive/Products/Applications/Pulled.app"
       - name: Package IPA and source
         env:
           BUILD_NUMBER: ${{ github.run_number }}
           BUILD_ATTEMPT: ${{ github.run_attempt }}
         run: |
           mkdir -p "$RUNNER_TEMP/package/Payload" dist
-          cp -R "$RUNNER_TEMP/Stash.xcarchive/Products/Applications/Pulled.app" "$RUNNER_TEMP/package/Payload/Pulled.app"
+          cp -R "$RUNNER_TEMP/Hozon.xcarchive/Products/Applications/Pulled.app" "$RUNNER_TEMP/package/Payload/Pulled.app"
           cd "$RUNNER_TEMP/package"
-          zip -qry "$GITHUB_WORKSPACE/dist/Stash.ipa" Payload
+          zip -qry "$GITHUB_WORKSPACE/dist/Hozon.ipa" Payload
           cd "$GITHUB_WORKSPACE"
-          python3 scripts/generate-source.py dist/Stash.ipa \
-            "https://github.com/$GITHUB_REPOSITORY/releases/download/build-$BUILD_NUMBER-$BUILD_ATTEMPT/Stash.ipa" dist/source.json
+          python3 scripts/generate-source.py dist/Hozon.ipa \
+            "https://github.com/$GITHUB_REPOSITORY/releases/download/build-$BUILD_NUMBER-$BUILD_ATTEMPT/Hozon.ipa" dist/source.json
       - name: Publish build and refresh source
         if: github.ref == 'refs/heads/main'
         env:
@@ -59,19 +59,19 @@ jobs:
           BUILD_ATTEMPT: ${{ github.run_attempt }}
         run: |
           tag="build-$BUILD_NUMBER-$BUILD_ATTEMPT"
-          gh release create "$tag" dist/Stash.ipa --target "$GITHUB_SHA" \
-            --title "Stash 1.0.$BUILD_NUMBER (build $BUILD_NUMBER.$BUILD_ATTEMPT)" \
-            --notes "Testing build from commit $GITHUB_SHA. Install through the Drift source in SideStore, AltStore or LiveContainer."
+          gh release create "$tag" dist/Hozon.ipa --target "$GITHUB_SHA" \
+            --title "Hozon 1.0.$BUILD_NUMBER (build $BUILD_NUMBER.$BUILD_ATTEMPT)" \
+            --notes "Testing build from commit $GITHUB_SHA. Install through the Hozon source in SideStore, AltStore or LiveContainer."
           if ! gh release view nightly >/dev/null 2>&1; then
             gh release create nightly --target "$GITHUB_SHA" --prerelease \
-              --title 'Stash source' --notes 'This source is updated after every successful main build.'
+              --title 'Hozon source' --notes 'This source is updated after every successful main build.'
           fi
-          gh release edit nightly --title 'Stash source'
+          gh release edit nightly --title 'Hozon source'
           gh release upload nightly dist/source.json --clobber
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Stash-build
+          name: Hozon-build
           path: |
             dist/
             ${{ runner.temp }}/build.log

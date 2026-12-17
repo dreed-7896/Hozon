@@ -1,4 +1,4 @@
-"""Recolor the Drift icon's green card for each accent preset (iOS dark-mode system colors).
+"""Recolor the Hozon icon's green card for each accent preset (iOS dark-mode system colors).
 
 Usage, from the repository root: python3 docs/branding/recolor_icons.py . preview.png
 Writes AppIcon-<Color>.appiconset for each preset and a preview sheet of all of them.

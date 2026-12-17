@@ -1,6 +1,6 @@
-# Drift
+# Hozon
 
-A downloader for iOS that saves videos, files and torrents, with a built-in browser for finding videos to save, maintained by Raahat. Downloads is the home screen; the browser slides up from the **Browser** button at the bottom of it and slides back down from the browser's Downloads button. Formerly Stash.
+A downloader for iOS that saves videos, files and torrents, with a built-in browser for finding videos to save, maintained by Raahat. Downloads is the home screen; the browser slides up from the **Browser** button at the bottom of it and slides back down from the browser's Downloads button. Formerly Drift, and Stash before that.
 
 ## Install
 
@@ -28,7 +28,7 @@ Every successful build on `main` publishes a new IPA to it. iOS/iPadOS 16 or lat
 - Bookmarks in folders (create, rename, move, delete), shown as square page thumbnails (taken when you save a page and refreshed when you visit it); history shows site icons
 - Dark pages: sites with their own dark theme use it, other pages get their colors remapped (no inverting); switching applies to open pages right away
 - Optional auto-clear: history is cleared (and tabs closed) when you come back after a chosen time away
-- Videos you start on a page play in Drift's player (resuming where the page was), with a Download button
+- Videos you start on a page play in Hozon's player (resuming where the page was), with a Download button
 - Menu sheet: ad blocker for this site, desktop site, dark pages, private tab, find on page, bookmarks, history, downloads, files, settings, search engine (Google, DuckDuckGo, Bing, Brave), clear browsing data
 - Settings are grouped: Appearance, Browser, Downloads (with a separate Torrents page for seeding, upload speed and network), Storage, Privacy & security, File sharing
 - Tabs and private tabs: swipe the address bar left/right to switch tabs, hold the tabs button to open a new tab; long-press Back for history, pull to refresh
@@ -47,23 +47,23 @@ On by default; turn it off per site from the shield or the menu.
 
 ### Saving videos
 
-Play a video on any site. When Drift sees it, a download button appears above the bottom bar; tap it to list the videos on the page and **Save** one. Drift watches `<video>` elements, media requests the page makes (including inside embedded players) and video URLs opened directly.
+Play a video on any site. When Hozon sees it, a download button appears above the bottom bar; tap it to list the videos on the page and **Save** one. Hozon watches `<video>` elements, media requests the page makes (including inside embedded players) and video URLs opened directly.
 
 - **Files** (MP4, WebM, MOV…) download with parallel connections, using the page's cookies and referrer.
 - **HLS streams** (`.m3u8`) download segment by segment at the best quality, decrypt AES-128 streams, and save as one `.ts` (or `.mp4` for fMP4 streams) that the built-in player opens. They pause and resume where they stopped.
 - DASH streams and DRM-protected video can't be saved; they are listed as not supported.
 
-## Sharing to Drift
+## Sharing to Hozon
 
-Share a web page, a file link or a magnet link from any app and choose **Drift**. Drift opens and starts the download without a confirmation sheet.
+Share a web page, a file link or a magnet link from any app and choose **Hozon**. Hozon opens and starts the download without a confirmation sheet.
 
-- **Safari pages:** the share runs a small script on the page that finds the video playing on it. Drift downloads that video and saves the page as the download's **Website**.
-- **Links from other apps:** if the link is a web page, Drift loads it and looks for its video (Open Graph video tags, `<video>`/`<source>` tags, embedded video links). Direct file links download as they are.
-- **Expired links:** open the download and tap **Fetch again from website**. Drift finds the video on the saved page again and restarts the download from the fresh link. **Open website** opens the page in your browser.
+- **Safari pages:** the share runs a small script on the page that finds the video playing on it. Hozon downloads that video and saves the page as the download's **Website**.
+- **Links from other apps:** if the link is a web page, Hozon loads it and looks for its video (Open Graph video tags, `<video>`/`<source>` tags, embedded video links). Direct file links download as they are.
+- **Expired links:** open the download and tap **Fetch again from website**. Hozon finds the video on the saved page again and restarts the download from the fresh link. **Open website** opens the page in your browser.
 
-Streaming-only videos (HLS/DASH or browser `blob:` players) have no single file to save. Drift lists the page as failed and keeps its website so you can open it.
+Streaming-only videos (HLS/DASH or browser `blob:` players) have no single file to save. Hozon lists the page as failed and keeps its website so you can open it.
 
-iOS lets a share extension open its app only through a workaround. If iOS refuses, the share card shows **Open Drift** and the link stays queued. A LiveContainer guest cannot register its own share extension; install Drift through SideStore/AltStore for its own share-sheet entry.
+iOS lets a share extension open its app only through a workaround. If iOS refuses, the share card shows **Open Hozon** and the link stays queued. A LiveContainer guest cannot register its own share extension; install Hozon through SideStore/AltStore for its own share-sheet entry.
 
 ## Downloading
 
@@ -91,12 +91,12 @@ open iTorrent.xcworkspace
 
 All work is committed and pushed directly to `main`; no other branches are created (see `CLAUDE.md`).
 
-Use Xcode 26.6 and the `iTorrent` scheme. The inherited workspace and target names are retained as internal build identifiers. The installed app is named `Drift` (formerly Stash) (the built product is still `Pulled.app`). The bundle identifier is `com.dreed7896.hozon` (App Group `group.com.dreed7896.hozon.live-activity`). It replaced `com.dreed7896.IDownloader`, so builds from before the change install as a separate app and don't carry over its downloads or settings. The repository was renamed from IDownloader to hozon; the old source URL redirects to the new one.
+Use Xcode 26.6 and the `iTorrent` scheme. The inherited workspace and target names are retained as internal build identifiers. The installed app is named `Hozon` (formerly Drift and Stash) (the built product is still `Pulled.app`). The bundle identifier is `com.dreed7896.hozon` (App Group `group.com.dreed7896.hozon.live-activity`). It replaced `com.dreed7896.IDownloader`, so builds from before the change install as a separate app and don't carry over its downloads or settings. The repository was renamed from IDownloader to hozon; the old source URL redirects to the new one.
 
-The **Build and publish Stash** workflow (the IPA is still named `Stash.ipa`) builds each push to `main` and publishes it. Each build gets its own version (`1.0.<run number>`) and permanent release download URL. The source metadata reads the version, bundle identifier, minimum iOS version, and size from the actual packaged IPA.
+The **Build and publish Hozon** workflow (the IPA is `Hozon.ipa`) builds each push to `main` and publishes it. Each build gets its own version (`1.0.<run number>`) and permanent release download URL. The source metadata reads the version, bundle identifier, minimum iOS version, and size from the actual packaged IPA.
 
 ## Credits and license
 
-Drift is based on [iTorrent by XITRIX (Daniil Vinogradov)](https://github.com/XITRIX/iTorrent), distributed under the [MIT license](LICENSE.txt). The original copyright notice is preserved. This is an independently maintained project and does not automatically synchronize with upstream.
+Hozon is based on [iTorrent by XITRIX (Daniil Vinogradov)](https://github.com/XITRIX/iTorrent), distributed under the [MIT license](LICENSE.txt). The original copyright notice is preserved. This is an independently maintained project and does not automatically synchronize with upstream.
 
 Includes LibTorrent, LibTorrent-Swift, MVVMFoundation, GCDWebServer, SwiftVLC, [Hugeicons](https://hugeicons.com) free icons (MIT, see `docs/licenses`), and other dependencies under their respective licenses.

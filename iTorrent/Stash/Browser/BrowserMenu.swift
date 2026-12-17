@@ -1,6 +1,6 @@
 //
 //  BrowserMenu.swift
-//  Drift
+//  Hozon
 //
 //  The menu sheet from the dock: the page header, its ad-block switch, quick toggles,
 //  the app's places (bookmarks, history, downloads, files) and page actions.
@@ -133,7 +133,7 @@ struct BrowserMenuView: View {
             }
             Spacer(minLength: 8)
             if state.url != nil {
-                DriftCircleButton(icon: .share, label: "Share", size: 40) { onAction(.share) }
+                HozonCircleButton(icon: .share, label: "Share", size: 40) { onAction(.share) }
             }
         }
         .padding(.horizontal, 4)
@@ -202,14 +202,14 @@ struct BrowserMenuView: View {
             }
             .frame(maxWidth: .infinity)
         }
-        .buttonStyle(DriftPressStyle())
+        .buttonStyle(HozonPressStyle())
         .disabled(!enabled)
         .opacity(enabled ? 1 : 0.4)
     }
 
     private func row(_ icon: Icon, _ title: String, destructive: Bool = false, action: @escaping () -> Void) -> some View {
         Button(action: action) { rowLabel(icon, title, destructive: destructive) }
-            .buttonStyle(DriftPressStyle())
+            .buttonStyle(HozonPressStyle())
     }
 
     private func rowLabel(_ icon: Icon, _ title: String, detail: String? = nil, destructive: Bool = false) -> some View {

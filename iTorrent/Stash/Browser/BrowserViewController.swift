@@ -1,6 +1,6 @@
 //
 //  BrowserViewController.swift
-//  Drift
+//  Hozon
 //
 //  The browser layer over Downloads: web content above one bottom dock. The dock holds the
 //  address field (with the ad-block shield) and Back, Forward/Home, Menu, Downloads (back to
@@ -899,7 +899,7 @@ final class BrowserViewController: UIViewController {
         addressField.resignFirstResponder()
         guard let tab = session.selected else { return }
         let page = tab.isHome ? nil : tab.url.flatMap { ["http", "https"].contains($0.scheme?.lowercased() ?? "") ? $0 : nil }
-        let state = BrowserMenuState(title: page == nil ? "Drift" : (tab.title.isEmpty ? page?.host ?? "" : tab.title),
+        let state = BrowserMenuState(title: page == nil ? "Hozon" : (tab.title.isEmpty ? page?.host ?? "" : tab.title),
                                      url: page, iconURL: tab.iconURL, isPrivate: tab.isPrivate,
                                      desktopMode: tab.desktopMode, darkPages: BrowserStore.shared.darkPages,
                                      adBlockOnSite: BrowserStore.shared.isAdBlockActive(on: page),
@@ -1133,9 +1133,9 @@ final class BrowserViewController: UIViewController {
         }
     }
 
-    // MARK: - Drift player
+    // MARK: - Hozon player
 
-    /// A video the user started on the page plays in Drift's player instead.
+    /// A video the user started on the page plays in Hozon's player instead.
     private func playVideo(from tab: BrowserTab, message body: [String: Any], frame: WKFrameInfo) {
         guard BrowserStore.shared.opensVideosInPlayer, tab === session.selected, !tab.isHome,
               presentedViewController == nil, view.window != nil else { return }
@@ -1149,7 +1149,7 @@ final class BrowserViewController: UIViewController {
         if let direct {
             media = tab.media.first { $0.url == direct } ?? DetectedMedia(url: direct, kind: .file, frame: frameURL, pageTitle: title)
         } else {
-            // A stream the page plays from a blob: use what Drift found on the page (HLS first).
+            // A stream the page plays from a blob: use what Hozon found on the page (HLS first).
             media = tab.media.first { $0.kind == .hls } ?? tab.media.first { $0.kind == .file }
         }
         guard var media else { return }

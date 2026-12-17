@@ -1,6 +1,6 @@
 //
 //  DownloadsHome.swift
-//  Drift
+//  Hozon
 //
 //  The pieces of the Downloads screen, the app's home: the header above the list (what's
 //  transferring now and the filter chips), the first-run empty state, and the floating dock
@@ -40,7 +40,7 @@ struct DownloadsHeaderView: View {
                 Button { state.onSelectCategory(.active) } label: {
                     ActivityCard(count: activity.activeCount, speed: activity.speed, progress: activity.progress)
                 }
-                .buttonStyle(DriftPressStyle())
+                .buttonStyle(HozonPressStyle())
                 .padding(.horizontal, state.horizontalInset)
                 .transition(.opacity.combined(with: .move(edge: .top)))
             }
@@ -224,7 +224,7 @@ private struct FilterChip: View {
             .overlay(Capsule().strokeBorder(isSelected ? Color.clear : Color.sBorder, lineWidth: 1))
             .contentShape(Capsule())
         }
-        .buttonStyle(DriftPressStyle())
+        .buttonStyle(HozonPressStyle())
         .accessibilityLabel(title)
         .accessibilityValue("\(count)")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
@@ -289,8 +289,8 @@ struct DownloadsEmptyView: View {
                 }
 
                 VStack(spacing: 10) {
-                    DriftCapsuleButton(title: "Paste a link", icon: .link, prominent: true, action: onPaste)
-                    DriftCapsuleButton(title: "Open browser", icon: .globe, action: onBrowse)
+                    HozonCapsuleButton(title: "Paste a link", icon: .link, prominent: true, action: onPaste)
+                    HozonCapsuleButton(title: "Open browser", icon: .globe, action: onBrowse)
                 }
                 .frame(maxWidth: 320)
 
@@ -347,7 +347,7 @@ struct DownloadsDockView: View {
                     .background(Circle().fill(Color.sS2))
                     .contentShape(Circle())
             }
-            .buttonStyle(DriftPressStyle())
+            .buttonStyle(HozonPressStyle())
             .accessibilityLabel("Files")
 
             // The main action, in the middle.
@@ -366,7 +366,7 @@ struct DownloadsDockView: View {
                 .background(Capsule().fill(Color.sMint))
                 .contentShape(Capsule())
             }
-            .buttonStyle(DriftPressStyle())
+            .buttonStyle(HozonPressStyle())
             .accessibilityLabel("Add download")
             .accessibilityHint("Paste a link to a web page, file or magnet")
 
@@ -390,7 +390,7 @@ struct DownloadsDockView: View {
                     }
                     .contentShape(Circle())
             }
-            .buttonStyle(DriftPressStyle())
+            .buttonStyle(HozonPressStyle())
             .accessibilityLabel("Browser")
             .accessibilityValue(browserValue)
             .accessibilityHint("Opens the browser")

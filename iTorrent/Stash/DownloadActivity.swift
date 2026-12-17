@@ -1,6 +1,6 @@
 //
 //  DownloadActivity.swift
-//  Drift
+//  Hozon
 //
 //  What is transferring right now, across file downloads and torrents: how many, how fast and
 //  how far along. Shown on the Downloads screen, on the browser dock's Downloads button and in

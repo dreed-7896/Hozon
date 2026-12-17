@@ -1,6 +1,6 @@
 //
 //  TorrentDetailsViewModel.swift
-//  Drift
+//  Hozon
 //
 //  The data behind a torrent's details screen. The screen itself (TorrentDetailsView) uses the
 //  same layout as a file download's details: hero, status card, actions, then sections.

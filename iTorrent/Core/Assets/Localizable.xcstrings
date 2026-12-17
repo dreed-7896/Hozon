@@ -2045,43 +2045,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drift wird versuchen, den fehlenden Speicher zu finden"
+            "value" : "Hozon wird versuchen, den fehlenden Speicher zu finden"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drift will try to find missing storage"
+            "value" : "Hozon will try to find missing storage"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drift intentará encontrar el almacenamiento que falta"
+            "value" : "Hozon intentará encontrar el almacenamiento que falta"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drift proverà a cercare l’archivio mancante"
+            "value" : "Hozon proverà a cercare l’archivio mancante"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drift spróbuje znaleźć brakujące źródło pamięci"
+            "value" : "Hozon spróbuje znaleźć brakujące źródło pamięci"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drift попробует найти утерянное хранилище"
+            "value" : "Hozon попробует найти утерянное хранилище"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drift 将尝试寻找丢失的存储"
+            "value" : "Hozon 将尝试寻找丢失的存储"
           }
         }
       }
@@ -3155,43 +3155,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Standardmäßig erlaubt Drift keine Nutzung Mobiler Daten, da die meisten Mobilfunk-Verträge keinen unbegrenzten Download und/oder Upload erlauben.  Du kannst diese Einstellung jederzeit in den den App-Einstellungen ändern."
+            "value" : "Standardmäßig erlaubt Hozon keine Nutzung Mobiler Daten, da die meisten Mobilfunk-Verträge keinen unbegrenzten Download und/oder Upload erlauben.  Du kannst diese Einstellung jederzeit in den den App-Einstellungen ändern."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "By default, Drift prefers not to allow cellular usage because most cellular plans do not support unlimited download and / or upload traffic.\n\nYou can always change this setting in application preferences."
+            "value" : "By default, Hozon prefers not to allow cellular usage because most cellular plans do not support unlimited download and / or upload traffic.\n\nYou can always change this setting in application preferences."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Por defecto Drift prefiere no permitir el uso del móvil debido a que la mayoría de los planes de telefonía móvil no soportan el tráfico ilimitado de descarga y/o subida. Siempre puede cambiar esta configuración en las preferencias de la aplicación."
+            "value" : "Por defecto Hozon prefiere no permitir el uso del móvil debido a que la mayoría de los planes de telefonía móvil no soportan el tráfico ilimitado de descarga y/o subida. Siempre puede cambiar esta configuración en las preferencias de la aplicación."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Di default, Drift preferisce non permettere l’uso su rete mobile, perché molti piani non supportano download illimitato e / o traffico di upload.\n\nPuoi sempre cambiare l’impostazione nelle preferenze dell’applicazione."
+            "value" : "Di default, Hozon preferisce non permettere l’uso su rete mobile, perché molti piani non supportano download illimitato e / o traffico di upload.\n\nPuoi sempre cambiare l’impostazione nelle preferenze dell’applicazione."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Domyślnie, Drift woli nie używać danych komórkowych ponieważ większość operatorów telefonii nie oferują planów bez limitów pobierania/wysyłania danych\n\nZawsze możesz tą opcje zmienić w ustawieniach."
+            "value" : "Domyślnie, Hozon woli nie używać danych komórkowych ponieważ większość operatorów telefonii nie oferują planów bez limitów pobierania/wysyłania danych\n\nZawsze możesz tą opcje zmienić w ustawieniach."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Стандартно, Drift предпочитает не разрешать использование сотовой сети, ввиду того, что большинство сотовых операторов не поддерживают безлимитный входящий и\\или исходящий трафик.\n\nВы можете поменять эту настройку в любое время."
+            "value" : "Стандартно, Hozon предпочитает не разрешать использование сотовой сети, ввиду того, что большинство сотовых операторов не поддерживают безлимитный входящий и\\или исходящий трафик.\n\nВы можете поменять эту настройку в любое время."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "By default Drift prefers not to allow cellular usage because of most cellular plans does not support unlimited download and / or upload trafic.\n\nYou can always change this setting in application preferences."
+            "value" : "By default Hozon prefers not to allow cellular usage because of most cellular plans does not support unlimited download and / or upload trafic.\n\nYou can always change this setting in application preferences."
           }
         }
       }
@@ -3385,43 +3385,43 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drift"
+            "value" : "Hozon"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drift"
+            "value" : "Hozon"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drift"
+            "value" : "Hozon"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drift"
+            "value" : "Hozon"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drift"
+            "value" : "Hozon"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drift"
+            "value" : "Hozon"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Drift"
+            "value" : "Hozon"
           }
         }
       }
@@ -6983,37 +6983,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Benutze WebDav Client, um zu Drift zu verbinden"
+            "value" : "Benutze WebDav Client, um zu Hozon zu verbinden"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Use WebDav client to connect to Drift"
+            "value" : "Use WebDav client to connect to Hozon"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Utilizar cliente WebDav para conectarse a Drift"
+            "value" : "Utilizar cliente WebDav para conectarse a Hozon"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Utilizza client WebDav per collegarti a Drift"
+            "value" : "Utilizza client WebDav per collegarti a Hozon"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Użyj klienta WebDav aby połączyć się z Drift"
+            "value" : "Użyj klienta WebDav aby połączyć się z Hozon"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Используйте WebDav клиент для соединения с Drift"
+            "value" : "Используйте WebDav клиент для соединения с Hozon"
           }
         },
         "zh-Hans" : {
@@ -7581,37 +7581,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wenn Du den Speicher entfernst, werden alle Torrents die damit im Zusammenhang in der Drift App nicht länger verfügbar sein"
+            "value" : "Wenn Du den Speicher entfernst, werden alle Torrents die damit im Zusammenhang in der Hozon App nicht länger verfügbar sein"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "If you will remove storage, all torrents related to it will be unreachable from Drift app"
+            "value" : "If you will remove storage, all torrents related to it will be unreachable from Hozon app"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si elimina el almacenamiento, todos los torrents relacionados con él serán inaccesibles desde la aplicación Drift"
+            "value" : "Si elimina el almacenamiento, todos los torrents relacionados con él serán inaccesibles desde la aplicación Hozon"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Se rimuovi lo spazio di archiviazione, tutti i torrent ad esso correlati saranno irraggiungibili dall'app Drift"
+            "value" : "Se rimuovi lo spazio di archiviazione, tutti i torrent ad esso correlati saranno irraggiungibili dall'app Hozon"
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jeśli usuniesz to źródło pamięci, to wszystkie tam zapisane torrenty będą niedostępnie w aplikacji Drift"
+            "value" : "Jeśli usuniesz to źródło pamięci, to wszystkie tam zapisane torrenty będą niedostępnie w aplikacji Hozon"
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Если вы удалите хранилище, все торренты принадлежащие ему будут не доступны из приложения Drift  "
+            "value" : "Если вы удалите хранилище, все торренты принадлежащие ему будут не доступны из приложения Hozon  "
           }
         },
         "zh-Hans" : {
@@ -7812,37 +7812,37 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Falls Du externe Festplatten benutzt, darfst Du diese erst entfernen, nachdem Du Drift geschlossen hast. Andernfalls kann Drift nicht mit Sicherheit garantieren, dass alle heruntergeladenen Dateien sicher gespeichert wurden. Dies könnte zu korrupten Zuständen der Torrents auf dem entfernten Gerät führen."
+            "value" : "Falls Du externe Festplatten benutzt, darfst Du diese erst entfernen, nachdem Du Hozon geschlossen hast. Andernfalls kann Hozon nicht mit Sicherheit garantieren, dass alle heruntergeladenen Dateien sicher gespeichert wurden. Dies könnte zu korrupten Zuständen der Torrents auf dem entfernten Gerät führen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In case of using external drives, you should eject it only after closing Drift app. Otherwise Drift cannot garantee safety storing of your downloaded files and could potentially corrups current states of torrents from ejected drive."
+            "value" : "In case of using external drives, you should eject it only after closing Hozon app. Otherwise Hozon cannot garantee safety storing of your downloaded files and could potentially corrups current states of torrents from ejected drive."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En caso de utilizar unidades externas, debe expulsarlas sólo después de cerrar la aplicación Drift. De lo contrario, Drift no puede garantizar el almacenamiento seguro de los archivos descargados y podría corromper los estados actuales de los torrents de la unidad expulsada"
+            "value" : "En caso de utilizar unidades externas, debe expulsarlas sólo después de cerrar la aplicación Hozon. De lo contrario, Hozon no puede garantizar el almacenamiento seguro de los archivos descargados y podría corromper los estados actuales de los torrents de la unidad expulsada"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "In caso di utilizzo di unità esterne, dovresti espellerle solo dopo aver chiuso l'app Drift. Altrimenti Drift non può garantire la conservazione sicura dei file scaricati e potrebbe potenzialmente corrompere gli stati correnti dei torrent dall'unità espulsa."
+            "value" : "In caso di utilizzo di unità esterne, dovresti espellerle solo dopo aver chiuso l'app Hozon. Altrimenti Hozon non può garantire la conservazione sicura dei file scaricati e potrebbe potenzialmente corrompere gli stati correnti dei torrent dall'unità espulsa."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "W przypadku używania zewnętrznych dysków, powinno się wysunąć dysk po zamknięciu aplikacji Drift. Inaczej Drift nie może gwarantować bezpieczeństwa Twoich plików przed uszkodzeniem."
+            "value" : "W przypadku używania zewnętrznych dysków, powinno się wysunąć dysk po zamknięciu aplikacji Hozon. Inaczej Hozon nie może gwarantować bezpieczeństwa Twoich plików przed uszkodzeniem."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В случае использования внешних дисков извлекать их следует только после закрытия приложения Drift. В противном случае Drift не может гарантировать безопасное хранение загруженных вами файлов и потенциально может испортить текущее состояние торрентов с извлеченного диска."
+            "value" : "В случае использования внешних дисков извлекать их следует только после закрытия приложения Hozon. В противном случае Hozon не может гарантировать безопасное хранение загруженных вами файлов и потенциально может испортить текущее состояние торрентов с извлеченного диска."
           }
         },
         "zh-Hans" : {

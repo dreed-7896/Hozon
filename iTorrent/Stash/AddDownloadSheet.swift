@@ -1,6 +1,6 @@
 //
 //  AddDownloadSheet.swift
-//  Drift
+//  Hozon
 //
 //  The + sheet: paste a web page, a file link or a magnet link.
 //
@@ -33,7 +33,7 @@ struct AddDownloadSheet: View {
                         .foregroundStyle(Color.sText3)
                 }
                 Spacer()
-                DriftCircleButton(icon: .stop, label: "Close", size: 38, action: onClose)
+                HozonCircleButton(icon: .stop, label: "Close", size: 38, action: onClose)
             }
 
             VStack(alignment: .leading, spacing: 8) {
@@ -96,7 +96,7 @@ struct AddDownloadSheet: View {
             }
 
             VStack(spacing: 0) {
-                hint(.video, "Web page", "Drift finds the video on the page and remembers the page.")
+                hint(.video, "Web page", "Hozon finds the video on the page and remembers the page.")
                 Rectangle().fill(Color.sDivider).frame(height: 1).padding(.leading, 58)
                 hint(.file, "File link", "Downloads with up to 16 parallel connections.")
                 Rectangle().fill(Color.sDivider).frame(height: 1).padding(.leading, 58)
@@ -174,7 +174,7 @@ extension UIViewController {
         controller.view.backgroundColor = SColor.bg
         if let presentation = controller.sheetPresentationController {
             // Tall enough for the field, the hints and the button without scrolling.
-            let fit = UISheetPresentationController.Detent.custom(identifier: .init("drift.addDownload")) { context in
+            let fit = UISheetPresentationController.Detent.custom(identifier: .init("hozon.addDownload")) { context in
                 min(500, context.maximumDetentValue)
             }
             presentation.detents = [fit, .large()]
