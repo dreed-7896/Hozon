@@ -32,7 +32,14 @@ struct PlaybackRateMenuView: View {
                 Text("Playback Speed")
             }
         } label: {
-            Image(systemName: "speedometer")
+            // Shows the speed when it isn't normal.
+            if selectedRate == 1 {
+                Image(systemName: "speedometer")
+            } else {
+                Text(selectedRate.formattedRate)
+                    .font(.sInter(14, .semibold))
+                    .monospacedDigit()
+            }
         }
         .menuOrder(.fixed)
         .labelStyle(.iconOnly)
@@ -42,12 +49,9 @@ struct PlaybackRateMenuView: View {
 }
 
 private extension Float {
+    /// "1×", "1.25×", "0.5×".
     var formattedRate: String {
-        if self == floor(self) {
-            return "\(Int(self))x"
-        }
-
-        return String(format: "%.2gx", self)
+        String(format: "%g", self) + "×"
     }
 }
 
@@ -179,6 +183,13 @@ class VLCPlayerViewController: BaseHostingController<VLCPlayerViewController.Bod
         @State private var verticalStartValue: CGFloat = 0
         @State private var gestureHUD: String?
         @State private var gestureHUDIcon = "sun.max.fill"
+        /// Brightness or volume while a vertical swipe adjusts it, drawn as a level bar.
+        @State private var gestureLevel: Double?
+        /// The side indicator for double-tap skips; repeated taps add up.
+        @State private var tapSkip: TapSkip?
+        /// Bumped whenever a control is used, so the controls stay up a little longer.
+        @State private var interactionTick = 0
+        @State private var clock = PlaybackClock()
         @State private var wasPlayingBeforeBackground = false
         @State private var playbackError: String?
         @State private var fitMode: VideoFitMode = .fullWidth
@@ -212,8 +223,17 @@ class VLCPlayerViewController: BaseHostingController<VLCPlayerViewController.Bod
             }
             .onChange(of: playbackRate) { newRate in
                 setPlaybackRate(isHoldingDoubleSpeed ? 2 : newRate)
+                interactionTick += 1
             }
-            .onChange(of: isMuted) { player.isMuted = $0 }
+            .onChange(of: isMuted) {
+                player.isMuted = $0
+                interactionTick += 1
+            }
+            .onChange(of: fitMode) { _ in interactionTick += 1 }
+            .onChange(of: viewModel.showOverlay) { visible in
+                // While the controls are hidden the clock is refreshed rarely; catch up when they show.
+                if visible, !isSeeking { currentPlaybackTime = clock.time }
+            }
             .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
                 restorePlaybackAfterForeground()
             }
@@ -259,6 +279,56 @@ private extension VLCPlayerViewController.VLCPlayerView {
     var showsPlayingState: Bool {
         isRestoringPlayback ? false : player.isPlaying
     }
+
+    /// A horizontal swipe on the video is seeking.
+    var isSwipeSeeking: Bool { swipeSeekStart != nil }
+
+    /// The playback bar is being dragged.
+    var isScrubbingTimeline: Bool { isSeeking && !isSwipeSeeking }
+
+    /// Swiping to seek clears the screen so the picture shows.
+    var isOverlayVisible: Bool { showOverlay && !isSwipeSeeking }
+
+    var autoHideKey: AutoHideKey {
+        AutoHideKey(visible: showOverlay, playing: showsPlayingState, busy: isSeeking, tick: interactionTick)
+    }
+
+    /// Controls fade out after a few seconds of playback without a touch.
+    func autoHideOverlay() async {
+        guard showOverlay, showsPlayingState, !isSeeking else { return }
+        try? await Task.sleep(for: .seconds(3.5))
+        guard !Task.isCancelled, showOverlay, showsPlayingState, !isSeeking else { return }
+        withAnimation(.easeOut(duration: 0.3)) { viewModel.showOverlay = false }
+    }
+}
+
+private struct AutoHideKey: Equatable {
+    var visible: Bool
+    var playing: Bool
+    var busy: Bool
+    var tick: Int
+}
+
+private struct TapSkip: Equatable {
+    var forward: Bool
+    var seconds: Int
+    var token: Int
+}
+
+/// Playback bookkeeping that changes many times a second but isn't drawn directly. It lives
+/// outside SwiftUI state so updating it doesn't redraw the player.
+private final class PlaybackClock {
+    /// The latest playback time, from the player or from a seek.
+    var time: TimeInterval = 0
+    /// The last seek, to ignore stale time reports that arrive just after it.
+    var lastSeekAt: CFTimeInterval = 0
+    var lastSeekTarget: TimeInterval = 0
+    /// When the lock screen's now-playing info was last refreshed.
+    var nowPlayingUpdatedAt: CFTimeInterval = 0
+    /// Dragging: the last quick seek sent to the player and the newest target waiting its turn.
+    var lastScrubSeekAt: CFTimeInterval = 0
+    var pendingScrubTarget: TimeInterval?
+    var scrubFlush: Task<Void, Never>?
 }
 
 // MARK: - Layout
@@ -269,18 +339,10 @@ private extension VLCPlayerViewController.VLCPlayerView {
                 Color.black
                 videoOutput(in: geometry.size)
                 gestureSurface
-                if showOverlay {
-                    LinearGradient(colors: [.black.opacity(0.6), .clear, .clear, .black.opacity(0.65)], startPoint: .top, endPoint: .bottom)
-                        .allowsHitTesting(false)
-                    overlayHeader
-                        .playerControlArea()
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                    CompatibilityGlassContainer(spacing: 24) { overlayButtons.playerControlArea() }
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
-                    bottomControls
-                        .playerControlArea()
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-                }
+                overlayLayer
+                    .opacity(isOverlayVisible ? 1 : 0)
+                    .allowsHitTesting(isOverlayVisible)
+                    .animation(.easeInOut(duration: 0.22), value: isOverlayVisible)
                 gestureIndicators
             }
             .frame(width: geometry.size.width, height: geometry.size.height)
@@ -289,6 +351,30 @@ private extension VLCPlayerViewController.VLCPlayerView {
             .clipped()
         }
         .ignoresSafeArea()
+        .task(id: autoHideKey) { await autoHideOverlay() }
+    }
+
+    /// The controls stay in place and fade, so menus keep their anchor and nothing is rebuilt.
+    var overlayLayer: some View {
+        ZStack {
+            LinearGradient(colors: [.black.opacity(0.55), .clear], startPoint: .top, endPoint: .center)
+                .opacity(isScrubbingTimeline ? 0 : 1)
+                .allowsHitTesting(false)
+            LinearGradient(colors: [.clear, .black.opacity(0.65)], startPoint: .center, endPoint: .bottom)
+                .allowsHitTesting(false)
+            overlayHeader
+                .playerControlArea()
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                .opacity(isScrubbingTimeline ? 0 : 1)
+            CompatibilityGlassContainer(spacing: 24) { overlayButtons.playerControlArea() }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+                .opacity(isScrubbingTimeline ? 0 : 1)
+            bottomControls
+                .playerControlArea()
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+        }
+        .animation(.easeInOut(duration: 0.2), value: isScrubbingTimeline)
+        .simultaneousGesture(TapGesture().onEnded { interactionTick += 1 })
     }
 
     var gestureSurface: some View {
@@ -362,8 +448,8 @@ private extension VLCPlayerViewController.VLCPlayerView {
                     currentPlaybackTime: $currentPlaybackTime,
                     isSeeking: $isSeeking,
                     availability: viewModel.segmentedProgress,
-                    onScrubChanged: { seek(to: $0, fast: true) },
-                    onScrubEnded: { seek(to: $0, fast: false) }
+                    onScrubChanged: { scrub(to: $0) },
+                    onScrubEnded: { finishScrub(at: $0) }
                 )
                 .compatibilityGlassID("timeline", in: glassNamespace)
             }
@@ -375,33 +461,24 @@ private extension VLCPlayerViewController.VLCPlayerView {
 
     var gestureIndicators: some View {
         ZStack {
-            if swipeSeekStart != nil {
-                VStack(spacing: 8) {
-                    Label("\(swipeSeekOffset >= 0 ? "+" : "−")\(Int(abs(swipeSeekOffset)))s", systemImage: swipeSeekOffset >= 0 ? "goforward" : "gobackward")
-                        .font(.title2.weight(.semibold))
-                    Text(playbackTimeLabel(currentPlaybackTime)).font(.headline.monospacedDigit())
+            VStack(spacing: 8) {
+                if isSwipeSeeking { swipeSeekPill.transition(.opacity) }
+                if isHoldingDoubleSpeed {
+                    Label("2× Speed", systemImage: "forward.fill")
+                        .font(.sInter(14, .semibold))
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 10)
+                        .background(.black.opacity(0.45), in: Capsule())
+                        .transition(.opacity)
                 }
-                .padding(24)
-                .background(.black.opacity(0.7), in: RoundedRectangle(cornerRadius: 16))
+                if gestureHUD != nil { hudPill.transition(.opacity) }
             }
-            if isHoldingDoubleSpeed {
-                Label("2× Speed", systemImage: "forward.fill")
-                    .font(.headline)
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 12)
-                    .background(.black.opacity(0.7), in: Capsule())
-                    .padding(.top, viewModel.playerSafeAreaInsets.top + 16)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            }
-            if let gestureHUD {
-                Label(gestureHUD, systemImage: gestureHUDIcon)
-                    .font(.sInter(15, .semibold))
-                    .monospacedDigit()
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 16)
-                    .background(.black.opacity(0.7), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            }
-            if isLoadingMedia, !showOverlay {
+            .padding(.top, viewModel.playerSafeAreaInsets.top + 14)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+
+            if isSwipeSeeking { swipeSeekProgressLine.transition(.opacity) }
+            if let tapSkip { tapSkipIndicator(tapSkip).transition(.opacity) }
+            if isLoadingMedia, !isOverlayVisible {
                 ProgressView()
                     .controlSize(.large)
                     .tint(.white)
@@ -409,6 +486,84 @@ private extension VLCPlayerViewController.VLCPlayerView {
         }
         .foregroundStyle(.white)
         .allowsHitTesting(false)
+        .animation(.easeOut(duration: 0.18), value: isSwipeSeeking)
+        .animation(.easeOut(duration: 0.18), value: isHoldingDoubleSpeed)
+        .animation(.easeOut(duration: 0.18), value: gestureHUD)
+        .animation(.easeOut(duration: 0.18), value: tapSkip)
+    }
+
+    /// Where a swipe will land: small and at the top, so the picture stays clear.
+    var swipeSeekPill: some View {
+        VStack(spacing: 2) {
+            Text("\(playbackTimeLabel(currentPlaybackTime)) / \(playbackTimeLabel(mediaTimeDuration))")
+                .font(.sInter(17, .semibold))
+            Text(seekOffsetLabel(swipeSeekOffset))
+                .font(.sInter(13, .medium))
+                .foregroundStyle(.white.opacity(0.7))
+        }
+        .monospacedDigit()
+        .padding(.horizontal, 18)
+        .padding(.vertical, 9)
+        .background(.black.opacity(0.4), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
+    /// A thin bar along the bottom edge while swiping.
+    var swipeSeekProgressLine: some View {
+        let fraction = mediaTimeDuration > 0 ? min(max(currentPlaybackTime / mediaTimeDuration, 0), 1) : 0
+        return GeometryReader { geometry in
+            ZStack(alignment: .leading) {
+                Capsule().fill(.white.opacity(0.25))
+                Capsule().fill(.white).frame(width: geometry.size.width * fraction)
+            }
+        }
+        .frame(height: 4)
+        .padding(.leading, viewModel.playerSafeAreaInsets.left + 20)
+        .padding(.trailing, viewModel.playerSafeAreaInsets.right + 20)
+        .padding(.bottom, viewModel.playerSafeAreaInsets.bottom + 14)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+    }
+
+    /// Brightness and volume as a level bar; other messages as text.
+    var hudPill: some View {
+        HStack(spacing: 10) {
+            Image(systemName: gestureHUDIcon)
+                .font(.system(size: 15, weight: .semibold))
+                .frame(width: 22)
+            if let gestureLevel {
+                GeometryReader { geometry in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(.white.opacity(0.25))
+                        Capsule().fill(.white).frame(width: geometry.size.width * min(max(gestureLevel, 0), 1))
+                    }
+                }
+                .frame(width: 120, height: 5)
+            } else if let gestureHUD {
+                Text(gestureHUD)
+                    .font(.sInter(15, .semibold))
+                    .monospacedDigit()
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 11)
+        .background(.black.opacity(0.45), in: Capsule())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(gestureHUD ?? "")
+    }
+
+    /// Double tap on a side: a round badge on that side, adding up with each tap.
+    func tapSkipIndicator(_ skip: TapSkip) -> some View {
+        VStack(spacing: 6) {
+            Image(systemName: skip.forward ? "forward.fill" : "backward.fill")
+                .font(.system(size: 22, weight: .semibold))
+            Text("\(skip.forward ? "+" : "−")\(skip.seconds)s")
+                .font(.sInter(14, .semibold))
+                .monospacedDigit()
+        }
+        .frame(width: 92, height: 92)
+        .background(.black.opacity(0.35), in: Circle())
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: skip.forward ? .trailing : .leading)
+        .padding(.leading, viewModel.playerSafeAreaInsets.left + 36)
+        .padding(.trailing, viewModel.playerSafeAreaInsets.right + 36)
     }
 
     var controlsBar: some View {
@@ -596,6 +751,7 @@ private extension VLCPlayerViewController.VLCPlayerView {
         didStartPlayback = false
         await player.stopAndWait()
         currentPlaybackTime = 0
+        clock.time = 0
         mediaTimeDuration = 0
         pendingPausedSeekRefreshTime = nil
         playbackError = nil
@@ -640,10 +796,16 @@ private extension VLCPlayerViewController.VLCPlayerView {
             case .timeChanged(let time):
                 guard !isSeeking else { continue }
                 let newPlaybackTime = max(time.timeInterval, 0)
-                if abs(currentPlaybackTime - newPlaybackTime) > 0.05 {
+                // Just after a seek the player can still report the old position; skip those.
+                if CACurrentMediaTime() - clock.lastSeekAt < 0.6, abs(newPlaybackTime - clock.lastSeekTarget) > 1.5 { continue }
+                clock.time = newPlaybackTime
+                // Redraw only as often as the controls need it: rarely while they're hidden.
+                let step = showOverlay ? min(0.25, max(mediaTimeDuration / 1_000, 0.05)) : 1
+                if abs(currentPlaybackTime - newPlaybackTime) >= step {
                     currentPlaybackTime = newPlaybackTime
                 }
-                updateNowPlaying()
+                // The lock screen counts on from the rate, so once a second is enough.
+                if CACurrentMediaTime() - clock.nowPlayingUpdatedAt >= 1 { updateNowPlaying() }
             case .lengthChanged(let duration):
                 updateMediaTimeDuration(duration.timeInterval)
                 updateNowPlaying(duration: duration.timeInterval)
@@ -659,6 +821,7 @@ private extension VLCPlayerViewController.VLCPlayerView {
                 updateNowPlayingPlaybackState()
             case .endReached:
                 currentPlaybackTime = mediaTimeDuration
+                clock.time = mediaTimeDuration
                 updateNowPlayingPlaybackState()
                 if viewModel.hasNext { viewModel.moveInPlaylist(by: 1) }
             default:
@@ -669,6 +832,8 @@ private extension VLCPlayerViewController.VLCPlayerView {
 
     func tearDownPlayback(force: Bool = false) {
         resetGestures()
+        clock.scrubFlush?.cancel()
+        clock.scrubFlush = nil
         player.stop()
         remoteCommands.tearDown()
     }
@@ -685,9 +850,14 @@ private extension VLCPlayerViewController.VLCPlayerView {
         guard !isRestoringPlayback, mediaTimeDuration > 0,
               player.isSeekable || player.duration != nil else { return }
         setHoldingDoubleSpeed(false)
-        swipeSeekStart = currentPlaybackTime
+        gestureHUD = nil
+        gestureLevel = nil
+        tapSkip = nil
+        swipeSeekStart = clock.time
         swipeSeekOffset = 0
+        currentPlaybackTime = clock.time
         isSeeking = true
+        UISelectionFeedbackGenerator().selectionChanged()
     }
 
     func updateSwipeSeek(translation: CGFloat, width: CGFloat) {
@@ -695,7 +865,7 @@ private extension VLCPlayerViewController.VLCPlayerView {
         // A full-width swipe seeks up to two minutes; short clips use their full duration.
         let time = min(max(start + Double(translation / width) * min(mediaTimeDuration, 120), 0), mediaTimeDuration)
         swipeSeekOffset = time - start
-        seek(to: time, fast: true)
+        scrub(to: time)
     }
 
     func endSwipeSeek() {
@@ -704,7 +874,9 @@ private extension VLCPlayerViewController.VLCPlayerView {
         swipeSeekStart = nil
         swipeSeekOffset = 0
         isSeeking = false
-        seek(to: time)
+        finishScrub(at: time)
+        // Playing video stays clean after a swipe; paused video gets its controls back.
+        if player.isPlaying { viewModel.showOverlay = false }
     }
 
     func setHoldingDoubleSpeed(_ holding: Bool) {
@@ -722,44 +894,67 @@ private extension VLCPlayerViewController.VLCPlayerView {
         endSwipeSeek()
         setHoldingDoubleSpeed(false)
         gestureHUD = nil
+        gestureLevel = nil
     }
 
     func beginVerticalGesture(isLeft: Bool) {
         setHoldingDoubleSpeed(false)
         verticalStartValue = isLeft ? UIScreen.main.brightness : CGFloat(AVAudioSession.sharedInstance().outputVolume)
-        gestureHUDIcon = isLeft ? "sun.max.fill" : (isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill")
     }
 
     func updateVerticalGesture(isLeft: Bool, translation: CGFloat, height: CGFloat) {
         let value = min(max(verticalStartValue - translation / max(height, 1) * 1.5, 0), 1)
         if isLeft {
             UIScreen.main.brightness = value
+            gestureHUDIcon = value < 0.5 ? "sun.min.fill" : "sun.max.fill"
+            gestureLevel = Double(value)
             gestureHUD = "Brightness \(Int(value * 100))%"
         } else if isMuted {
+            gestureHUDIcon = "speaker.slash.fill"
+            gestureLevel = nil
             gestureHUD = "Muted"
         } else {
             viewModel.volumeSignal.send(Float(value))
+            gestureHUDIcon = value == 0 ? "speaker.fill" : (value < 0.5 ? "speaker.wave.1.fill" : "speaker.wave.3.fill")
+            gestureLevel = Double(value)
             gestureHUD = "Volume \(Int(value * 100))%"
         }
     }
 
-    func endVerticalGesture() { gestureHUD = nil }
+    func endVerticalGesture() {
+        gestureHUD = nil
+        gestureLevel = nil
+    }
 
     func doubleTapSkip(forward: Bool) {
         guard mediaTimeDuration > 0, !isRestoringPlayback else { return }
         skip(by: forward ? 10 : -10)
         UIImpactFeedbackGenerator(style: .light).impactOccurred()
-        showHUD(forward ? "+10s" : "−10s", icon: forward ? "goforward.10" : "gobackward.10")
+        let previous = tapSkip?.forward == forward ? tapSkip?.seconds ?? 0 : 0
+        let badge = TapSkip(forward: forward, seconds: previous + 10, token: (tapSkip?.token ?? 0) + 1)
+        tapSkip = badge
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(800))
+            if tapSkip == badge { tapSkip = nil }
+        }
     }
 
-    /// A short message in the middle of the video.
+    /// A short message at the top of the video.
     func showHUD(_ text: String, icon: String) {
         gestureHUDIcon = icon
+        gestureLevel = nil
         gestureHUD = text
         Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(900))
+            try? await Task.sleep(for: .milliseconds(1_200))
             if gestureHUD == text { gestureHUD = nil }
         }
+    }
+
+    /// "+15s" or "−1:05".
+    func seekOffsetLabel(_ offset: TimeInterval) -> String {
+        let seconds = Int(abs(offset).rounded())
+        let sign = offset < 0 ? "−" : "+"
+        return seconds < 60 ? "\(sign)\(seconds)s" : "\(sign)\(seconds / 60):" + String(format: "%02d", seconds % 60)
     }
 
     func playbackTimeLabel(_ time: TimeInterval) -> String {
@@ -965,6 +1160,7 @@ private extension VLCPlayerViewController.VLCPlayerView {
     }
 
     func togglePlayback() {
+        interactionTick += 1
         player.togglePlayPause()
         refreshVideoAfterPausedSeekIfNeeded()
         updateNowPlayingPlaybackState()
@@ -990,6 +1186,9 @@ private extension VLCPlayerViewController.VLCPlayerView {
         let clampedTime = min(max(time, 0), duration)
         let wasPlaying = player.isPlaying
         currentPlaybackTime = clampedTime
+        clock.time = clampedTime
+        clock.lastSeekAt = CACurrentMediaTime()
+        clock.lastSeekTarget = clampedTime
 
         guard player.isSeekable || player.duration != nil else {
             updateNowPlaying()
@@ -1002,11 +1201,47 @@ private extension VLCPlayerViewController.VLCPlayerView {
         } else if !fast {
             pendingPausedSeekRefreshTime = clampedTime
         }
-        updateNowPlaying()
+        if !fast { updateNowPlaying() }
     }
 
     func skip(by interval: TimeInterval) {
-        seek(to: currentPlaybackTime + interval)
+        interactionTick += 1
+        seek(to: clock.time + interval)
+    }
+
+    /// While a finger drags, the picture follows with at most one quick seek every 80 ms (the
+    /// newest position last), so libVLC isn't flooded and the frame keeps up.
+    func scrub(to time: TimeInterval) {
+        let target = min(max(time, 0), max(mediaTimeDuration, 0))
+        currentPlaybackTime = target
+        clock.pendingScrubTarget = target
+        let wait = 0.08 - (CACurrentMediaTime() - clock.lastScrubSeekAt)
+        if wait <= 0 {
+            flushScrub()
+        } else if clock.scrubFlush == nil {
+            clock.scrubFlush = Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(Int(wait * 1_000) + 1))
+                guard !Task.isCancelled else { return }
+                clock.scrubFlush = nil
+                flushScrub()
+            }
+        }
+    }
+
+    func flushScrub() {
+        guard let target = clock.pendingScrubTarget else { return }
+        clock.pendingScrubTarget = nil
+        clock.lastScrubSeekAt = CACurrentMediaTime()
+        seek(to: target, fast: true)
+    }
+
+    /// The drag ended: one precise seek to where it stopped.
+    func finishScrub(at time: TimeInterval) {
+        clock.scrubFlush?.cancel()
+        clock.scrubFlush = nil
+        clock.pendingScrubTarget = nil
+        interactionTick += 1
+        seek(to: time)
     }
 }
 
@@ -1045,9 +1280,10 @@ private extension VLCPlayerViewController.VLCPlayerView {
         if let duration {
             info[MPMediaItemPropertyPlaybackDuration] = max(duration, 0)
         }
-        info[MPNowPlayingInfoPropertyElapsedPlaybackTime] = max(currentPlaybackTime, 0)
+        info[MPNowPlayingInfoPropertyElapsedPlaybackTime] = max(clock.time, 0)
         info[MPNowPlayingInfoPropertyPlaybackRate] = player.isPlaying ? Double(isHoldingDoubleSpeed ? 2 : playbackRate) : 0
         nowPlayingCenter.nowPlayingInfo = info
+        clock.nowPlayingUpdatedAt = CACurrentMediaTime()
     }
 
     func updateNowPlayingPlaybackState() {

@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import UIKit
 
 struct TimelineView: View {
     let mediaLengthTime: TimeInterval
@@ -46,18 +47,21 @@ private struct DragScrubState {
 }
 
 private extension TimelineView {
-    var dragActivationDistance: Double { 6 }
+    var dragActivationDistance: Double { 4 }
 
-    @ViewBuilder
+    var isScrubbing: Bool { dragScrubState != nil }
+
     func timelineContent(width: Double) -> some View {
-        let content = HStack {
+        HStack(spacing: 12) {
             Text(played)
-            AVProgressView(value: progress, availability: availability)
+            AVProgressView(value: progress, availability: availability, isActive: isScrubbing)
             Text("-\(timeLeft)")
         }
-        .foregroundStyle(.secondary)
-        .font(.footnote).bold()
-        .padding()
+        .font(.footnote.weight(.semibold))
+        .monospacedDigit()
+        .foregroundStyle(isScrubbing ? Color.white : Color.white.opacity(0.75))
+        .padding(.horizontal, 16)
+        .frame(maxHeight: .infinity)
         .contentShape(Rectangle())
         .gesture(
             DragGesture(minimumDistance: dragActivationDistance)
@@ -68,6 +72,7 @@ private extension TimelineView {
                             translationX: gesture.translation.width
                         )
                         isSeeking = true
+                        UISelectionFeedbackGenerator().selectionChanged()
                         return
                     }
 
@@ -91,12 +96,7 @@ private extension TimelineView {
         )
         .compatibilityGlassEffect(interactive: true)
         .compatibilityGlassTransition()
-
-        if #available(iOS 16.1, *) {
-            content.fontDesign(.monospaced)
-        } else {
-            content
-        }
+        .animation(.spring(response: 0.25, dampingFraction: 0.85), value: isScrubbing)
     }
 
     var progress: Double {
@@ -144,55 +144,54 @@ private extension TimelineView {
     }
 }
 
+/// The playback bar: thin while playing, thicker with a knob while it's dragged. Torrent files
+/// show the pieces that haven't downloaded yet in red.
 struct AVProgressView: View {
     var value: Double
-    var height: Double = 8
-    var knobSize: Double = 0
     var availability: [Double]?
+    var isActive: Bool = false
 
     var body: some View {
         let clampedValue = min(max(value, 0), 1)
-        let availableColor = Color(.label).opacity(0.28)
-        let unavailableColor = Color.red.opacity(0.28)
+        let barHeight: Double = isActive ? 10 : 5
+        let knobSize: Double = isActive ? 16 : 0
 
         GeometryReader { geometry in
-            let availableWidth = max(geometry.size.width - knobSize, 0)
-            let progressWidth = availableWidth * clampedValue
+            let width = geometry.size.width
+            let played = width * clampedValue
 
             ZStack(alignment: .leading) {
-                availabilityBackground(
-                    availableColor: availableColor,
-                    unavailableColor: unavailableColor
-                )
-                .frame(height: height)
+                track
+                    .frame(height: barHeight)
+                    .clipShape(Capsule())
 
-                Rectangle()
-                    .fill(Color(.label).opacity(0.5))
-                    .frame(width: progressWidth + knobSize / 2, height: height)
+                Capsule()
+                    .fill(Color.white)
+                    .frame(width: played, height: barHeight)
 
                 Circle()
-                    .fill(Color(.label))
+                    .fill(Color.white)
                     .frame(width: knobSize, height: knobSize)
-                    .offset(x: progressWidth)
+                    .shadow(color: .black.opacity(0.35), radius: 3, y: 1)
+                    .offset(x: min(max(played - knobSize / 2, 0), max(width - knobSize, 0)))
             }
-            .clipShape(.capsule)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         }
-        .frame(height: 16)
+        .frame(height: 18)
     }
 
     @ViewBuilder
-    func availabilityBackground(availableColor: Color, unavailableColor: Color) -> some View {
+    var track: some View {
+        let available = Color.white.opacity(0.3)
         if let availability, !availability.isEmpty {
             HStack(spacing: 0) {
                 ForEach(Array(availability.enumerated()), id: \.offset) { _, piece in
                     Rectangle()
-                        .fill(piece == 1 ? availableColor : unavailableColor)
+                        .fill(piece == 1 ? available : Color.red.opacity(0.45))
                 }
             }
         } else {
-            Capsule()
-                .fill(availableColor)
+            Rectangle().fill(available)
         }
     }
 }
