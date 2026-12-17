@@ -132,13 +132,13 @@ final class SubtitleGenerationService: ObservableObject {
     }()
 
     /// On-device transcription needs iOS 26.
-    static var isAvailable: Bool {
+    nonisolated static var isAvailable: Bool {
         if #available(iOS 26.0, *) { return true }
         return false
     }
 
     /// Saved videos whose audio AVFoundation can read.
-    static func canGenerate(for url: URL) -> Bool {
+    nonisolated static func canGenerate(for url: URL) -> Bool {
         url.isFileURL && ["mp4", "m4v", "mov", "3gp", "m4a", "mp3", "wav", "aac"].contains(url.pathExtension.lowercased())
     }
 
@@ -230,7 +230,7 @@ final class SubtitleGenerationService: ObservableObject {
         (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .distantPast
     }
 
-    static func languageName(identifier: String) -> String {
+    nonisolated static func languageName(identifier: String) -> String {
         Locale.current.localizedString(forIdentifier: identifier) ?? identifier
     }
 }
