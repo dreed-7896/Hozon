@@ -13,41 +13,6 @@ import AVKit
 import MediaPlayer
 import SwiftVLC
 
-struct PlaybackRateMenuView: View {
-    let rates: [Float]
-    @Binding var selectedRate: Float
-
-    var body: some View {
-        Menu {
-            Section {
-                ForEach(rates, id: \.self) { rate in
-                    Toggle(rate.formattedRate, isOn: .init(get: {
-                        selectedRate == rate
-                    }, set: { value in
-                        guard value else { return }
-                        selectedRate = rate
-                    }))
-                }
-            } header: {
-                Text("Playback Speed")
-            }
-        } label: {
-            // Shows the speed when it isn't normal.
-            if selectedRate == 1 {
-                Image(systemName: "speedometer")
-            } else {
-                Text(selectedRate.formattedRate)
-                    .font(.sInter(14, .semibold))
-                    .monospacedDigit()
-            }
-        }
-        .menuOrder(.fixed)
-        .labelStyle(.iconOnly)
-        .imageScale(.medium)
-        .accessibilityLabel("Playback Speed")
-    }
-}
-
 private extension Float {
     /// "1×", "1.25×", "0.5×".
     var formattedRate: String {
@@ -195,6 +160,10 @@ class VLCPlayerViewController: BaseHostingController<VLCPlayerViewController.Bod
         @State private var fitMode: VideoFitMode = .fullWidth
         @State private var subtitlesDisabled = false
         @State private var preferredSubtitleLanguage: String?
+        /// Generated subtitles for the current video (saved or being made).
+        @State private var subtitleJob: SubtitleJob?
+        /// Show generated subtitles rather than one of the file's own tracks.
+        @State private var showsGeneratedSubtitles = true
         @State private var controlRegions: [CGRect] = []
         @State private var playbackRate: Float = 1
         @State private var didStartPlayback = false
@@ -338,6 +307,7 @@ private extension VLCPlayerViewController.VLCPlayerView {
             ZStack {
                 Color.black
                 videoOutput(in: geometry.size)
+                generatedSubtitles(in: geometry.size)
                 gestureSurface
                 overlayLayer
                     .opacity(isOverlayVisible ? 1 : 0)
@@ -396,16 +366,17 @@ private extension VLCPlayerViewController.VLCPlayerView {
     }
 
     var overlayHeader: some View {
-        HStack(spacing: 12) {
+        HStack(alignment: .top, spacing: 10) {
             Button { viewModel.closeSignal.send() } label: {
                 Icon.close.view(22)
                     .frame(width: 44, height: 44)
             }
             .accessibilityLabel("Close video")
             .compatibilityGlassEffect(isClear: true, interactive: true)
-            VStack(alignment: .leading, spacing: 3) {
+
+            VStack(alignment: .leading, spacing: 4) {
                 Text(viewModel.displayTitle)
-                    .font(.sInter(16, .semibold))
+                    .font(.sInter(17, .semibold))
                     .lineLimit(1)
                 if let subtitle = headerSubtitle {
                     Text(subtitle)
@@ -414,35 +385,107 @@ private extension VLCPlayerViewController.VLCPlayerView {
                         .foregroundStyle(.white.opacity(0.65))
                         .lineLimit(1)
                 }
+                if let subtitleJob { SubtitleStatusPill(job: subtitleJob) }
             }
-            Spacer(minLength: 8)
+            .padding(.top, 3)
+            .frame(maxWidth: .infinity, alignment: .leading)
+
             if let download = viewModel.downloadAction {
                 Button {
                     download()
                     UINotificationFeedbackGenerator().notificationOccurred(.success)
                     showHUD("Saving to Downloads", icon: "arrow.down.circle.fill")
                 } label: {
-                    HStack(spacing: 6) {
-                        Icon.downloads.view(18)
-                        Text("Download").font(.sInter(14, .semibold))
-                    }
-                    .padding(.horizontal, 14)
-                    .frame(height: 44)
+                    Icon.downloads.view(20)
+                        .frame(width: 44, height: 44)
                 }
                 .accessibilityLabel("Download video")
                 .compatibilityGlassEffect(isClear: true, interactive: true)
             }
+            if let subtitleJob {
+                PlayerSubtitleMenu(
+                    player: player,
+                    job: subtitleJob,
+                    showsGenerated: showsGeneratedSubtitles,
+                    canGenerate: SubtitleGenerationService.canGenerate(for: viewModel.url),
+                    onOff: {
+                        subtitlesDisabled = true
+                        preferredSubtitleLanguage = nil
+                        showsGeneratedSubtitles = false
+                        player.selectedSubtitleTrack = nil
+                    },
+                    onTrack: { track in
+                        subtitlesDisabled = false
+                        showsGeneratedSubtitles = false
+                        preferredSubtitleLanguage = track.language
+                        player.selectedSubtitleTrack = track
+                    },
+                    onGenerated: {
+                        subtitlesDisabled = false
+                        showsGeneratedSubtitles = true
+                        player.selectedSubtitleTrack = nil
+                    },
+                    title: subtitleTitle
+                )
+                .compatibilityGlassEffect(isClear: true, interactive: true)
+            }
+            moreMenu
         }
         .foregroundStyle(.white)
-        .padding(.leading, viewModel.playerSafeAreaInsets.left + 20)
-        .padding(.trailing, viewModel.playerSafeAreaInsets.right + 20)
-        .padding(.top, viewModel.playerSafeAreaInsets.top + 12)
+        .tint(.white)
+        .padding(.leading, viewModel.playerSafeAreaInsets.left + 16)
+        .padding(.trailing, viewModel.playerSafeAreaInsets.right + 16)
+        .padding(.top, viewModel.playerSafeAreaInsets.top + 10)
+    }
+
+    /// Speed, audio track, video fit and mute.
+    var moreMenu: some View {
+        Menu {
+            Menu {
+                Picker("Playback Speed", selection: $playbackRate) {
+                    ForEach(playbackRates, id: \.self) { rate in
+                        Text(rate.formattedRate).tag(rate)
+                    }
+                }
+            } label: {
+                Label("Speed: \(playbackRate.formattedRate)", systemImage: "speedometer")
+            }
+            if player.audioTracks.count > 1 {
+                Menu {
+                    ForEach(player.audioTracks) { track in
+                        Toggle(subtitleTitle(track), isOn: Binding(
+                            get: { player.selectedAudioTrack?.id == track.id },
+                            set: { if $0 { player.selectedAudioTrack = track } }
+                        ))
+                    }
+                } label: {
+                    Label("Audio: \(player.selectedAudioTrack.map(subtitleTitle) ?? "Off")", systemImage: "waveform")
+                }
+            }
+            Menu {
+                Picker("Video Fit", selection: $fitMode) {
+                    ForEach(VideoFitMode.allCases, id: \.self) { mode in
+                        Text(mode.title).tag(mode)
+                    }
+                }
+            } label: {
+                Label("Fit: \(fitMode.title)", systemImage: "aspectratio")
+            }
+            Toggle(isOn: $isMuted) {
+                Label("Mute", systemImage: "speaker.slash")
+            }
+        } label: {
+            Image(systemName: "ellipsis")
+                .frame(width: 44, height: 44)
+        }
+        .menuOrder(.fixed)
+        .accessibilityLabel("More")
+        .compatibilityGlassEffect(isClear: true, interactive: true)
     }
 
     var bottomControls: some View {
-        CompatibilityGlassContainer(spacing: 12) {
-            VStack(spacing: 10) {
-                controlsBar
+        CompatibilityGlassContainer(spacing: 10) {
+            HStack(spacing: 10) {
                 TimelineView(
                     mediaLengthTime: mediaTimeDuration,
                     currentPlaybackTime: $currentPlaybackTime,
@@ -452,7 +495,24 @@ private extension VLCPlayerViewController.VLCPlayerView {
                     onScrubEnded: { finishScrub(at: $0) }
                 )
                 .compatibilityGlassID("timeline", in: glassNamespace)
+
+                Button {
+                    fitMode = fitMode.next
+                    showHUD(fitMode.title, icon: "aspectratio")
+                } label: {
+                    Image(systemName: "aspectratio").frame(width: 44, height: 44)
+                }
+                .accessibilityLabel("Video fit: \(fitMode.title). Tap for \(fitMode.next.title).")
+                .compatibilityGlassEffect(isClear: true, interactive: true)
+
+                Button { viewModel.isLandscape.toggle() } label: {
+                    Image(systemName: "rotate.right").frame(width: 44, height: 44)
+                }
+                .accessibilityLabel(viewModel.isLandscape ? "Rotate to portrait" : "Rotate to landscape")
+                .compatibilityGlassEffect(isClear: true, interactive: true)
             }
+            .foregroundStyle(.white)
+            .font(.system(size: 17, weight: .medium))
         }
         .padding(.leading, viewModel.playerSafeAreaInsets.left + 16)
         .padding(.trailing, viewModel.playerSafeAreaInsets.right + 16)
@@ -566,69 +626,6 @@ private extension VLCPlayerViewController.VLCPlayerView {
         .padding(.trailing, viewModel.playerSafeAreaInsets.right + 36)
     }
 
-    var controlsBar: some View {
-        HStack(spacing: 10) {
-            PlaybackRateMenuView(rates: playbackRates, selectedRate: $playbackRate)
-                .frame(width: 44, height: 44)
-                .compatibilityGlassEffect(isClear: true, interactive: true)
-            Button { isMuted.toggle() } label: {
-                Image(systemName: isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill")
-                    .frame(width: 44, height: 44)
-            }
-            .accessibilityLabel(isMuted ? "Unmute" : "Mute")
-            .compatibilityGlassEffect(isClear: true, interactive: true)
-            subtitleControl
-            Spacer(minLength: 0)
-            Button { fitMode = fitMode.next } label: {
-                ViewThatFits(in: .horizontal) {
-                    Label(fitMode.title, systemImage: "aspectratio")
-                        .font(.subheadline.weight(.semibold))
-                        .fixedSize()
-                        .padding(.horizontal, 12)
-                    Image(systemName: "aspectratio").frame(width: 44)
-                }
-                .frame(height: 44)
-            }
-            .accessibilityLabel("Video fit: \(fitMode.title). Tap for \(fitMode.next.title).")
-            .compatibilityGlassEffect(isClear: true, interactive: true)
-            Button { viewModel.isLandscape.toggle() } label: {
-                Image(systemName: "rotate.right").frame(width: 44, height: 44)
-            }
-            .accessibilityLabel(viewModel.isLandscape ? "Rotate to portrait" : "Rotate to landscape")
-            .compatibilityGlassEffect(isClear: true, interactive: true)
-        }
-        .tint(.white)
-        .font(.title3.weight(.medium))
-    }
-
-    var subtitleControl: some View {
-        Menu {
-            Toggle("Off", isOn: Binding(get: { player.selectedSubtitleTrack == nil }, set: { enabled in
-                guard enabled else { return }
-                subtitlesDisabled = true
-                preferredSubtitleLanguage = nil
-                player.selectedSubtitleTrack = nil
-            }))
-            if player.subtitleTracks.isEmpty {
-                Text("No subtitles available")
-            } else {
-                ForEach(player.subtitleTracks) { track in
-                    Toggle(subtitleTitle(track), isOn: Binding(get: { player.selectedSubtitleTrack?.id == track.id }, set: { enabled in
-                        guard enabled else { return }
-                        subtitlesDisabled = false
-                        preferredSubtitleLanguage = track.language
-                        player.selectedSubtitleTrack = track
-                    }))
-                }
-            }
-        } label: {
-            Image(systemName: "captions.bubble")
-                .frame(width: 44, height: 44)
-        }
-        .accessibilityLabel("Subtitles")
-        .compatibilityGlassEffect(isClear: true, interactive: true)
-    }
-
     var overlayButtons: some View {
         HStack(spacing: viewModel.playlist.count > 1 ? 16 : 28) {
             if viewModel.playlist.count > 1 {
@@ -658,7 +655,7 @@ private extension VLCPlayerViewController.VLCPlayerView {
                     ProgressView()
                         .controlSize(.large)
                         .tint(.white)
-                        .frame(width: 76, height: 76)
+                        .frame(width: 70, height: 70)
                 }
             }
             .accessibilityLabel(isLoadingMedia ? "Loading" : (showsPlayingState ? "Pause" : "Play"))
@@ -691,10 +688,12 @@ private extension VLCPlayerViewController.VLCPlayerView {
 
     var headerSubtitle: String? {
         var parts: [String] = []
+        if let detail = viewModel.displayDetail { parts.append(detail) }
         if viewModel.playlist.count > 1 { parts.append("\(viewModel.playlistIndex + 1) of \(viewModel.playlist.count)") }
         if viewModel.isRemote, let host = viewModel.url.host {
             parts.append(host.hasPrefix("www.") ? String(host.dropFirst(4)) : host)
         }
+        if playbackRate != 1 { parts.append(playbackRate.formattedRate) }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 }
@@ -709,6 +708,34 @@ private extension VLCPlayerViewController.VLCPlayerView {
             return CGFloat(width) / CGFloat(height)
         }
         return 16 / 9
+    }
+
+    /// Where the picture is drawn, in screen points (it can extend past the screen when filling).
+    func videoRect(in screen: CGSize) -> CGRect {
+        let insets = viewModel.playerSafeAreaInsets
+        let safe = fitMode == .safeWidth
+        let width = max(1, screen.width - (safe ? insets.left + insets.right : 0))
+        let height = max(1, screen.height - (safe ? insets.top + insets.bottom : 0))
+        let videoWidth = fitMode == .fullHeight ? height * videoAspect : width
+        let videoHeight = fitMode == .fullHeight ? height : width / videoAspect
+        let centerX = (safe ? insets.left : 0) + width / 2
+        let centerY = (safe ? insets.top : 0) + height / 2
+        return CGRect(x: centerX - videoWidth / 2, y: centerY - videoHeight / 2, width: videoWidth, height: videoHeight)
+    }
+
+    /// Generated subtitles near the bottom of the picture, lifted above the controls when they show.
+    @ViewBuilder
+    func generatedSubtitles(in screen: CGSize) -> some View {
+        if let subtitleJob, showsGeneratedSubtitles {
+            let picture = videoRect(in: screen).intersection(CGRect(origin: .zero, size: screen))
+            let controls: CGFloat = isOverlayVisible ? viewModel.playerSafeAreaInsets.bottom + 76 : viewModel.playerSafeAreaInsets.bottom + 8
+            let bottom = min(picture.maxY - max(picture.height * 0.06, 12), screen.height - controls)
+            GeneratedSubtitleOverlay(player: player, job: subtitleJob, fontSize: screen.width > screen.height ? 21 : 17)
+                .frame(maxWidth: max(picture.width * 0.9, 200))
+                .frame(width: screen.width, height: max(bottom, 1), alignment: .bottom)
+                .frame(width: screen.width, height: screen.height, alignment: .top)
+                .animation(.easeOut(duration: 0.2), value: isOverlayVisible)
+        }
     }
 
     func videoOutput(in screen: CGSize) -> some View {
@@ -733,8 +760,13 @@ private extension VLCPlayerViewController.VLCPlayerView {
         return "\(name) · \(title)"
     }
 
+    /// Generated subtitles are showing, so the file's own track stays off.
+    var showsGeneratedNow: Bool {
+        showsGeneratedSubtitles && (subtitleJob.map { $0.hasSubtitles || $0.isRunning } ?? false)
+    }
+
     func applySubtitlePreference() {
-        if subtitlesDisabled {
+        if subtitlesDisabled || showsGeneratedNow {
             if player.selectedSubtitleTrack != nil { player.selectedSubtitleTrack = nil }
         } else if let language = preferredSubtitleLanguage,
                   player.selectedSubtitleTrack?.language != language,
@@ -756,6 +788,7 @@ private extension VLCPlayerViewController.VLCPlayerView {
         pendingPausedSeekRefreshTime = nil
         playbackError = nil
         let url = viewModel.url!
+        subtitleJob = SubtitleGenerationService.shared.job(for: url)
         configureNowPlayingMetadata()
 
         do {
@@ -1302,18 +1335,18 @@ private extension VLCPlayerViewController.VLCPlayerView {
             var view: Double {
                 switch self {
                 case .small:
-                    52
+                    50
                 case .big:
-                    76
+                    70
                 }
             }
 
             var font: Double {
                 switch self {
                 case .small:
-                    24
+                    22
                 case .big:
-                    34
+                    30
                 }
             }
         }

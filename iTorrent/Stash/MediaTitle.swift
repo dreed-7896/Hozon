@@ -1,0 +1,66 @@
+//
+//  MediaTitle.swift
+//  Hozon
+//
+//  A readable title from a release-style file name:
+//  "The.Odyssey.2026.1080p.BluRay.x264.AAC5.1-[YTS.MX]" → "The Odyssey", "2026 · 1080p"
+//  "Show.Name.S02E05.720p.WEB-DL" → "Show Name", "S02E05 · 720p"
+//
+
+import Foundation
+
+enum MediaTitle {
+    /// Release tags that end the title part of a file name.
+    private static let tagPattern = #"(?<![A-Za-z0-9])(2160p|1440p|1080p|720p|576p|480p|360p|4k|uhd|hdr10?|hdr|dv|bluray|blu-ray|bdrip|brrip|bdremux|remux|web-?dl|webrip|web|hdtv|hdrip|dvdrip|dvdscr|dvd|hdcam|camrip|x264|x265|h ?264|h ?265|hevc|avc|xvid|divx|aac\d?|ac3|eac3|ddp?\d?|dts|truehd|atmos|flac|mp3|10bit|8bit|proper|repack|extended|unrated|imax|internal|limited|multi|dubbed|subbed|yts|yify|rarbg)(?![A-Za-z0-9])"#
+    private static let episodePattern = #"(?<![A-Za-z0-9])[Ss](\d{1,2})[ ._-]?[Ee](\d{1,3})(?![0-9])"#
+    private static let yearPattern = #"(?<![A-Za-z0-9])\(?((?:19|20)\d{2})\)?(?![A-Za-z0-9])"#
+    private static let resolutionPattern = #"(?<![A-Za-z0-9])(2160p|1440p|1080p|720p|576p|480p|4k)(?![A-Za-z0-9])"#
+
+    /// The title, and details like year, episode and resolution when the name has them.
+    static func clean(_ raw: String) -> (title: String, detail: String?) {
+        var name = raw.replacingOccurrences(of: #"\[[^\]]*\]"#, with: " ", options: .regularExpression)
+        // Dots and underscores stand for spaces in release names.
+        if !name.contains(" ") || name.filter({ $0 == "." }).count >= 3 {
+            name = name.replacingOccurrences(of: ".", with: " ")
+        }
+        name = name.replacingOccurrences(of: "_", with: " ")
+        name = name.replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
+            .trimmingCharacters(in: .whitespaces)
+
+        var cut = name.endIndex
+        var details: [String] = []
+
+        if let match = firstMatch(episodePattern, in: name) {
+            cut = min(cut, match.range.lowerBound)
+            let season = Int(match.groups[0]) ?? 0, episode = Int(match.groups[1]) ?? 0
+            details.append(String(format: "S%02dE%02d", season, episode))
+        }
+        // A year counts only after some title (so "2012" or "1917" alone stay the title).
+        if let match = firstMatch(yearPattern, in: name, afterStart: true) {
+            if match.range.lowerBound < cut || details.isEmpty { details.insert(match.groups[0], at: 0) }
+            cut = min(cut, match.range.lowerBound)
+        }
+        if let match = firstMatch(tagPattern, in: name, afterStart: true) {
+            cut = min(cut, match.range.lowerBound)
+        }
+        if let match = firstMatch(resolutionPattern, in: name) {
+            details.append(match.groups[0].lowercased() == "4k" ? "4K" : match.groups[0].lowercased())
+        }
+
+        let title = String(name[..<cut]).trimmingCharacters(in: CharacterSet(charactersIn: " -–(.,"))
+        guard !title.isEmpty else { return (raw, nil) }
+        return (title, details.isEmpty ? nil : details.joined(separator: " · "))
+    }
+
+    /// The first match; with `afterStart`, the first one that doesn't begin the name.
+    private static func firstMatch(_ pattern: String, in text: String, afterStart: Bool = false) -> (range: Range<String.Index>, groups: [String])? {
+        guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else { return nil }
+        let matches = regex.matches(in: text, range: NSRange(text.startIndex..., in: text))
+        guard let match = matches.first(where: { !afterStart || $0.range.location > 0 }),
+              let range = Range(match.range, in: text) else { return nil }
+        let groups = (1..<max(match.numberOfRanges, 1)).map { index -> String in
+            Range(match.range(at: index), in: text).map { String(text[$0]) } ?? ""
+        }
+        return (range, groups)
+    }
+}

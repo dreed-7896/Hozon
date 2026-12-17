@@ -56,7 +56,18 @@ class VLCPlayerViewModel: BaseViewModelWith<VLCPlayerViewModel.Config>, Observab
         if let customTitle, !customTitle.isEmpty, url == playlist.first { return customTitle }
         guard let url else { return "" }
         if !url.isFileURL, url.lastPathComponent.isEmpty || url.lastPathComponent == "/" { return url.host ?? "Video" }
-        return url.deletingPathExtension().lastPathComponent.removingPercentEncoding ?? url.lastPathComponent
+        return MediaTitle.clean(fileName(url)).title
+    }
+
+    /// Year, episode and resolution from a release-style file name ("2026 · 1080p").
+    var displayDetail: String? {
+        guard let url, url.isFileURL else { return nil }
+        if let customTitle, !customTitle.isEmpty, url == playlist.first { return nil }
+        return MediaTitle.clean(fileName(url)).detail
+    }
+
+    private func fileName(_ url: URL) -> String {
+        url.deletingPathExtension().lastPathComponent.removingPercentEncoding ?? url.deletingPathExtension().lastPathComponent
     }
 
     /// The start position for the current item; used once.

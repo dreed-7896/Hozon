@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+    <key>NSSpeechRecognitionUsageDescription</key>
+    <string>Hozon makes subtitles from a video's speech, on this iPhone.</string>
     <key>NSFaceIDUsageDescription</key>
     <string>Use Face ID to unlock Hozon and protect your downloaded files.</string>
 	<key>CFBundleName</key>
