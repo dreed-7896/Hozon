@@ -185,13 +185,6 @@ extension Font.Weight {
     }
 }
 
-extension View {
-    /// Mono, uppercase, letter-spaced, muted section label.
-    func sLabel(_ size: CGFloat = 12) -> some View {
-        font(.sMono(size)).textCase(.uppercase).tracking(1).foregroundStyle(Color.sText3)
-    }
-}
-
 // MARK: - Global UIKit styling
 
 enum StashTheme {

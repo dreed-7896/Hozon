@@ -29,11 +29,7 @@ class TorrentService: @unchecked Sendable, ObservableObject {
 
     init() { setup() }
 
-    #if os(tvOS)
-    static let downloadPath: URL = try! FileManager.default.url(for: .cachesDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
-    #else
     static let downloadPath: URL = try! FileManager.default.url(for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
-    #endif
     private static let configurationPath: URL = {
         try! FileManager.default
             .url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)

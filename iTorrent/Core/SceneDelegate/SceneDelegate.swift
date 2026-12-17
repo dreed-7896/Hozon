@@ -26,35 +26,29 @@ class SceneDelegate: MvvmSceneDelegate {
         container.registerSingleton(factory: NetworkMonitoringService.init)
         container.registerSingleton(factory: ImageLoader.init)
         container.registerSingleton(factory: TrackersListService.init)
-        container.registerDaemon(factory: PatreonService.init)
         container.registerDaemon(factory: TorrentMonitoringService.init)
         container.registerDaemon(factory: RssFeedProvider.init)
         container.registerDaemon(factory: WebServerService.init)
         container.registerDaemon(factory: LiveActivityService.init)
         _ = DownloadQueue.shared
         container.registerDaemon(factory: IntentsService.init)
-        container.registerDaemon(factory: AdsManager.init)
         container.registerDaemon(factory: CellularNotAllowedOverlay.init)
     }
 
     override func routing(in router: Router) {
         // MARK: Cells
         router.register(TorrentListItemView.self)
-        router.register(TorrentDetailProgressCellView.self)
 
         router.register(RssFeedCell.self)
         router.register(RssChannelItemCell.self)
 
         router.register(TrackerCellView.self)
 
-        router.register(DetailCellView.self)
-        router.register(ToggleCellView.self)
 
         router.register(PRSwitchView.self)
         router.register(PRButtonView.self)
         router.register(PRStorageCell.self)
         router.register(PRColorPickerCell.self)
-        router.register(MenuButtonCellView.self)
 
         // MARK: Controllers
         router.register(BaseHostingViewController<StoragePreferencesView>.self)
@@ -76,7 +70,6 @@ class SceneDelegate: MvvmSceneDelegate {
         router.register(BasePreferencesViewController<TorrentPreferencesViewModel>.self)
         router.register(BasePreferencesViewController<FileSharingPreferencesViewModel>.self)
         router.register(PreferencesSectionGroupingViewController.self)
-        router.register(PatreonPreferencesViewController.self)
 
         router.register(RssListViewController.self)
         router.register(RssChannelViewController.self)

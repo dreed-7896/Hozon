@@ -83,25 +83,6 @@ class TorrentDetailsViewController<VM: TorrentDetailsViewModel>: BaseViewControl
     }
 }
 
-extension Array where Element == MvvmCollectionSectionModel {
-    func differs(from sections: [MvvmCollectionSectionModel]) -> Bool {
-        var needUpdate = false
-        let diff = difference(from: sections)
-        if !diff.insertions.isEmpty || !diff.removals.isEmpty {
-            needUpdate = true
-        }
-        if !needUpdate {
-            for section in enumerated() {
-                let diff = section.element.items.difference(from: sections[section.offset].items)
-                if !diff.insertions.isEmpty || !diff.removals.isEmpty {
-                    needUpdate = true
-                }
-            }
-        }
-        return needUpdate
-    }
-}
-
 // MARK: - View
 
 struct TorrentDetailsView: View {

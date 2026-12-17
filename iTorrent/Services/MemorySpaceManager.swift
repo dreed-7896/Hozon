@@ -184,16 +184,6 @@ private extension MemorySpaceManager {
         }
     }
 
-    // MARK: Formatter MB only
-
-    static func MBFormatter(_ bytes: Int64) -> String {
-        let formatter = ByteCountFormatter()
-        formatter.allowedUnits = ByteCountFormatter.Units.useMB
-        formatter.countStyle = ByteCountFormatter.CountStyle.decimal
-        formatter.includesUnit = false
-        return formatter.string(fromByteCount: bytes) as String
-    }
-
     // MARK: Get raw value
 
     static var totalDiskSpaceInBytes: Int64 {

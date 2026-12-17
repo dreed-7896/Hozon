@@ -44,7 +44,6 @@ class VLCPlayerViewModel: BaseViewModelWith<VLCPlayerViewModel.Config>, Observab
     private(set) var playlist: [URL] = []
     let closeSignal = PassthroughSubject<Void, Never>()
     let volumeSignal = PassthroughSubject<Float, Never>()
-    private var playbackTeardownHandler: (() -> Void)?
     private(set) var headers: [String: String] = [:]
     private var startTime: Double = 0
     private var customTitle: String?
@@ -199,19 +198,5 @@ class VLCPlayerViewModel: BaseViewModelWith<VLCPlayerViewModel.Config>, Observab
     static func canOpenInVLCSync(_ url: URL, timeoutMilliseconds: Int32 = 100) -> Media? {
         guard validateURL(url), let media = try? Media(url: url) else { return nil }
         return media
-    }
-
-    func registerPlaybackTeardownHandler(_ handler: @escaping () -> Void) {
-        playbackTeardownHandler = handler
-    }
-
-    func requestPlaybackTeardown() {
-        let handler = playbackTeardownHandler
-        playbackTeardownHandler = nil
-        handler?()
-    }
-
-    func clearPlaybackTeardownHandler() {
-        playbackTeardownHandler = nil
     }
 }

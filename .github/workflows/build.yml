@@ -1,7 +1,7 @@
 name: Build and publish Stash
 on:
   push:
-    branches: [main, 'claude/**']
+    branches: [main]
     paths-ignore: ['README.md', 'docs/**']
   workflow_dispatch:
 permissions:

@@ -39,18 +39,4 @@ extension DocumentPickerViewController {
 
         return urls.first
     }
-
-    static func pickFiles(_ ofTypes: [UTType], from viewController: UIViewController) async -> URL? {
-        let documentPicker = DocumentPickerViewController(forOpeningContentTypes: ofTypes, asCopy: true)
-        documentPicker.allowsMultipleSelection = true
-        documentPicker.shouldShowFileExtensions = true
-        viewController.present(documentPicker, animated: true)
-        let urls = await withCheckedContinuation { continuation in
-            documentPicker.completion = { urls in
-                continuation.resume(returning: urls)
-            }
-        }
-
-        return urls.first
-    }
 }

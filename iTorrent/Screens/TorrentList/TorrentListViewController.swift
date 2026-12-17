@@ -21,7 +21,6 @@ private let downloadsHeaderKind = "drift.downloads.header"
 
 class TorrentListViewController<VM: TorrentListViewModel>: BaseViewController<VM> {
     @IBOutlet private var collectionView: MvvmCollectionView!
-    @IBOutlet private var adView: AdView!
 
     private let sortButton = UIBarButtonItem(title: %"list.sort", image: Icon.sort.image(22))
     private lazy var settingsButton: UIBarButtonItem = {
@@ -119,7 +118,6 @@ class TorrentListViewController<VM: TorrentListViewModel>: BaseViewController<VM
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-        additionalSafeAreaInsets.bottom = adView.frame.height
         updateDockBottom()
         updateContentInsets()
 
@@ -345,11 +343,11 @@ private extension TorrentListViewController {
         updateContentInsets()
     }
 
-    /// The dock floats just above the home indicator (and above an ad, when there is one). It goes by
-    /// the window's inset, which is the device's own: this screen's can also count bars and the ad.
+    /// The dock floats just above the home indicator. It goes by the window's inset, which is the
+    /// device's own: this screen's can also count bars.
     func updateDockBottom() {
-        let deviceBottom = view.window?.safeAreaInsets.bottom ?? max(0, view.safeAreaInsets.bottom - additionalSafeAreaInsets.bottom)
-        let constant = -(adView.frame.height + DockMetrics.bottomGap(deviceSafeBottom: deviceBottom))
+        let deviceBottom = view.window?.safeAreaInsets.bottom ?? view.safeAreaInsets.bottom
+        let constant = -DockMetrics.bottomGap(deviceSafeBottom: deviceBottom)
         if dockBottom.constant != constant { dockBottom.constant = constant }
     }
 

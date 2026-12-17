@@ -98,27 +98,11 @@ class BaseHostingViewController<View: MvvmSwiftUIViewProtocol>: SAHostingViewCon
     var isToolbarItemsHidden: Bool { toolbarItems?.isEmpty ?? true }
     var useMarqueeLabel: Bool { false }
 
-//    override var title: String? {
-//        get { super.title }
-//        set {
-//            super.title = newValue
-//            titleLabel.text = newValue
-//            titleLabel.sizeToFit()
-//        }
-//    }
-
     override func viewDidLoad() {
         super.viewDidLoad()
         #if os(visionOS)
         view.backgroundColor = nil
         #endif
-
-//        #if !os(visionOS) // Not renders properly on VisionOS
-//        if useMarqueeLabel {
-//            navigationItem.titleView = titleLabel
-//            titleLabel.sizeToFit()
-//        }
-//        #endif
 
         title = rootView.title
     }

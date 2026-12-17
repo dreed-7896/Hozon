@@ -206,9 +206,6 @@ class VLCPlayerViewController: BaseHostingController<VLCPlayerViewController.Bod
             }
             .onAppear {
                 configureRemoteCommandCenter()
-                viewModel.registerPlaybackTeardownHandler {
-                    tearDownPlayback(force: true)
-                }
             }
             .onDisappear {
                 tearDownPlayback()
@@ -674,7 +671,6 @@ private extension VLCPlayerViewController.VLCPlayerView {
         resetGestures()
         player.stop()
         remoteCommands.tearDown()
-        viewModel.clearPlaybackTeardownHandler()
     }
 
     private func updateMediaTimeDuration(_ duration: TimeInterval) {

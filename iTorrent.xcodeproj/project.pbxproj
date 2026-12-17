@@ -17,38 +17,17 @@
 		7C1C08AB2C31F31900569B45 /* PauseTorrentIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C1C08A92C31F2F000569B45 /* PauseTorrentIntent.swift */; };
 		7C1C08AD2C31FEA400569B45 /* IntentsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C1C08AC2C31FEA000569B45 /* IntentsService.swift */; };
 		7C1CB72A2FDB4597000CCD0D /* SwiftVLC in Frameworks */ = {isa = PBXBuildFile; productRef = 7C1CB7292FDB4597000CCD0D /* SwiftVLC */; };
-		7C1CB72C2FDEC4E7000CCD0D /* RendererRouteMenuView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C1CB72B2FDEC4E7000CCD0D /* RendererRouteMenuView.swift */; };
-		7C1CB7302FDED209000CCD0D /* CastTrustResponder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C1CB72F2FDED209000CCD0D /* CastTrustResponder.swift */; };
 		7C3142D02C317E6400397E82 /* MarqueeText in Frameworks */ = {isa = PBXBuildFile; productRef = 7C3142CF2C317E6400397E82 /* MarqueeText */; };
 		7C32535C2D19402F0069D640 /* CellularToggleSetupViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C32535B2D19402F0069D640 /* CellularToggleSetupViewController.swift */; };
 		7C32535E2D1940440069D640 /* CellularToggleSetupViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 7C32535D2D1940440069D640 /* CellularToggleSetupViewController.xib */; };
-		7C36BAFD2FDA0C93006C240E /* TorrentHandle+Snapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C36BAFC2FDA0C8D006C240E /* TorrentHandle+Snapshot.swift */; };
 		7C36BAFE2FDA0C93006C240E /* TorrentHandle+Snapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C36BAFC2FDA0C8D006C240E /* TorrentHandle+Snapshot.swift */; };
 		7C36BB012FDA0FCE006C240E /* Perception in Frameworks */ = {isa = PBXBuildFile; productRef = 7C36BB002FDA0FCE006C240E /* Perception */; };
 		7C36BB042FDA1AE3006C240E /* withContinuousPerceptionTracking.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C36BB032FDA1AD5006C240E /* withContinuousPerceptionTracking.swift */; };
-		7C4CF2FA2BDE712D0078FEA1 /* UnityAdsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C4CF2F92BDE712D0078FEA1 /* UnityAdsManager.swift */; };
-		7C4CF2FC2BDE78F50078FEA1 /* AdView+Unity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C4CF2FB2BDE78F50078FEA1 /* AdView+Unity.swift */; };
 		7C4CF2FE2BDE7DE50078FEA1 /* BaseView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C4CF2FD2BDE7DE50078FEA1 /* BaseView.swift */; };
-		7C4ED0852BE6413D0034B62C /* AdsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C4ED0842BE6413D0034B62C /* AdsManager.swift */; };
-		7C4ED0872BE641B30034B62C /* GoogleAdsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C4ED0862BE641B30034B62C /* GoogleAdsManager.swift */; };
-		7C4ED0892BE6423D0034B62C /* MetaAdsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C4ED0882BE6423D0034B62C /* MetaAdsManager.swift */; };
 		7C4ED08B2BE642A50034B62C /* AppTrackingTransparency.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 7C4ED08A2BE642A50034B62C /* AppTrackingTransparency.framework */; };
-		7C4ED08D2BE646E40034B62C /* AdView+Meta.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C4ED08C2BE646E40034B62C /* AdView+Meta.swift */; };
 		7C4ED0942BE961A20034B62C /* UIModernBarButtonItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C4ED0932BE961A20034B62C /* UIModernBarButtonItem.swift */; };
-		7C4ED0962BE961DF0034B62C /* BaseControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C4ED0952BE961DF0034B62C /* BaseControl.swift */; };
-		7C4ED0982BEF8B8E0034B62C /* PatreonCredentials.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C4ED0972BEF8B8E0034B62C /* PatreonCredentials.swift */; };
-		7C5B40F92EEB3CF3001D4C68 /* OpenSSL in Frameworks */ = {isa = PBXBuildFile; productRef = 7C5B40F82EEB3CF3001D4C68 /* OpenSSL */; };
-		7C5B40FB2EEC2D0F001D4C68 /* test1.torrent in Resources */ = {isa = PBXBuildFile; fileRef = 7C5B40FA2EEC2D0F001D4C68 /* test1.torrent */; };
-		7C5B40FC2EEC2DAC001D4C68 /* cacert.pem in Resources */ = {isa = PBXBuildFile; fileRef = 7CCDB3322ED34680001E857B /* cacert.pem */; };
-		7C5B40FE2EEC3149001D4C68 /* SpeedFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = D19E00252AF045F9000A17A2 /* SpeedFormat.swift */; };
 		7C5B41022EEC321A001D4C68 /* TorrentHandle+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C5B41012EEC321A001D4C68 /* TorrentHandle+Extensions.swift */; };
-		7C5B41032EEC3238001D4C68 /* TorrentHandle+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C5B41012EEC321A001D4C68 /* TorrentHandle+Extensions.swift */; };
-		7C5B41042EEC32A7001D4C68 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = D1AA00CF2AFAC7D200B74629 /* Localizable.xcstrings */; };
-		7C5B41082EEC3CDD001D4C68 /* TorrentFilesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C5B41072EEC3CD4001D4C68 /* TorrentFilesView.swift */; };
 		7C5B410A2EEC3E5B001D4C68 /* TorrentFilesModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C5B41092EEC3E56001D4C68 /* TorrentFilesModels.swift */; };
-		7C5B410B2EEC3FE6001D4C68 /* TorrentFilesModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C5B41092EEC3E56001D4C68 /* TorrentFilesModels.swift */; };
-		7C5B41122EEC53F8001D4C68 /* VLCPlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C5B41112EEC53E8001D4C68 /* VLCPlayerView.swift */; };
-		7C5B41142EEC6341001D4C68 /* TorrentFilesFileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C5B41132EEC633C001D4C68 /* TorrentFilesFileView.swift */; };
 		7C5B73672F6DDE8A00CC2B6C /* ResolvedTintColorKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C5B73662F6DDE8A00CC2B6C /* ResolvedTintColorKey.swift */; };
 		7C5B736C2F6EFED500CC2B6C /* VLCPlayerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C5B736B2F6EFEC300CC2B6C /* VLCPlayerViewController.swift */; };
 		7C5B736E2F6EFFE100CC2B6C /* VLCPlayerViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C5B736D2F6EFFDF00CC2B6C /* VLCPlayerViewModel.swift */; };
@@ -85,15 +64,12 @@
 		7C95B7B72C385B99000EC50F /* UICellAccessory+Image.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C95B7B62C385B97000EC50F /* UICellAccessory+Image.swift */; };
 		7C97D1872CFF791000FF97DC /* UIScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C97D1862CFF790D00FF97DC /* UIScheduler.swift */; };
 		7C9A11012F0A000100C0DE02 /* TorrentMigration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C9A11012F0A000100C0DE01 /* TorrentMigration.swift */; };
-		7C9A11012F0A000100C0DE03 /* TorrentMigration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C9A11012F0A000100C0DE01 /* TorrentMigration.swift */; };
 		7CAD30192BC3455800592990 /* SWXMLHash in Frameworks */ = {isa = PBXBuildFile; productRef = 7CAD30182BC3455800592990 /* SWXMLHash */; };
 		7CAD301C2BC3457900592990 /* RssModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CAD301B2BC3457900592990 /* RssModel.swift */; };
 		7CAD301E2BC347D900592990 /* Published+Codable.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CAD301D2BC347D900592990 /* Published+Codable.swift */; };
 		7CAD30202BC34BCE00592990 /* RssFeedProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CAD301F2BC34BCE00592990 /* RssFeedProvider.swift */; };
 		7CB2639C2C0671320083C052 /* Publisher+UI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CB2639B2C0671320083C052 /* Publisher+UI.swift */; };
 		7CB2639E2C0A5B420083C052 /* BaseSafariViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CB2639D2C0A5B420083C052 /* BaseSafariViewController.swift */; };
-		7CB58D842CE662BB00929205 /* TagsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CB58D832CE662BB00929205 /* TagsView.swift */; };
-		7CB58D872CE6AC7D00929205 /* NavigationItemPalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CB58D862CE6AC7500929205 /* NavigationItemPalette.swift */; };
 		7CB6F6CE2BD82BAB00D0813B /* FileSharingPreferencesViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CB6F6CD2BD82BAB00D0813B /* FileSharingPreferencesViewModel.swift */; };
 		7CB831172D194616005F3F42 /* CellularToggleSetupViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CB831162D194613005F3F42 /* CellularToggleSetupViewModel.swift */; };
 		7CB831192D19484B005F3F42 /* UIApplication+KeySceneWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CB831182D194840005F3F42 /* UIApplication+KeySceneWindow.swift */; };
@@ -111,12 +87,8 @@
 		7CCDB3372ED5B4B6001E857B /* UIImage+IOSRelatedIcons.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CCDB3362ED5B4A8001E857B /* UIImage+IOSRelatedIcons.swift */; };
 		7CCDB3392ED5DF56001E857B /* DocumentPickerViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CCDB3382ED5DF55001E857B /* DocumentPickerViewController.swift */; };
 		7CCDB33B2ED5F4B4001E857B /* UIAlertController+PrimaryAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CCDB33A2ED5F4AC001E857B /* UIAlertController+PrimaryAction.swift */; };
-		7CE19BF82F7F9D05006D8352 /* MenuButtonCellViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CE19BF72F7F9CFB006D8352 /* MenuButtonCellViewModel.swift */; };
-		7CE19BFA2F7F9D09006D8352 /* MenuButtonCellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CE19BF92F7F9D08006D8352 /* MenuButtonCellView.swift */; };
 		7CE25BA72C24A848007B2FD7 /* CircularAnimation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CE25BA62C24A848007B2FD7 /* CircularAnimation.swift */; };
-		7CE2E48F2F2E842B000310B6 /* test.torrent in Resources */ = {isa = PBXBuildFile; fileRef = 7CE2E48E2F2E842B000310B6 /* test.torrent */; };
 		7CF6DA332C0F112B0033D03F /* OpenSSL in Frameworks */ = {isa = PBXBuildFile; productRef = 7CF6DA322C0F112B0033D03F /* OpenSSL */; };
-		7CF6DA352C0F3DB90033D03F /* BCHostingConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CF6DA342C0F3DB90033D03F /* BCHostingConfiguration.swift */; };
 		7CF6DA372C0F6D150033D03F /* InfoPlist.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 7CF6DA362C0F6D150033D03F /* InfoPlist.xcstrings */; };
 		7CF6DA3E2C0F9DC40033D03F /* LiveActivityService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CF6DA3D2C0F9DC40033D03F /* LiveActivityService.swift */; };
 		7CFEBE6C2BC3E0F40013233F /* RssListViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CFEBE6A2BC3E0F40013233F /* RssListViewController.swift */; };
@@ -140,27 +112,6 @@
 		7CFEBEA92BC721D50013233F /* RssListPreferencesViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CFEBEA82BC721D50013233F /* RssListPreferencesViewModel.swift */; };
 		7CFEBEAB2BC725E10013233F /* UIViewController+BottomSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CFEBEAA2BC725E10013233F /* UIViewController+BottomSheet.swift */; };
 		7CFEBEAD2BC88F4C0013233F /* AppDelegate+BackgroundRefresh.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CFEBEAC2BC88F4C0013233F /* AppDelegate+BackgroundRefresh.swift */; };
-		D10257C62EE8619300201640 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D10257C22EE8619300201640 /* Assets.xcassets */; };
-		D10257C82EE8619300201640 /* iTorrent_TVApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = D10257C42EE8619300201640 /* iTorrent_TVApp.swift */; };
-		D10257C92EE8619300201640 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D10257C32EE8619300201640 /* ContentView.swift */; };
-		D10257CB2EE862F900201640 /* LibTorrent.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D10257CA2EE862F900201640 /* LibTorrent.framework */; };
-		D10257CC2EE862F900201640 /* LibTorrent.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = D10257CA2EE862F900201640 /* LibTorrent.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
-		D10257CE2EE8638300201640 /* TorrentHandle+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = D11333B42AF19C4900FA017E /* TorrentHandle+Extension.swift */; };
-		D10257CF2EE8638800201640 /* StorageModel+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1FFC96B2C382FBE00233C2F /* StorageModel+Extensions.swift */; };
-		D10257D12EE8640A00201640 /* MvvmFoundation in Frameworks */ = {isa = PBXBuildFile; productRef = D10257D02EE8640A00201640 /* MvvmFoundation */; };
-		D10257D22EE8644900201640 /* TorrentService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A226F12AEF019400669D6D /* TorrentService.swift */; };
-		D10257D32EE8647400201640 /* PreferencesStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1AA00CD2AFA8B1000B74629 /* PreferencesStorage.swift */; };
-		D10257D42EE8648900201640 /* CombineLatest.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1048D8A2BBEB6DE0027EF2F /* CombineLatest.swift */; };
-		D10257D52EE8649700201640 /* Scheduler+Main.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1DB71872BD8FF60007F9267 /* Scheduler+Main.swift */; };
-		D10257D62EE864AD00201640 /* UserDefaultItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1AA00CA2AFA8A9200B74629 /* UserDefaultItem.swift */; };
-		D10257DC2EE864CC00201640 /* PatreonCredentials.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C4ED0972BEF8B8E0034B62C /* PatreonCredentials.swift */; };
-		D10257DF2EE8650000201640 /* NSUserDefaultItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C5FBE222BBDD1B60069E5A0 /* NSUserDefaultItem.swift */; };
-		D10257E02EE8651E00201640 /* LocalizationAttribute.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1352D1D2BBC2F7F00104E7B /* LocalizationAttribute.swift */; };
-		D10257E12EE865C200201640 /* UserDefaults+AppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CBDBAAC2C31EF0C008C986B /* UserDefaults+AppGroup.swift */; };
-		D10257E22EE865D400201640 /* NetworkMonitoringService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C5FBE182BBC91E70069E5A0 /* NetworkMonitoringService.swift */; };
-		D10257E32EE865DD00201640 /* TrackersListService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1BB073A2C98524A00981D5F /* TrackersListService.swift */; };
-		D10257E42EE865F400201640 /* BaseSafariViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CB2639D2C0A5B420083C052 /* BaseSafariViewController.swift */; };
-		D10257E62EE9BC2000201640 /* TorrentDetailsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D10257E52EE9BC1A00201640 /* TorrentDetailsView.swift */; };
 		D1048D852BBE92220027EF2F /* SAViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1048D832BBE92220027EF2F /* SAViewController.swift */; };
 		D1048D862BBE92220027EF2F /* SANavigationController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1048D842BBE92220027EF2F /* SANavigationController.swift */; };
 		D1048D8B2BBEB6DE0027EF2F /* CombineLatest.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1048D8A2BBEB6DE0027EF2F /* CombineLatest.swift */; };
@@ -205,8 +156,6 @@
 		D17733EE2BBC2C5F006FC81A /* ProxyPreferencesViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D17733ED2BBC2C5F006FC81A /* ProxyPreferencesViewModel.swift */; };
 		D17733F52BBC2D0F006FC81A /* ConnectionPreferencesViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D17733F42BBC2D0F006FC81A /* ConnectionPreferencesViewModel.swift */; };
 		D17871FF2AF2C0A700F11F9F /* UIKitSwiftUIInarop.swift in Sources */ = {isa = PBXBuildFile; fileRef = D17871FE2AF2C0A700F11F9F /* UIKitSwiftUIInarop.swift */; };
-		D19E00202AEFFA1B000A17A2 /* DetailCellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D19E001F2AEFFA1B000A17A2 /* DetailCellView.swift */; };
-		D19E00222AEFFA2A000A17A2 /* DetailCellViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D19E00212AEFFA2A000A17A2 /* DetailCellViewModel.swift */; };
 		D19E00262AF045F9000A17A2 /* SpeedFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = D19E00252AF045F9000A17A2 /* SpeedFormat.swift */; };
 		D1A2269E2AEEEFCC00669D6D /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A2269D2AEEEFCC00669D6D /* AppDelegate.swift */; };
 		D1A226A02AEEEFCC00669D6D /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A2269F2AEEEFCC00669D6D /* SceneDelegate.swift */; };
@@ -224,12 +173,9 @@
 		D1A227012AEF05A600669D6D /* TorrentListViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A227002AEF05A600669D6D /* TorrentListViewModel.swift */; };
 		D1A227072AEF0B2C00669D6D /* TorrentListItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A227062AEF0B2C00669D6D /* TorrentListItem.swift */; };
 		D1A227092AEF0B6A00669D6D /* TorrentListItemViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A227082AEF0B6A00669D6D /* TorrentListItemViewModel.swift */; };
-		D1A5D0CC2BE5269E003E05D5 /* AdView+Blank.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A5D0CB2BE5269E003E05D5 /* AdView+Blank.swift */; };
-		D1A5D0CE2BE52728003E05D5 /* AdView+Google.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1A5D0CD2BE52728003E05D5 /* AdView+Google.swift */; };
 		D1AA00CB2AFA8A9200B74629 /* UserDefaultItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1AA00CA2AFA8A9200B74629 /* UserDefaultItem.swift */; };
 		D1AA00CE2AFA8B1000B74629 /* PreferencesStorage.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1AA00CD2AFA8B1000B74629 /* PreferencesStorage.swift */; };
 		D1AA00D02AFAC7D200B74629 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = D1AA00CF2AFAC7D200B74629 /* Localizable.xcstrings */; };
-		D1AA00D22AFAC95500B74629 /* String+Localized.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1AA00D12AFAC95500B74629 /* String+Localized.swift */; };
 		D1ACFDC62AF6DB9F0098FF56 /* TorrentFilesFileListCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1ACFDC42AF6DB9F0098FF56 /* TorrentFilesFileListCell.swift */; };
 		D1ACFDC72AF6DB9F0098FF56 /* TorrentFilesFileListCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = D1ACFDC52AF6DB9F0098FF56 /* TorrentFilesFileListCell.xib */; };
 		D1ACFDC92AF6ED200098FF56 /* UIImage+File.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1ACFDC82AF6ED200098FF56 /* UIImage+File.swift */; };
@@ -239,21 +185,9 @@
 		D1B1BECC2AFE25BD0030C2A4 /* TorrentTrackersViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1B1BECB2AFE25BD0030C2A4 /* TorrentTrackersViewModel.swift */; };
 		D1B1BED02AFE2D760030C2A4 /* TrackerCellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1B1BECF2AFE2D760030C2A4 /* TrackerCellView.swift */; };
 		D1B1BED22AFE2D9F0030C2A4 /* TrackerCellViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1B1BED12AFE2D9F0030C2A4 /* TrackerCellViewModel.swift */; };
-		D1B538572AF1171900694AFD /* TorrentDetailProgressCellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1B538562AF1171900694AFD /* TorrentDetailProgressCellView.swift */; };
-		D1B538592AF1172000694AFD /* TorrentDetailProgressCellViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1B538582AF1172000694AFD /* TorrentDetailProgressCellViewModel.swift */; };
-		D1B99D862BEE5E5100F51514 /* PatreonService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1B99D852BEE5E5100F51514 /* PatreonService.swift */; };
-		D1B99D892BEE613B00F51514 /* PatreonWebServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1B99D882BEE613B00F51514 /* PatreonWebServer.swift */; };
-		D1B99D8B2BEE62C700F51514 /* PatreonAccount.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1B99D8A2BEE62C700F51514 /* PatreonAccount.swift */; };
-		D1B99D912BEE631B00F51514 /* Patron.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1B99D8D2BEE631B00F51514 /* Patron.swift */; };
-		D1B99D922BEE631B00F51514 /* Campaign.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1B99D8E2BEE631B00F51514 /* Campaign.swift */; };
-		D1B99D932BEE631B00F51514 /* Benefit.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1B99D8F2BEE631B00F51514 /* Benefit.swift */; };
-		D1B99D942BEE631B00F51514 /* Tier.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1B99D902BEE631B00F51514 /* Tier.swift */; };
-		D1B99D962BEE657F00F51514 /* API.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1B99D952BEE657F00F51514 /* API.swift */; };
 		D1BB073B2C98524B00981D5F /* TrackersListService.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1BB073A2C98524A00981D5F /* TrackersListService.swift */; };
 		D1BB07432C985EB800981D5F /* TrackersListPreferencesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1BB07422C985EAE00981D5F /* TrackersListPreferencesView.swift */; };
 		D1BB07452C9869C300981D5F /* TrackersListDetailsPreferencesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1BB07442C9869B900981D5F /* TrackersListDetailsPreferencesView.swift */; };
-		D1CAB8852AF3B51E00EB6AFF /* ToggleCellView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1CAB8842AF3B51E00EB6AFF /* ToggleCellView.swift */; };
-		D1CAB8872AF3B52E00EB6AFF /* ToggleCellViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1CAB8862AF3B52E00EB6AFF /* ToggleCellViewModel.swift */; };
 		D1D1279B2BC7CA7600C04533 /* SwiftUILayoutGuides.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1D1279A2BC7CA7600C04533 /* SwiftUILayoutGuides.swift */; };
 		D1DB717D2BD6772A007F9267 /* RssSearchViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1DB717B2BD6772A007F9267 /* RssSearchViewController.swift */; };
 		D1DB71802BD6773E007F9267 /* RssSearchViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1DB717F2BD6773E007F9267 /* RssSearchViewModel.swift */; };
@@ -262,9 +196,6 @@
 		D1DB71882BD8FF60007F9267 /* Scheduler+Main.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1DB71872BD8FF60007F9267 /* Scheduler+Main.swift */; };
 		D1DB718B2BD91606007F9267 /* ImageCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1DB718A2BD91606007F9267 /* ImageCache.swift */; };
 		D1DB718D2BD9165C007F9267 /* ImageLoader.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1DB718C2BD9165C007F9267 /* ImageLoader.swift */; };
-		D1DB71912BD92238007F9267 /* PatreonPreferencesViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1DB718F2BD92238007F9267 /* PatreonPreferencesViewController.swift */; };
-		D1DB71922BD92238007F9267 /* PatreonPreferencesViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = D1DB71902BD92238007F9267 /* PatreonPreferencesViewController.xib */; };
-		D1DB71942BD92242007F9267 /* PatreonPreferencesViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1DB71932BD92242007F9267 /* PatreonPreferencesViewModel.swift */; };
 		D1EFCD092AF56A4C00D33A7A /* TorrentFilesViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1EFCD072AF56A4C00D33A7A /* TorrentFilesViewController.swift */; };
 		D1EFCD0A2AF56A4C00D33A7A /* TorrentFilesViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = D1EFCD082AF56A4C00D33A7A /* TorrentFilesViewController.xib */; };
 		D1EFCD0C2AF56A8900D33A7A /* TorrentFilesViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1EFCD0B2AF56A8900D33A7A /* TorrentFilesViewModel.swift */; };
@@ -308,17 +239,6 @@
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		D10257CD2EE862F900201640 /* Embed Frameworks */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = "";
-			dstSubfolderSpec = 10;
-			files = (
-				D10257CC2EE862F900201640 /* LibTorrent.framework in Embed Frameworks */,
-			);
-			name = "Embed Frameworks";
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		D1A226D72AEEF73600669D6D /* Embed Frameworks */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -339,29 +259,15 @@
 		7C013DE22C28A97F0026A11B /* silence.wav */ = {isa = PBXFileReference; lastKnownFileType = file; path = silence.wav; sourceTree = "<group>"; };
 		7C1C08A92C31F2F000569B45 /* PauseTorrentIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PauseTorrentIntent.swift; sourceTree = "<group>"; };
 		7C1C08AC2C31FEA000569B45 /* IntentsService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IntentsService.swift; sourceTree = "<group>"; };
-		7C1CB72B2FDEC4E7000CCD0D /* RendererRouteMenuView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RendererRouteMenuView.swift; sourceTree = "<group>"; };
-		7C1CB72F2FDED209000CCD0D /* CastTrustResponder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CastTrustResponder.swift; sourceTree = "<group>"; };
 		7C32535B2D19402F0069D640 /* CellularToggleSetupViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CellularToggleSetupViewController.swift; sourceTree = "<group>"; };
 		7C32535D2D1940440069D640 /* CellularToggleSetupViewController.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = CellularToggleSetupViewController.xib; sourceTree = "<group>"; };
 		7C36BAFC2FDA0C8D006C240E /* TorrentHandle+Snapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TorrentHandle+Snapshot.swift"; sourceTree = "<group>"; };
 		7C36BB032FDA1AD5006C240E /* withContinuousPerceptionTracking.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = withContinuousPerceptionTracking.swift; sourceTree = "<group>"; };
-		7C4CF2F92BDE712D0078FEA1 /* UnityAdsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnityAdsManager.swift; sourceTree = "<group>"; };
-		7C4CF2FB2BDE78F50078FEA1 /* AdView+Unity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AdView+Unity.swift"; sourceTree = "<group>"; };
 		7C4CF2FD2BDE7DE50078FEA1 /* BaseView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = BaseView.swift; sourceTree = "<group>"; };
-		7C4ED0842BE6413D0034B62C /* AdsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdsManager.swift; sourceTree = "<group>"; };
-		7C4ED0862BE641B30034B62C /* GoogleAdsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleAdsManager.swift; sourceTree = "<group>"; };
-		7C4ED0882BE6423D0034B62C /* MetaAdsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetaAdsManager.swift; sourceTree = "<group>"; };
 		7C4ED08A2BE642A50034B62C /* AppTrackingTransparency.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppTrackingTransparency.framework; path = Platforms/MacOSX.platform/Developer/SDKs/MacOSX14.5.sdk/System/Library/Frameworks/AppTrackingTransparency.framework; sourceTree = DEVELOPER_DIR; };
-		7C4ED08C2BE646E40034B62C /* AdView+Meta.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AdView+Meta.swift"; sourceTree = "<group>"; };
 		7C4ED0932BE961A20034B62C /* UIModernBarButtonItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIModernBarButtonItem.swift; sourceTree = "<group>"; };
-		7C4ED0952BE961DF0034B62C /* BaseControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BaseControl.swift; sourceTree = "<group>"; };
-		7C4ED0972BEF8B8E0034B62C /* PatreonCredentials.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PatreonCredentials.swift; sourceTree = "<group>"; };
-		7C5B40FA2EEC2D0F001D4C68 /* test1.torrent */ = {isa = PBXFileReference; lastKnownFileType = text; path = test1.torrent; sourceTree = "<group>"; };
 		7C5B41012EEC321A001D4C68 /* TorrentHandle+Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "TorrentHandle+Extensions.swift"; sourceTree = "<group>"; };
-		7C5B41072EEC3CD4001D4C68 /* TorrentFilesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TorrentFilesView.swift; sourceTree = "<group>"; };
 		7C5B41092EEC3E56001D4C68 /* TorrentFilesModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TorrentFilesModels.swift; sourceTree = "<group>"; };
-		7C5B41112EEC53E8001D4C68 /* VLCPlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VLCPlayerView.swift; sourceTree = "<group>"; };
-		7C5B41132EEC633C001D4C68 /* TorrentFilesFileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TorrentFilesFileView.swift; sourceTree = "<group>"; };
 		7C5B73662F6DDE8A00CC2B6C /* ResolvedTintColorKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResolvedTintColorKey.swift; sourceTree = "<group>"; };
 		7C5B736B2F6EFEC300CC2B6C /* VLCPlayerViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VLCPlayerViewController.swift; sourceTree = "<group>"; };
 		7C5B736D2F6EFFDF00CC2B6C /* VLCPlayerViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VLCPlayerViewModel.swift; sourceTree = "<group>"; };
@@ -405,8 +311,6 @@
 		7CAD301F2BC34BCE00592990 /* RssFeedProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RssFeedProvider.swift; sourceTree = "<group>"; };
 		7CB2639B2C0671320083C052 /* Publisher+UI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Publisher+UI.swift"; sourceTree = "<group>"; };
 		7CB2639D2C0A5B420083C052 /* BaseSafariViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BaseSafariViewController.swift; sourceTree = "<group>"; };
-		7CB58D832CE662BB00929205 /* TagsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TagsView.swift; sourceTree = "<group>"; };
-		7CB58D862CE6AC7500929205 /* NavigationItemPalette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NavigationItemPalette.swift; sourceTree = "<group>"; };
 		7CB6F6CD2BD82BAB00D0813B /* FileSharingPreferencesViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileSharingPreferencesViewModel.swift; sourceTree = "<group>"; };
 		7CB831162D194613005F3F42 /* CellularToggleSetupViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CellularToggleSetupViewModel.swift; sourceTree = "<group>"; };
 		7CB831182D194840005F3F42 /* UIApplication+KeySceneWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIApplication+KeySceneWindow.swift"; sourceTree = "<group>"; };
@@ -423,11 +327,7 @@
 		7CCDB3362ED5B4A8001E857B /* UIImage+IOSRelatedIcons.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIImage+IOSRelatedIcons.swift"; sourceTree = "<group>"; };
 		7CCDB3382ED5DF55001E857B /* DocumentPickerViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocumentPickerViewController.swift; sourceTree = "<group>"; };
 		7CCDB33A2ED5F4AC001E857B /* UIAlertController+PrimaryAction.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIAlertController+PrimaryAction.swift"; sourceTree = "<group>"; };
-		7CE19BF72F7F9CFB006D8352 /* MenuButtonCellViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuButtonCellViewModel.swift; sourceTree = "<group>"; };
-		7CE19BF92F7F9D08006D8352 /* MenuButtonCellView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuButtonCellView.swift; sourceTree = "<group>"; };
 		7CE25BA62C24A848007B2FD7 /* CircularAnimation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CircularAnimation.swift; sourceTree = "<group>"; };
-		7CE2E48E2F2E842B000310B6 /* test.torrent */ = {isa = PBXFileReference; lastKnownFileType = file; path = test.torrent; sourceTree = "<group>"; };
-		7CF6DA342C0F3DB90033D03F /* BCHostingConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BCHostingConfiguration.swift; sourceTree = "<group>"; };
 		7CF6DA362C0F6D150033D03F /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
 		7CF6DA3D2C0F9DC40033D03F /* LiveActivityService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityService.swift; sourceTree = "<group>"; };
 		7CFEBE6A2BC3E0F40013233F /* RssListViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RssListViewController.swift; sourceTree = "<group>"; };
@@ -451,17 +351,10 @@
 		7CFEBEA82BC721D50013233F /* RssListPreferencesViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RssListPreferencesViewModel.swift; sourceTree = "<group>"; };
 		7CFEBEAA2BC725E10013233F /* UIViewController+BottomSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIViewController+BottomSheet.swift"; sourceTree = "<group>"; };
 		7CFEBEAC2BC88F4C0013233F /* AppDelegate+BackgroundRefresh.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AppDelegate+BackgroundRefresh.swift"; sourceTree = "<group>"; };
-		D10257AE2EE8614900201640 /* iTorrent-TV.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "iTorrent-TV.app"; sourceTree = BUILT_PRODUCTS_DIR; };
-		D10257C22EE8619300201640 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		D10257C32EE8619300201640 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
-		D10257C42EE8619300201640 /* iTorrent_TVApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iTorrent_TVApp.swift; sourceTree = "<group>"; };
 		D10257CA2EE862F900201640 /* LibTorrent.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = LibTorrent.framework; sourceTree = BUILT_PRODUCTS_DIR; };
-		D10257E52EE9BC1A00201640 /* TorrentDetailsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TorrentDetailsView.swift; sourceTree = "<group>"; };
 		D1048D832BBE92220027EF2F /* SAViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SAViewController.swift; sourceTree = "<group>"; };
 		D1048D842BBE92220027EF2F /* SANavigationController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SANavigationController.swift; sourceTree = "<group>"; };
 		D1048D8A2BBEB6DE0027EF2F /* CombineLatest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CombineLatest.swift; sourceTree = "<group>"; };
-		D1048D912BBEC35B0027EF2F /* CombineLatest5.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CombineLatest5.swift; sourceTree = "<group>"; };
-		D1048D932BBEC38F0027EF2F /* CombineLatest6.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CombineLatest6.swift; sourceTree = "<group>"; };
 		D1048D9B2BBECFF40027EF2F /* PreferencesSectionGroupingViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferencesSectionGroupingViewModel.swift; sourceTree = "<group>"; };
 		D11138462AF9464E008907F7 /* TorrentAddViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TorrentAddViewController.swift; sourceTree = "<group>"; };
 		D11138472AF9464E008907F7 /* TorrentAddViewController.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = TorrentAddViewController.xib; sourceTree = "<group>"; };
@@ -503,8 +396,6 @@
 		D17733ED2BBC2C5F006FC81A /* ProxyPreferencesViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProxyPreferencesViewModel.swift; sourceTree = "<group>"; };
 		D17733F42BBC2D0F006FC81A /* ConnectionPreferencesViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionPreferencesViewModel.swift; sourceTree = "<group>"; };
 		D17871FE2AF2C0A700F11F9F /* UIKitSwiftUIInarop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIKitSwiftUIInarop.swift; sourceTree = "<group>"; };
-		D19E001F2AEFFA1B000A17A2 /* DetailCellView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetailCellView.swift; sourceTree = "<group>"; };
-		D19E00212AEFFA2A000A17A2 /* DetailCellViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetailCellViewModel.swift; sourceTree = "<group>"; };
 		D19E00252AF045F9000A17A2 /* SpeedFormat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SpeedFormat.swift; sourceTree = "<group>"; };
 		D1A2269A2AEEEFCC00669D6D /* iTorrent.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = iTorrent.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D1A2269D2AEEEFCC00669D6D /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
@@ -523,12 +414,9 @@
 		D1A227002AEF05A600669D6D /* TorrentListViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TorrentListViewModel.swift; sourceTree = "<group>"; };
 		D1A227062AEF0B2C00669D6D /* TorrentListItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TorrentListItem.swift; sourceTree = "<group>"; };
 		D1A227082AEF0B6A00669D6D /* TorrentListItemViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TorrentListItemViewModel.swift; sourceTree = "<group>"; };
-		D1A5D0CB2BE5269E003E05D5 /* AdView+Blank.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AdView+Blank.swift"; sourceTree = "<group>"; };
-		D1A5D0CD2BE52728003E05D5 /* AdView+Google.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AdView+Google.swift"; sourceTree = "<group>"; };
 		D1AA00CA2AFA8A9200B74629 /* UserDefaultItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserDefaultItem.swift; sourceTree = "<group>"; };
 		D1AA00CD2AFA8B1000B74629 /* PreferencesStorage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferencesStorage.swift; sourceTree = "<group>"; };
 		D1AA00CF2AFAC7D200B74629 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
-		D1AA00D12AFAC95500B74629 /* String+Localized.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "String+Localized.swift"; sourceTree = "<group>"; };
 		D1ACFDC42AF6DB9F0098FF56 /* TorrentFilesFileListCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TorrentFilesFileListCell.swift; sourceTree = "<group>"; };
 		D1ACFDC52AF6DB9F0098FF56 /* TorrentFilesFileListCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = TorrentFilesFileListCell.xib; sourceTree = "<group>"; };
 		D1ACFDC82AF6ED200098FF56 /* UIImage+File.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIImage+File.swift"; sourceTree = "<group>"; };
@@ -537,22 +425,10 @@
 		D1B1BECB2AFE25BD0030C2A4 /* TorrentTrackersViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TorrentTrackersViewModel.swift; sourceTree = "<group>"; };
 		D1B1BECF2AFE2D760030C2A4 /* TrackerCellView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackerCellView.swift; sourceTree = "<group>"; };
 		D1B1BED12AFE2D9F0030C2A4 /* TrackerCellViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackerCellViewModel.swift; sourceTree = "<group>"; };
-		D1B538562AF1171900694AFD /* TorrentDetailProgressCellView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TorrentDetailProgressCellView.swift; sourceTree = "<group>"; };
-		D1B538582AF1172000694AFD /* TorrentDetailProgressCellViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TorrentDetailProgressCellViewModel.swift; sourceTree = "<group>"; };
 		D1B5385A2AF1190200694AFD /* iTorrent.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = iTorrent.entitlements; sourceTree = "<group>"; };
-		D1B99D852BEE5E5100F51514 /* PatreonService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PatreonService.swift; sourceTree = "<group>"; };
-		D1B99D882BEE613B00F51514 /* PatreonWebServer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PatreonWebServer.swift; sourceTree = "<group>"; };
-		D1B99D8A2BEE62C700F51514 /* PatreonAccount.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PatreonAccount.swift; sourceTree = "<group>"; };
-		D1B99D8D2BEE631B00F51514 /* Patron.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Patron.swift; sourceTree = "<group>"; };
-		D1B99D8E2BEE631B00F51514 /* Campaign.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Campaign.swift; sourceTree = "<group>"; };
-		D1B99D8F2BEE631B00F51514 /* Benefit.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Benefit.swift; sourceTree = "<group>"; };
-		D1B99D902BEE631B00F51514 /* Tier.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Tier.swift; sourceTree = "<group>"; };
-		D1B99D952BEE657F00F51514 /* API.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = API.swift; sourceTree = "<group>"; };
 		D1BB073A2C98524A00981D5F /* TrackersListService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackersListService.swift; sourceTree = "<group>"; };
 		D1BB07422C985EAE00981D5F /* TrackersListPreferencesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackersListPreferencesView.swift; sourceTree = "<group>"; };
 		D1BB07442C9869B900981D5F /* TrackersListDetailsPreferencesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackersListDetailsPreferencesView.swift; sourceTree = "<group>"; };
-		D1CAB8842AF3B51E00EB6AFF /* ToggleCellView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToggleCellView.swift; sourceTree = "<group>"; };
-		D1CAB8862AF3B52E00EB6AFF /* ToggleCellViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToggleCellViewModel.swift; sourceTree = "<group>"; };
 		D1D1279A2BC7CA7600C04533 /* SwiftUILayoutGuides.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SwiftUILayoutGuides.swift; sourceTree = "<group>"; };
 		D1DB717B2BD6772A007F9267 /* RssSearchViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RssSearchViewController.swift; sourceTree = "<group>"; };
 		D1DB717F2BD6773E007F9267 /* RssSearchViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RssSearchViewModel.swift; sourceTree = "<group>"; };
@@ -560,9 +436,6 @@
 		D1DB71872BD8FF60007F9267 /* Scheduler+Main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Scheduler+Main.swift"; sourceTree = "<group>"; };
 		D1DB718A2BD91606007F9267 /* ImageCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageCache.swift; sourceTree = "<group>"; };
 		D1DB718C2BD9165C007F9267 /* ImageLoader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageLoader.swift; sourceTree = "<group>"; };
-		D1DB718F2BD92238007F9267 /* PatreonPreferencesViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PatreonPreferencesViewController.swift; sourceTree = "<group>"; };
-		D1DB71902BD92238007F9267 /* PatreonPreferencesViewController.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = PatreonPreferencesViewController.xib; sourceTree = "<group>"; };
-		D1DB71932BD92242007F9267 /* PatreonPreferencesViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PatreonPreferencesViewModel.swift; sourceTree = "<group>"; };
 		D1EFCD072AF56A4C00D33A7A /* TorrentFilesViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TorrentFilesViewController.swift; sourceTree = "<group>"; };
 		D1EFCD082AF56A4C00D33A7A /* TorrentFilesViewController.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = TorrentFilesViewController.xib; sourceTree = "<group>"; };
 		D1EFCD0B2AF56A8900D33A7A /* TorrentFilesViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TorrentFilesViewModel.swift; sourceTree = "<group>"; };
@@ -596,16 +469,6 @@
 				7C3142D02C317E6400397E82 /* MarqueeText in Frameworks */,
 				7C5FBE3F2BC0ADC90069E5A0 /* SwiftUI.framework in Frameworks */,
 				7C5FBE3D2BC0ADC90069E5A0 /* WidgetKit.framework in Frameworks */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		D10257AB2EE8614900201640 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				7C5B40F92EEB3CF3001D4C68 /* OpenSSL in Frameworks */,
-				D10257CB2EE862F900201640 /* LibTorrent.framework in Frameworks */,
-				D10257D12EE8640A00201640 /* MvvmFoundation in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -682,28 +545,6 @@
 			path = Perception;
 			sourceTree = "<group>";
 		};
-		7C4CF2F82BDE711A0078FEA1 /* Ads */ = {
-			isa = PBXGroup;
-			children = (
-				7C4ED0842BE6413D0034B62C /* AdsManager.swift */,
-				7C4CF2F92BDE712D0078FEA1 /* UnityAdsManager.swift */,
-				7C4ED0862BE641B30034B62C /* GoogleAdsManager.swift */,
-				7C4ED0882BE6423D0034B62C /* MetaAdsManager.swift */,
-			);
-			path = Ads;
-			sourceTree = "<group>";
-		};
-		7C4CF2FF2BDE7DF60078FEA1 /* AdView */ = {
-			isa = PBXGroup;
-			children = (
-				7C4CF2FB2BDE78F50078FEA1 /* AdView+Unity.swift */,
-				D1A5D0CD2BE52728003E05D5 /* AdView+Google.swift */,
-				7C4ED08C2BE646E40034B62C /* AdView+Meta.swift */,
-				D1A5D0CB2BE5269E003E05D5 /* AdView+Blank.swift */,
-			);
-			path = AdView;
-			sourceTree = "<group>";
-		};
 		7C519C8D2C4282F000E353A9 /* Foundation */ = {
 			isa = PBXGroup;
 			children = (
@@ -719,34 +560,12 @@
 			path = LibTorrent;
 			sourceTree = "<group>";
 		};
-		7C5B41052EEC3CC3001D4C68 /* Screens */ = {
-			isa = PBXGroup;
-			children = (
-				7C5B41062EEC3CCB001D4C68 /* TorrentDetails */,
-				D10257C32EE8619300201640 /* ContentView.swift */,
-			);
-			path = Screens;
-			sourceTree = "<group>";
-		};
-		7C5B41062EEC3CCB001D4C68 /* TorrentDetails */ = {
-			isa = PBXGroup;
-			children = (
-				7C5B41132EEC633C001D4C68 /* TorrentFilesFileView.swift */,
-				7C5B41112EEC53E8001D4C68 /* VLCPlayerView.swift */,
-				7C5B41072EEC3CD4001D4C68 /* TorrentFilesView.swift */,
-				D10257E52EE9BC1A00201640 /* TorrentDetailsView.swift */,
-			);
-			path = TorrentDetails;
-			sourceTree = "<group>";
-		};
 		7C5B736A2F6EFEA400CC2B6C /* VLCPlayer */ = {
 			isa = PBXGroup;
 			children = (
 				7C5B73722F759FA100CC2B6C /* TimelineView.swift */,
 				7C5B736D2F6EFFDF00CC2B6C /* VLCPlayerViewModel.swift */,
 				7C5B736B2F6EFEC300CC2B6C /* VLCPlayerViewController.swift */,
-				7C1CB72B2FDEC4E7000CCD0D /* RendererRouteMenuView.swift */,
-				7C1CB72F2FDED209000CCD0D /* CastTrustResponder.swift */,
 			);
 			path = VLCPlayer;
 			sourceTree = "<group>";
@@ -754,14 +573,11 @@
 		7C5FBE0D2BBB206B0069E5A0 /* Views */ = {
 			isa = PBXGroup;
 			children = (
-				7C4CF2FF2BDE7DF60078FEA1 /* AdView */,
 				7C5FBE6E2BC2EF8B0069E5A0 /* EditTextView */,
 				D173D9DD2BC024DD00E4F9EB /* UISwitchWithMenu.swift */,
-				7CB58D832CE662BB00929205 /* TagsView.swift */,
 				7C5FBE0E2BBB227D0069E5A0 /* UISegmentedProgressView.swift */,
 				7C4CF2FD2BDE7DE50078FEA1 /* BaseView.swift */,
 				7C4ED0932BE961A20034B62C /* UIModernBarButtonItem.swift */,
-				7C4ED0952BE961DF0034B62C /* BaseControl.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -783,7 +599,6 @@
 				D1D1279A2BC7CA7600C04533 /* SwiftUILayoutGuides.swift */,
 				D17871FE2AF2C0A700F11F9F /* UIKitSwiftUIInarop.swift */,
 				7C5FBE302BBF5CAB0069E5A0 /* MinHeightModifier.swift */,
-				7CF6DA342C0F3DB90033D03F /* BCHostingConfiguration.swift */,
 				7C5B73742F75C07100CC2B6C /* CompatibilityGlass.swift */,
 			);
 			path = SwiftUI;
@@ -856,7 +671,6 @@
 				7CCDB3382ED5DF55001E857B /* DocumentPickerViewController.swift */,
 				7CC634762E09ED83007E3EED /* UILabel+Marquee.swift */,
 				7CB831182D194840005F3F42 /* UIApplication+KeySceneWindow.swift */,
-				7CB58D852CE6AC6F00929205 /* NavigationItemPalette */,
 				D173D9DF2BC0285800E4F9EB /* UIMenu */,
 				7C95B7B62C385B97000EC50F /* UICellAccessory+Image.swift */,
 				7C5FBE2B2BBDD6B40069E5A0 /* UIView+LayerColors.swift */,
@@ -872,14 +686,6 @@
 				7CAD301F2BC34BCE00592990 /* RssFeedProvider.swift */,
 			);
 			path = RssFeed;
-			sourceTree = "<group>";
-		};
-		7CB58D852CE6AC6F00929205 /* NavigationItemPalette */ = {
-			isa = PBXGroup;
-			children = (
-				7CB58D862CE6AC7500929205 /* NavigationItemPalette.swift */,
-			);
-			path = NavigationItemPalette;
 			sourceTree = "<group>";
 		};
 		7CB6F6CC2BD82B8A00D0813B /* FileSharing */ = {
@@ -931,15 +737,6 @@
 				7CCDB3362ED5B4A8001E857B /* UIImage+IOSRelatedIcons.swift */,
 			);
 			path = UIImage;
-			sourceTree = "<group>";
-		};
-		7CE19BF62F7F9CE2006D8352 /* MenuButton */ = {
-			isa = PBXGroup;
-			children = (
-				7CE19BF92F7F9D08006D8352 /* MenuButtonCellView.swift */,
-				7CE19BF72F7F9CFB006D8352 /* MenuButtonCellViewModel.swift */,
-			);
-			path = MenuButton;
 			sourceTree = "<group>";
 		};
 		7CFEBE682BC3E0DF0013233F /* Rss */ = {
@@ -1013,18 +810,6 @@
 			path = Preferences;
 			sourceTree = "<group>";
 		};
-		D10257C52EE8619300201640 /* iTorrent-TV */ = {
-			isa = PBXGroup;
-			children = (
-				7C5B41052EEC3CC3001D4C68 /* Screens */,
-				D10257C22EE8619300201640 /* Assets.xcassets */,
-				7C5B40FA2EEC2D0F001D4C68 /* test1.torrent */,
-				7CE2E48E2F2E842B000310B6 /* test.torrent */,
-				D10257C42EE8619300201640 /* iTorrent_TVApp.swift */,
-			);
-			path = "iTorrent-TV";
-			sourceTree = "<group>";
-		};
 		D1048D822BBE92040027EF2F /* SANavigation */ = {
 			isa = PBXGroup;
 			children = (
@@ -1049,8 +834,6 @@
 			isa = PBXGroup;
 			children = (
 				D1048D8A2BBEB6DE0027EF2F /* CombineLatest.swift */,
-				D1048D912BBEC35B0027EF2F /* CombineLatest5.swift */,
-				D1048D932BBEC38F0027EF2F /* CombineLatest6.swift */,
 			);
 			path = CombineLatest;
 			sourceTree = "<group>";
@@ -1089,7 +872,6 @@
 				7C3253582D193FE10069D640 /* InitialSetup */,
 				D1BB07412C985E9700981D5F /* TrackersList */,
 				7C95B7A32C34B554000EC50F /* Storage */,
-				D1DB718E2BD92206007F9267 /* Patreon */,
 				7CB6F6CC2BD82B8A00D0813B /* FileSharing */,
 				D1352D1F2BBC338300104E7B /* Base */,
 				D1048D952BBECFA60027EF2F /* Appearance */,
@@ -1275,8 +1057,6 @@
 		D19E00192AEFF8A1000A17A2 /* Cells */ = {
 			isa = PBXGroup;
 			children = (
-				7CE19BF62F7F9CE2006D8352 /* MenuButton */,
-				D1B538552AF1170100694AFD /* TorrentDetailProgress */,
 			);
 			path = Cells;
 			sourceTree = "<group>";
@@ -1294,19 +1074,8 @@
 		D19E001D2AEFFA02000A17A2 /* Cells */ = {
 			isa = PBXGroup;
 			children = (
-				D1CAB8832AF3B50C00EB6AFF /* ToggleCell */,
-				D19E001E2AEFFA0D000A17A2 /* DetailCell */,
 			);
 			path = Cells;
-			sourceTree = "<group>";
-		};
-		D19E001E2AEFFA0D000A17A2 /* DetailCell */ = {
-			isa = PBXGroup;
-			children = (
-				D19E00212AEFFA2A000A17A2 /* DetailCellViewModel.swift */,
-				D19E001F2AEFFA1B000A17A2 /* DetailCellView.swift */,
-			);
-			path = DetailCell;
 			sourceTree = "<group>";
 		};
 		D19E00232AF045DA000A17A2 /* Utils */ = {
@@ -1341,7 +1110,6 @@
 				D1FFC9642C38135F00233C2F /* URL+Extensions.swift */,
 				D19E00252AF045F9000A17A2 /* SpeedFormat.swift */,
 				D1ACFDC82AF6ED200098FF56 /* UIImage+File.swift */,
-				D1AA00D12AFAC95500B74629 /* String+Localized.swift */,
 				7CFEBE8C2BC440350013233F /* Array+MutableForEach.swift */,
 				7CFEBE9F2BC6F3CD0013233F /* Date+Extensions.swift */,
 				D1DB71872BD8FF60007F9267 /* Scheduler+Main.swift */,
@@ -1362,7 +1130,6 @@
 				D0F11E002026100800000005 /* Info.plist */,
 				D0F11E002026100800000006 /* ShareExtension.entitlements */,
 				5A5A5A5A2F00000000000002 /* StashPage.js */,
-				D10257C52EE8619300201640 /* iTorrent-TV */,
 				D1A2269C2AEEEFCC00669D6D /* iTorrent */,
 				7C5FBE402BC0ADC90069E5A0 /* ProgressWidget */,
 				D1A2269B2AEEEFCC00669D6D /* Products */,
@@ -1375,7 +1142,6 @@
 			children = (
 				D1A2269A2AEEEFCC00669D6D /* iTorrent.app */,
 				7C5FBE3B2BC0ADC90069E5A0 /* ProgressWidgetExtension.appex */,
-				D10257AE2EE8614900201640 /* iTorrent-TV.app */,
 				D0F11E002026100800000007 /* ShareExtension.appex */,
 			);
 			name = Products;
@@ -1439,8 +1205,6 @@
 				D1BB07392C98522D00981D5F /* TrackersListService */,
 				7C1C08AE2C31FEF700569B45 /* IntentsService */,
 				7C3142D42C31ED4600397E82 /* LiveActivityService */,
-				D1B99D842BEE5E4100F51514 /* Patreon */,
-				7C4CF2F82BDE711A0078FEA1 /* Ads */,
 				D1DB71892BD915F4007F9267 /* ImageCache */,
 				D1DB71842BD80435007F9267 /* WebServer */,
 				7CAD301A2BC3456700592990 /* RssFeed */,
@@ -1534,47 +1298,6 @@
 			path = TrackerCell;
 			sourceTree = "<group>";
 		};
-		D1B538552AF1170100694AFD /* TorrentDetailProgress */ = {
-			isa = PBXGroup;
-			children = (
-				D1B538582AF1172000694AFD /* TorrentDetailProgressCellViewModel.swift */,
-				D1B538562AF1171900694AFD /* TorrentDetailProgressCellView.swift */,
-			);
-			path = TorrentDetailProgress;
-			sourceTree = "<group>";
-		};
-		D1B99D842BEE5E4100F51514 /* Patreon */ = {
-			isa = PBXGroup;
-			children = (
-				D1B99D872BEE612D00F51514 /* Utils */,
-				D1B99D852BEE5E5100F51514 /* PatreonService.swift */,
-			);
-			path = Patreon;
-			sourceTree = "<group>";
-		};
-		D1B99D872BEE612D00F51514 /* Utils */ = {
-			isa = PBXGroup;
-			children = (
-				D1B99D8C2BEE62F200F51514 /* Models */,
-				D1B99D882BEE613B00F51514 /* PatreonWebServer.swift */,
-			);
-			path = Utils;
-			sourceTree = "<group>";
-		};
-		D1B99D8C2BEE62F200F51514 /* Models */ = {
-			isa = PBXGroup;
-			children = (
-				D1B99D8A2BEE62C700F51514 /* PatreonAccount.swift */,
-				D1B99D8F2BEE631B00F51514 /* Benefit.swift */,
-				D1B99D8E2BEE631B00F51514 /* Campaign.swift */,
-				D1B99D8D2BEE631B00F51514 /* Patron.swift */,
-				D1B99D902BEE631B00F51514 /* Tier.swift */,
-				D1B99D952BEE657F00F51514 /* API.swift */,
-				7C4ED0972BEF8B8E0034B62C /* PatreonCredentials.swift */,
-			);
-			path = Models;
-			sourceTree = "<group>";
-		};
 		D1BB07392C98522D00981D5F /* TrackersListService */ = {
 			isa = PBXGroup;
 			children = (
@@ -1590,15 +1313,6 @@
 				D1BB07422C985EAE00981D5F /* TrackersListPreferencesView.swift */,
 			);
 			path = TrackersList;
-			sourceTree = "<group>";
-		};
-		D1CAB8832AF3B50C00EB6AFF /* ToggleCell */ = {
-			isa = PBXGroup;
-			children = (
-				D1CAB8862AF3B52E00EB6AFF /* ToggleCellViewModel.swift */,
-				D1CAB8842AF3B51E00EB6AFF /* ToggleCellView.swift */,
-			);
-			path = ToggleCell;
 			sourceTree = "<group>";
 		};
 		D1DB717A2BD67707007F9267 /* Search */ = {
@@ -1625,16 +1339,6 @@
 				D1DB718C2BD9165C007F9267 /* ImageLoader.swift */,
 			);
 			path = ImageCache;
-			sourceTree = "<group>";
-		};
-		D1DB718E2BD92206007F9267 /* Patreon */ = {
-			isa = PBXGroup;
-			children = (
-				D1DB71932BD92242007F9267 /* PatreonPreferencesViewModel.swift */,
-				D1DB718F2BD92238007F9267 /* PatreonPreferencesViewController.swift */,
-				D1DB71902BD92238007F9267 /* PatreonPreferencesViewController.xib */,
-			);
-			path = Patreon;
 			sourceTree = "<group>";
 		};
 		D1EFCD062AF56A3200D33A7A /* TorrentFiles */ = {
@@ -1700,28 +1404,6 @@
 			productReference = 7C5FBE3B2BC0ADC90069E5A0 /* ProgressWidgetExtension.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
-		D10257AD2EE8614900201640 /* iTorrent-TV */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = D10257B92EE8614D00201640 /* Build configuration list for PBXNativeTarget "iTorrent-TV" */;
-			buildPhases = (
-				D10257AA2EE8614900201640 /* Sources */,
-				D10257AB2EE8614900201640 /* Frameworks */,
-				D10257AC2EE8614900201640 /* Resources */,
-				D10257CD2EE862F900201640 /* Embed Frameworks */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-			);
-			name = "iTorrent-TV";
-			packageProductDependencies = (
-				D10257D02EE8640A00201640 /* MvvmFoundation */,
-				7C5B40F82EEB3CF3001D4C68 /* OpenSSL */,
-			);
-			productName = "iTorrent-TV";
-			productReference = D10257AE2EE8614900201640 /* iTorrent-TV.app */;
-			productType = "com.apple.product-type.application";
-		};
 		D1A226992AEEEFCC00669D6D /* iTorrent */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = D1A226AE2AEEEFE000669D6D /* Build configuration list for PBXNativeTarget "iTorrent" */;
@@ -1770,9 +1452,6 @@
 					7C5FBE3A2BC0ADC90069E5A0 = {
 						CreatedOnToolsVersion = 15.3;
 					};
-					D10257AD2EE8614900201640 = {
-						CreatedOnToolsVersion = 26.0;
-					};
 					D1A226992AEEEFCC00669D6D = {
 						CreatedOnToolsVersion = 15.1;
 					};
@@ -1808,7 +1487,6 @@
 				D0F11E002026100800000017 /* ShareExtension */,
 				D1A226992AEEEFCC00669D6D /* iTorrent */,
 				7C5FBE3A2BC0ADC90069E5A0 /* ProgressWidgetExtension */,
-				D10257AD2EE8614900201640 /* iTorrent-TV */,
 			);
 		};
 /* End PBXProject section */
@@ -1820,18 +1498,6 @@
 			files = (
 				7C013DE52C2F41760026A11B /* Localizable.xcstrings in Resources */,
 				7C5FBE482BC0ADCC0069E5A0 /* Assets.xcassets in Resources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		D10257AC2EE8614900201640 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				7C5B40FC2EEC2DAC001D4C68 /* cacert.pem in Resources */,
-				7C5B41042EEC32A7001D4C68 /* Localizable.xcstrings in Resources */,
-				7C5B40FB2EEC2D0F001D4C68 /* test1.torrent in Resources */,
-				D10257C62EE8619300201640 /* Assets.xcassets in Resources */,
-				7CE2E48F2F2E842B000310B6 /* test.torrent in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1856,7 +1522,6 @@
 				D1ACFDC72AF6DB9F0098FF56 /* TorrentFilesFileListCell.xib in Resources */,
 				D1B1BECA2AFE25AE0030C2A4 /* TorrentTrackersViewController.xib in Resources */,
 				7CF6DA372C0F6D150033D03F /* InfoPlist.xcstrings in Resources */,
-				D1DB71922BD92238007F9267 /* PatreonPreferencesViewController.xib in Resources */,
 				7C5FBE2A2BBDD4030069E5A0 /* PRColorPickerCell.xib in Resources */,
 				7C013DE32C28AA3C0026A11B /* silence.wav in Resources */,
 				D1A226A52AEEEFCC00669D6D /* Main.storyboard in Resources */,
@@ -1868,8 +1533,6 @@
 		D0F11E002026100800000016 /* Share Resources */ = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (5A5A5A5A2F00000000000003, ); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXResourcesBuildPhase section */
 
-/* Begin PBXShellScriptBuildPhase section */
-/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		7C5FBE372BC0ADC90069E5A0 /* Sources */ = {
@@ -1886,38 +1549,6 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		D10257AA2EE8614900201640 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-				7C9A11012F0A000100C0DE03 /* TorrentMigration.swift in Sources */,
-				7C5B40FE2EEC3149001D4C68 /* SpeedFormat.swift in Sources */,
-				D10257C82EE8619300201640 /* iTorrent_TVApp.swift in Sources */,
-				D10257E42EE865F400201640 /* BaseSafariViewController.swift in Sources */,
-				7C5B41142EEC6341001D4C68 /* TorrentFilesFileView.swift in Sources */,
-				D10257D22EE8644900201640 /* TorrentService.swift in Sources */,
-				D10257D32EE8647400201640 /* PreferencesStorage.swift in Sources */,
-				D10257D42EE8648900201640 /* CombineLatest.swift in Sources */,
-				D10257CF2EE8638800201640 /* StorageModel+Extensions.swift in Sources */,
-				D10257D62EE864AD00201640 /* UserDefaultItem.swift in Sources */,
-				D10257DF2EE8650000201640 /* NSUserDefaultItem.swift in Sources */,
-				D10257E62EE9BC2000201640 /* TorrentDetailsView.swift in Sources */,
-				D10257CE2EE8638300201640 /* TorrentHandle+Extension.swift in Sources */,
-				7C36BAFD2FDA0C93006C240E /* TorrentHandle+Snapshot.swift in Sources */,
-				7C5B41122EEC53F8001D4C68 /* VLCPlayerView.swift in Sources */,
-				D10257E22EE865D400201640 /* NetworkMonitoringService.swift in Sources */,
-				D10257E32EE865DD00201640 /* TrackersListService.swift in Sources */,
-				7C5B41082EEC3CDD001D4C68 /* TorrentFilesView.swift in Sources */,
-				7C5B41032EEC3238001D4C68 /* TorrentHandle+Extensions.swift in Sources */,
-				D10257DC2EE864CC00201640 /* PatreonCredentials.swift in Sources */,
-				D10257E12EE865C200201640 /* UserDefaults+AppGroup.swift in Sources */,
-				D10257E02EE8651E00201640 /* LocalizationAttribute.swift in Sources */,
-				D10257D52EE8649700201640 /* Scheduler+Main.swift in Sources */,
-				D10257C92EE8619300201640 /* ContentView.swift in Sources */,
-				7C5B410B2EEC3FE6001D4C68 /* TorrentFilesModels.swift in Sources */,
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 		D1A226962AEEEFCC00669D6D /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -1929,17 +1560,14 @@
 				D0F11E00202610080000000C /* FileDownloadDetails.swift in Sources */,
 				D0F11E00202610080000000D /* SharedDownloadInbox.swift in Sources */,
 				7C9A11012F0A000100C0DE02 /* TorrentMigration.swift in Sources */,
-				7CF6DA352C0F3DB90033D03F /* BCHostingConfiguration.swift in Sources */,
 				D1FFC96C2C382FC900233C2F /* StorageModel+Extensions.swift in Sources */,
 				D1F8BC852AFC405A00A6258C /* MvvmViewModel+Alert.swift in Sources */,
 				7CCDB3392ED5DF56001E857B /* DocumentPickerViewController.swift in Sources */,
 				D17871FF2AF2C0A700F11F9F /* UIKitSwiftUIInarop.swift in Sources */,
 				D135C59C2AEFB96F00440680 /* TorrentDetailsViewModel.swift in Sources */,
-				D1B99D912BEE631B00F51514 /* Patron.swift in Sources */,
 				D11138552AF97511008907F7 /* TorrentAddFileItemViewModel.swift in Sources */,
 				7C97D1872CFF791000FF97DC /* UIScheduler.swift in Sources */,
 				D11333B52AF19C4900FA017E /* TorrentHandle+Extension.swift in Sources */,
-				D19E00202AEFFA1B000A17A2 /* DetailCellView.swift in Sources */,
 				D1BB07452C9869C300981D5F /* TrackersListDetailsPreferencesView.swift in Sources */,
 				D1ACFDC62AF6DB9F0098FF56 /* TorrentFilesFileListCell.swift in Sources */,
 				D1A227072AEF0B2C00669D6D /* TorrentListItem.swift in Sources */,
@@ -1947,23 +1575,19 @@
 				D1A226A22AEEEFCC00669D6D /* ViewController.swift in Sources */,
 				D1352D252BBC33AB00104E7B /* BasePreferencesViewModel.swift in Sources */,
 				7C4ED0942BE961A20034B62C /* UIModernBarButtonItem.swift in Sources */,
-				D1B99D922BEE631B00F51514 /* Campaign.swift in Sources */,
 				D173D9D92BBED24C00E4F9EB /* PreferencesSectionGroupingViewController.swift in Sources */,
 				7CB831192D19484B005F3F42 /* UIApplication+KeySceneWindow.swift in Sources */,
-				D1B99D8B2BEE62C700F51514 /* PatreonAccount.swift in Sources */,
 				D173D9DC2BBEED2B00E4F9EB /* Codables.swift in Sources */,
 				D1048D862BBE92220027EF2F /* SANavigationController.swift in Sources */,
 				D1AA00CB2AFA8A9200B74629 /* UserDefaultItem.swift in Sources */,
 				D1DB71862BD8044F007F9267 /* WebServerService.swift in Sources */,
 				D1EFCD172AF6AE1600D33A7A /* TorrentFilesDictionaryItemView.swift in Sources */,
 				D1B1BECC2AFE25BD0030C2A4 /* TorrentTrackersViewModel.swift in Sources */,
-				D19E00222AEFFA2A000A17A2 /* DetailCellViewModel.swift in Sources */,
 				D173D9E62BC0331300E4F9EB /* AudioBackgroundService.swift in Sources */,
 				7CB831232D197540005F3F42 /* MessageOverlayView.swift in Sources */,
 				7C609A5B2C1F5D9E00586635 /* SceneDelegate+AVPlayer.swift in Sources */,
 				D1D1279B2BC7CA7600C04533 /* SwiftUILayoutGuides.swift in Sources */,
 				D1352D1E2BBC2F7F00104E7B /* LocalizationAttribute.swift in Sources */,
-				D1A5D0CC2BE5269E003E05D5 /* AdView+Blank.swift in Sources */,
 				7C5FBE642BC158BC0069E5A0 /* SceneDelegate+URLProcessing.swift in Sources */,
 				D1A2269E2AEEEFCC00669D6D /* AppDelegate.swift in Sources */,
 				7C5FBE702BC2EF8B0069E5A0 /* EditTextViewController.swift in Sources */,
@@ -1974,23 +1598,17 @@
 				7CBDBAAD2C31EF0C008C986B /* UserDefaults+AppGroup.swift in Sources */,
 				D1B1BEC92AFE25AE0030C2A4 /* TorrentTrackersViewController.swift in Sources */,
 				D1DB718D2BD9165C007F9267 /* ImageLoader.swift in Sources */,
-				7CE19BF82F7F9D05006D8352 /* MenuButtonCellViewModel.swift in Sources */,
 				7C5FBE292BBDD4030069E5A0 /* PRColorPickerViewModel.swift in Sources */,
 				7C5B73672F6DDE8A00CC2B6C /* ResolvedTintColorKey.swift in Sources */,
-				7C4CF2FA2BDE712D0078FEA1 /* UnityAdsManager.swift in Sources */,
 				7CFEBE6C2BC3E0F40013233F /* RssListViewController.swift in Sources */,
-				7C4ED0872BE641B30034B62C /* GoogleAdsManager.swift in Sources */,
 				D19E00262AF045F9000A17A2 /* SpeedFormat.swift in Sources */,
-				7C4ED0852BE6413D0034B62C /* AdsManager.swift in Sources */,
 				D1352D2A2BBD419D00104E7B /* UIViewController+TopPresented.swift in Sources */,
 				7C5FBE362BC0A24A0069E5A0 /* SceneDelegate+BackgroundDownload.swift in Sources */,
 				D1DB71882BD8FF60007F9267 /* Scheduler+Main.swift in Sources */,
 				7C5B736E2F6EFFE100CC2B6C /* VLCPlayerViewModel.swift in Sources */,
-				D1DB71942BD92242007F9267 /* PatreonPreferencesViewModel.swift in Sources */,
 				7CFEBE8D2BC440350013233F /* Array+MutableForEach.swift in Sources */,
 				7C5FBE6F2BC2EF8B0069E5A0 /* EditTextView.swift in Sources */,
 				D1B1BED22AFE2D9F0030C2A4 /* TrackerCellViewModel.swift in Sources */,
-				7C1CB7302FDED209000CCD0D /* CastTrustResponder.swift in Sources */,
 				D1EFCD0C2AF56A8900D33A7A /* TorrentFilesViewModel.swift in Sources */,
 				7CB2639C2C0671320083C052 /* Publisher+UI.swift in Sources */,
 				7CFEBEA72BC721CB0013233F /* RssListPreferencesViewController.swift in Sources */,
@@ -2003,7 +1621,6 @@
 				7CFEBE942BC441A20013233F /* RssDetailsViewModel.swift in Sources */,
 				D1352D2E2BBD6ED300104E7B /* UIColor+Hex.swift in Sources */,
 				7C5B736C2F6EFED500CC2B6C /* VLCPlayerViewController.swift in Sources */,
-				D1CAB8852AF3B51E00EB6AFF /* ToggleCellView.swift in Sources */,
 				7CE25BA72C24A848007B2FD7 /* CircularAnimation.swift in Sources */,
 				7C4CF2FE2BDE7DE50078FEA1 /* BaseView.swift in Sources */,
 				D11138482AF9464E008907F7 /* TorrentAddViewController.swift in Sources */,
@@ -2013,9 +1630,7 @@
 				7C36BAFE2FDA0C93006C240E /* TorrentHandle+Snapshot.swift in Sources */,
 				7C5FBE2C2BBDD6B40069E5A0 /* UIView+LayerColors.swift in Sources */,
 				7CB8311D2D1962A0005F3F42 /* InitialSetupFlowProtocol.swift in Sources */,
-				7C4ED08D2BE646E40034B62C /* AdView+Meta.swift in Sources */,
 				D1BB07432C985EB800981D5F /* TrackersListPreferencesView.swift in Sources */,
-				D1B538572AF1171900694AFD /* TorrentDetailProgressCellView.swift in Sources */,
 				7C5FBE742BC2F0A30069E5A0 /* MvvmViewModelProtocol+Alert.swift in Sources */,
 				D1EFCD122AF572E400D33A7A /* TorrentFilesFileItemViewModel.swift in Sources */,
 				7CAD301C2BC3457900592990 /* RssModel.swift in Sources */,
@@ -2023,61 +1638,48 @@
 				7C5FBE312BBF5CAB0069E5A0 /* MinHeightModifier.swift in Sources */,
 				7C95B7B72C385B99000EC50F /* UICellAccessory+Image.swift in Sources */,
 				D1EFCD192AF6AEC700D33A7A /* TorrentFilesDictionaryItemViewModel.swift in Sources */,
-				D1B99D892BEE613B00F51514 /* PatreonWebServer.swift in Sources */,
 				7C5B410A2EEC3E5B001D4C68 /* TorrentFilesModels.swift in Sources */,
 				7CFEBE762BC3ED550013233F /* RssFeedCellViewModel.swift in Sources */,
 				7C5FBE0F2BBB227D0069E5A0 /* UISegmentedProgressView.swift in Sources */,
 				7C5FBE282BBDD4030069E5A0 /* PRColorPickerCell.swift in Sources */,
 				7C8D5810303E26D600F61E14 /* UIScrollEdgeEffectStyle+Private.swift in Sources */,
-				D1B99D962BEE657F00F51514 /* API.swift in Sources */,
 				7C36BB042FDA1AE3006C240E /* withContinuousPerceptionTracking.swift in Sources */,
 				D1352D3C2BBD7F8800104E7B /* TorrentMonitoringService.swift in Sources */,
-				D1B538592AF1172000694AFD /* TorrentDetailProgressCellViewModel.swift in Sources */,
-				7C4ED0892BE6423D0034B62C /* MetaAdsManager.swift in Sources */,
 				7CC634772E09ED88007E3EED /* UILabel+Marquee.swift in Sources */,
 				7CFEBEAD2BC88F4C0013233F /* AppDelegate+BackgroundRefresh.swift in Sources */,
-				D1DB71912BD92238007F9267 /* PatreonPreferencesViewController.swift in Sources */,
 				D135C5992AEFB96100440680 /* TorrentDetailsViewController.swift in Sources */,
 				D1048D8B2BBEB6DE0027EF2F /* CombineLatest.swift in Sources */,
 				D11138572AF976CE008907F7 /* TorrentAddDirectoryItemViewModel.swift in Sources */,
 				D1FFC9652C38136600233C2F /* URL+Extensions.swift in Sources */,
 				7C1C08AB2C31F31900569B45 /* PauseTorrentIntent.swift in Sources */,
 				7CB831202D19750F005F3F42 /* CellularNotAllowedOverlay.swift in Sources */,
-				D1CAB8872AF3B52E00EB6AFF /* ToggleCellViewModel.swift in Sources */,
 				D11BE5492AFBA03D00780C1B /* PRButtonView.swift in Sources */,
 				7CFEBE8B2BC439CF0013233F /* RssChannelItemCellViewModel.swift in Sources */,
 				7CFEBE912BC441980013233F /* RssDetailsViewController.swift in Sources */,
 				7CFEBE812BC433F90013233F /* BaseCollectionViewModel.swift in Sources */,
 				D1352D322BBD720C00104E7B /* PRStorageCell.swift in Sources */,
 				7C5FBE232BBDD1B60069E5A0 /* NSUserDefaultItem.swift in Sources */,
-				7CE19BFA2F7F9D09006D8352 /* MenuButtonCellView.swift in Sources */,
 				D1EFCD092AF56A4C00D33A7A /* TorrentFilesViewController.swift in Sources */,
 				7C1C08AD2C31FEA400569B45 /* IntentsService.swift in Sources */,
 				7CFEBE832BC434A10013233F /* BaseCollectionViewController.swift in Sources */,
-				D1A5D0CE2BE52728003E05D5 /* AdView+Google.swift in Sources */,
 				D1352D3A2BBD747100104E7B /* PortionBarLabels.swift in Sources */,
 				D17733F52BBC2D0F006FC81A /* ConnectionPreferencesViewModel.swift in Sources */,
 				7CCDB3372ED5B4B6001E857B /* UIImage+IOSRelatedIcons.swift in Sources */,
-				7C4CF2FC2BDE78F50078FEA1 /* AdView+Unity.swift in Sources */,
 				D1A227012AEF05A600669D6D /* TorrentListViewModel.swift in Sources */,
 				D1A227092AEF0B6A00669D6D /* TorrentListItemViewModel.swift in Sources */,
 				7CC411642BD326C300CA8B13 /* AppDelegate+Firebase.swift in Sources */,
 				7CFEBEAB2BC725E10013233F /* UIViewController+BottomSheet.swift in Sources */,
-				D1B99D932BEE631B00F51514 /* Benefit.swift in Sources */,
 				D11BE5462AFB904600780C1B /* PRSwitchViewModel.swift in Sources */,
 				7CB2639E2C0A5B420083C052 /* BaseSafariViewController.swift in Sources */,
 				D1048D9C2BBECFF40027EF2F /* PreferencesSectionGroupingViewModel.swift in Sources */,
 				D1048D852BBE92220027EF2F /* SAViewController.swift in Sources */,
-				D1B99D862BEE5E5100F51514 /* PatreonService.swift in Sources */,
 				7CFEBE6F2BC3E0FE0013233F /* RssListViewModel.swift in Sources */,
 				7C5FBE342BC0A15C0069E5A0 /* SceneDelegate+Bindings.swift in Sources */,
 				D1ACFDC92AF6ED200098FF56 /* UIImage+File.swift in Sources */,
 				7CAD301E2BC347D900592990 /* Published+Codable.swift in Sources */,
-				7C4ED0962BE961DF0034B62C /* BaseControl.swift in Sources */,
 				D1707C342AF297C500F1752A /* BaseSplitViewController.swift in Sources */,
 				7C5FBE192BBC91E70069E5A0 /* NetworkMonitoringService.swift in Sources */,
 				D1A226FF2AEF056A00669D6D /* BaseViewModel.swift in Sources */,
-				7C1CB72C2FDEC4E7000CCD0D /* RendererRouteMenuView.swift in Sources */,
 				7CC411622BD319AE00CA8B13 /* AppDelegate+RemoteConfig.swift in Sources */,
 				7CFEBE7F2BC431980013233F /* RssChannelViewModel.swift in Sources */,
 				D1B1BED02AFE2D760030C2A4 /* TrackerCellView.swift in Sources */,
@@ -2086,8 +1688,6 @@
 				D1352D2C2BBD6E0E00104E7B /* MemorySpaceManager.swift in Sources */,
 				7CB831172D194616005F3F42 /* CellularToggleSetupViewModel.swift in Sources */,
 				7C32535C2D19402F0069D640 /* CellularToggleSetupViewController.swift in Sources */,
-				D1AA00D22AFAC95500B74629 /* String+Localized.swift in Sources */,
-				7CB58D872CE6AC7D00929205 /* NavigationItemPalette.swift in Sources */,
 				7CFEBE732BC3ED480013233F /* RssFeedCell.swift in Sources */,
 				7CB8311B2D196257005F3F42 /* InitialSetupFlow.swift in Sources */,
 				7C5FBE552BC0B3550069E5A0 /* ProgressWidgetAttributes.swift in Sources */,
@@ -2099,17 +1699,14 @@
 				7C5B73732F759FA100CC2B6C /* TimelineView.swift in Sources */,
 				7CF6DA3E2C0F9DC40033D03F /* LiveActivityService.swift in Sources */,
 				D1BB073B2C98524B00981D5F /* TrackersListService.swift in Sources */,
-				7C4ED0982BEF8B8E0034B62C /* PatreonCredentials.swift in Sources */,
 				D173D9E12BC0286800E4F9EB /* UIMenu+Priority.swift in Sources */,
 				D1AA00CE2AFA8B1000B74629 /* PreferencesStorage.swift in Sources */,
 				D1A226F92AEF04E200669D6D /* TorrentListViewController.swift in Sources */,
 				D1352D3F2BBD81C000104E7B /* AppDelegate+Notifications.swift in Sources */,
-				D1B99D942BEE631B00F51514 /* Tier.swift in Sources */,
 				D1A226A02AEEEFCC00669D6D /* SceneDelegate.swift in Sources */,
 				D11BE5442AFB901E00780C1B /* PRSwitchView.swift in Sources */,
 				7CCDB33B2ED5F4B4001E857B /* UIAlertController+PrimaryAction.swift in Sources */,
 				D173D9E32BC0327D00E4F9EB /* BackgroundService.swift in Sources */,
-				7CB58D842CE662BB00929205 /* TagsView.swift in Sources */,
 				D1352D382BBD73CD00104E7B /* ColoredProgressBarView.swift in Sources */,
 				7C5B41022EEC321A001D4C68 /* TorrentHandle+Extensions.swift in Sources */,
 				D1A226FD2AEF04F900669D6D /* BaseViewController.swift in Sources */,
@@ -2490,99 +2087,6 @@
 			};
 			name = Release;
 		};
-		D10257B62EE8614D00201640 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = "App Icon & Top Shelf Image";
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = D59DHVRS87;
-				ENABLE_PREVIEWS = YES;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UIUserInterfaceStyle = Automatic;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-				);
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.xitrix.iTorrent-TV";
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = appletvos;
-				STRING_CATALOG_GENERATE_SYMBOLS = YES;
-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 3;
-				TVOS_DEPLOYMENT_TARGET = 26.0;
-			};
-			name = Debug;
-		};
-		D10257B72EE8614D00201640 /* RelWithDebInfo */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = "App Icon & Top Shelf Image";
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = D59DHVRS87;
-				ENABLE_PREVIEWS = YES;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UIUserInterfaceStyle = Automatic;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-				);
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.xitrix.iTorrent-TV";
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = appletvos;
-				STRING_CATALOG_GENERATE_SYMBOLS = YES;
-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 3;
-				TVOS_DEPLOYMENT_TARGET = 26.0;
-			};
-			name = RelWithDebInfo;
-		};
-		D10257B82EE8614D00201640 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = "App Icon & Top Shelf Image";
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = D59DHVRS87;
-				ENABLE_PREVIEWS = YES;
-				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
-				INFOPLIST_KEY_UIUserInterfaceStyle = Automatic;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-				);
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = "com.xitrix.iTorrent-TV";
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SDKROOT = appletvos;
-				STRING_CATALOG_GENERATE_SYMBOLS = YES;
-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 3;
-				TVOS_DEPLOYMENT_TARGET = 26.0;
-			};
-			name = Release;
-		};
 		D1A226AC2AEEEFE000669D6D /* Debug */ = {
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = 7C609A592C1F2A2700586635 /* iTorrent.xcconfig */;
@@ -2765,16 +2269,6 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
 		};
-		D10257B92EE8614D00201640 /* Build configuration list for PBXNativeTarget "iTorrent-TV" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				D10257B62EE8614D00201640 /* Debug */,
-				D10257B72EE8614D00201640 /* RelWithDebInfo */,
-				D10257B82EE8614D00201640 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Debug;
-		};
 		D1A226952AEEEFCC00669D6D /* Build configuration list for PBXProject "iTorrent" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -2871,11 +2365,6 @@
 			package = 7C36BAFF2FDA0FCE006C240E /* XCRemoteSwiftPackageReference "swift-perception" */;
 			productName = Perception;
 		};
-		7C5B40F82EEB3CF3001D4C68 /* OpenSSL */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 7CF6DA312C0F112A0033D03F /* XCRemoteSwiftPackageReference "OpenSSL" */;
-			productName = OpenSSL;
-		};
 		7C5B73702F73288F00CC2B6C /* CombineCocoa */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 7C5B736F2F73288F00CC2B6C /* XCRemoteSwiftPackageReference "CombineCocoa" */;
@@ -2890,11 +2379,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 7CF6DA312C0F112A0033D03F /* XCRemoteSwiftPackageReference "OpenSSL" */;
 			productName = OpenSSL;
-		};
-		D10257D02EE8640A00201640 /* MvvmFoundation */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 7CF9C2C52AF7F235009BBFA0 /* XCLocalSwiftPackageReference "Submodules/MVVMFoundation" */;
-			productName = MvvmFoundation;
 		};
 		D1ACFDD92AF7D55F0098FF56 /* MvvmFoundation */ = {
 			isa = XCSwiftPackageProductDependency;

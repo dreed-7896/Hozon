@@ -14,29 +14,6 @@ public extension UIImage {
         static let cache = NSCache<NSString, UIImage>()
     }
 
-//    enum FileIconSize {
-//        case smallest
-//        case largest
-//    }
-
-//    @MainActor
-//    public class func icon(forFileURL fileURL: URL, preferredSize: FileIconSize = .largest) -> UIImage {
-//        let myInteractionController = UIDocumentInteractionController(url: fileURL)
-//        myInteractionController.presentOptionsMenu(from: .init(x: 100, y: 100, width: 40, height: 40), in: UIApplication.shared.keySceneWindow!, animated: true)
-//
-    ////        UIApplication.shared.keySceneWindow?.rootViewController?.present(myInteractionController, animated: true)
-//
-//        print("\(fileURL.path)")
-//        print("UTI: \(myInteractionController.uti ?? "none")")
-//        let allIcons = myInteractionController.icons
-//
-//        // allIcons is guaranteed to have at least one image (fails on Catalyst)
-//        switch preferredSize {
-//        case .smallest: return allIcons.first ?? UIImage()
-//        case .largest: return allIcons.last ?? UIImage()
-//        }
-//    }
-
     @MainActor
     class func icon(forFileURL fileURL: URL, size: CGFloat = 44, scale: CGFloat? = nil, forcePlaceholder: Bool = false) -> UIImage {
         let scale = scale ?? UITraitCollection.current.displayScale
@@ -95,47 +72,4 @@ public extension UIImage {
         IconStorage.cache.setObject(result, forKey: key as NSString)
         return result
     }
-
-    @MainActor
-    class func icon2(forFileURL fileURL: URL, size: CGSize = .init(width: 512, height: 512), scale: CGFloat = 3, forcePlaceholder: Bool = false) async throws -> UIImage {
-        var fileURL = fileURL
-
-        let exists = forcePlaceholder || FileManager.default.fileExists(atPath: fileURL.path(percentEncoded: false))
-        if !exists {
-            print("NOT EXISTS: \(fileURL.path(percentEncoded: false))")
-            fileURL = FileManager.default.temporaryDirectory.appending(path: "iconFile-\(fileURL.lastPathComponent).\(fileURL.pathExtension)")
-            FileManager.default.createFile(atPath: fileURL.path(percentEncoded: false), contents: Data())
-        }
-
-        let request = QLThumbnailGenerator.Request(fileAt: fileURL, size: size, scale: scale, representationTypes: .icon)
-        request.iconMode = false
-
-        let representation = try await QLThumbnailGenerator.shared.generateBestRepresentation(for: request)
-
-        if !exists {
-            try? FileManager.default.removeItem(at: fileURL)
-        }
-
-        if let data = representation.uiImage.pngData() {
-            let path = TorrentService.downloadPath.appending(path: "images/\(fileURL.pathExtension).png")
-            FileManager.default.createFile(atPath: path.path(percentEncoded: false), contents: data)
-        }
-        return representation.uiImage
-    }
 }
-
-// extension QLThumbnailGenerator {
-//    func generateRepresentations(for request: QLThumbnailGenerator.Request) async throws -> QLThumbnailRepresentation {
-//        try await withCheckedThrowingContinuation { continuation in
-//            generateRepresentations(for: request) { thumbnail, _, error in
-//                if let error {
-//                    continuation.resume(throwing: error)
-//                    return
-//                }
-//                if let thumbnail {
-//                    continuation.resume(returning: thumbnail)
-//                }
-//            }
-//        }
-//    }
-// }
