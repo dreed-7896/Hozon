@@ -62,7 +62,7 @@ struct TorrentListItemView: MvvmSwiftUICellProtocol {
                     .transition(.opacity.combined(with: .scale(scale: 0.8)))
             }
         }
-        .padding(.vertical, 10)
+        .padding(.vertical, 12)
         .animation(.easeOut(duration: 0.2), value: isEditing)
         .contentShape(Rectangle())
         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
@@ -132,7 +132,7 @@ struct TorrentListItemView: MvvmSwiftUICellProtocol {
 private struct QuickActionButton: View {
     @ObservedObject var viewModel: TorrentListItemViewModel
 
-    private static let side: CGFloat = 38
+    private static let side: CGFloat = 40
 
     var body: some View {
         let pausing = viewModel.canPause
@@ -156,7 +156,9 @@ private struct QuickActionButton: View {
                     .foregroundStyle(pausing ? Color.sText : failed ? Color.sCoral : Color.sMint)
             }
             .frame(width: Self.side, height: Self.side)
-            .contentShape(Circle())
+            // A 44pt target around the 40pt circle.
+            .frame(width: 44, height: 44)
+            .contentShape(Rectangle())
         }
         .buttonStyle(HozonPressStyle())
         .accessibilityLabel(pausing ? "Pause" : failed ? "Retry" : "Resume")

@@ -33,7 +33,7 @@ struct BrowserMenuView: View {
     let onAction: (BrowserMenuAction) -> Void
 
     @ObservedObject private var store = BrowserStore.shared
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 8, alignment: .top), count: 4)
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: 10, alignment: .top), count: 4)
 
     var body: some View {
         ScrollView {
@@ -49,7 +49,7 @@ struct BrowserMenuView: View {
                         tile(.find, "Find", enabled: state.url != nil) { onAction(.find) }
                     }
                     .padding(.vertical, 16)
-                    .padding(.horizontal, 8)
+                    .padding(.horizontal, 12)
                 }
 
                 card {
@@ -60,7 +60,7 @@ struct BrowserMenuView: View {
                         tile(.folder, "Files", accent: true) { onAction(.files) }
                     }
                     .padding(.vertical, 16)
-                    .padding(.horizontal, 8)
+                    .padding(.horizontal, 12)
                 }
 
                 if state.url != nil {

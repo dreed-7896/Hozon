@@ -144,7 +144,7 @@ struct StartPageView: View {
                         .buttonStyle(HozonPressStyle())
                         .accessibilityLabel("Add to start page")
                     }
-                    .padding(.horizontal, 18)
+                    .padding(.horizontal, 20)
                 }
                 .padding(.vertical, 24)
                 .frame(maxWidth: 560)
@@ -182,7 +182,7 @@ struct TabsView: View {
     @ObservedObject var session: BrowserSession
     var onDone: () -> Void
 
-    private let columns = [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)]
+    private let columns = [GridItem(.flexible(), spacing: 16), GridItem(.flexible(), spacing: 16)]
 
     var body: some View {
         VStack(spacing: 0) {
@@ -206,12 +206,12 @@ struct TabsView: View {
                 }
                 .buttonStyle(HozonPressStyle())
             }
-            .padding(.horizontal, 18)
-            .padding(.top, 16)
+            .padding(.horizontal, 20)
+            .padding(.top, 18)
             .padding(.bottom, 14)
 
             ScrollView {
-                LazyVGrid(columns: columns, spacing: 16) {
+                LazyVGrid(columns: columns, spacing: 18) {
                     ForEach(session.tabs) { tab in
                         TabCard(tab: tab, selected: tab.id == session.selectedID,
                                 onSelect: {
@@ -221,7 +221,7 @@ struct TabsView: View {
                                 onClose: { close(tab) })
                     }
                 }
-                .padding(.horizontal, 16)
+                .padding(.horizontal, 20)
                 .padding(.top, 4)
                 .padding(.bottom, 20)
             }
@@ -237,9 +237,9 @@ struct TabsView: View {
                 }
                 HozonCapsuleButton(title: "Done", action: onDone)
             }
-            .padding(.horizontal, 16)
-            .padding(.top, 12)
-            .padding(.bottom, 8)
+            .padding(.horizontal, 20)
+            .padding(.top, 14)
+            .padding(.bottom, 10)
             .background(Color.sS1.ignoresSafeArea(edges: .bottom))
             .overlay(Rectangle().fill(Color.sDivider).frame(height: 1), alignment: .top)
         }

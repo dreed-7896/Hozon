@@ -2,8 +2,9 @@
 //  SubtitleViews.swift
 //  Hozon
 //
-//  The player's subtitle pieces: generated subtitles drawn over the video, the subtitles menu
-//  (the file's own tracks, generated ones, and making new ones), and a small status pill.
+//  The player's subtitle pieces: generated subtitles drawn over the video, the subtitles panel
+//  (the file's own tracks, generated ones, making new ones, and the text size), and a small
+//  status pill.
 //
 
 import SwiftUI
@@ -71,41 +72,77 @@ struct SubtitleStatusPill: View {
     }
 }
 
-/// Subtitles: off, the file's own tracks, generated subtitles, and making new ones.
-struct PlayerSubtitleMenu: View {
+/// How big subtitles are drawn, for the file's own tracks and generated ones.
+enum SubtitleSize: Int, CaseIterable {
+    case small, medium, large
+
+    var scale: Float {
+        switch self {
+        case .small: return 0.8
+        case .medium: return 1
+        case .large: return 1.3
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .small: return "Small"
+        case .medium: return "Medium"
+        case .large: return "Large"
+        }
+    }
+
+    /// The size of the "A" on its button.
+    var glyphSize: CGFloat {
+        switch self {
+        case .small: return 12
+        case .medium: return 15
+        case .large: return 18
+        }
+    }
+}
+
+/// Subtitles: off, the file's own tracks, generated subtitles (with their progress while they're
+/// made), making new ones, and the text size.
+struct PlayerSubtitlePanel: View {
     let player: Player
     @ObservedObject var job: SubtitleJob
     @ObservedObject var service = SubtitleGenerationService.shared
     /// Generated subtitles are showing (instead of one of the file's tracks).
     let showsGenerated: Bool
     let canGenerate: Bool
+    @Binding var size: SubtitleSize
     let onOff: () -> Void
     let onTrack: (Track) -> Void
     let onGenerated: () -> Void
     let title: (Track) -> String
+    let onClose: () -> Void
 
     var body: some View {
         WithPerceptionTracking {
-            Menu {
-                Section("Subtitles") {
-                    Toggle("Off", isOn: Binding(get: { !isOn }, set: { if $0 { onOff() } }))
+            VStack(alignment: .leading, spacing: 16) {
+                PlayerPanelHeader(title: "Subtitles", onClose: onClose)
+
+                VStack(spacing: 0) {
+                    choiceRow("Off", selected: !isOn, action: onOff)
                     ForEach(player.subtitleTracks) { track in
-                        Toggle(title(track), isOn: Binding(
-                            get: { !showsGenerated && player.selectedSubtitleTrack?.id == track.id },
-                            set: { if $0 { onTrack(track) } }
-                        ))
+                        PlayerPanelDivider()
+                        choiceRow(title(track),
+                                  selected: !showsGenerated && player.selectedSubtitleTrack?.id == track.id) {
+                            onTrack(track)
+                        }
                     }
                     if job.hasSubtitles || job.isRunning {
-                        Toggle(generatedTitle, isOn: Binding(get: { showsGenerated }, set: { if $0 { onGenerated() } }))
+                        PlayerPanelDivider()
+                        generatedRow
                     }
                 }
+                .playerPanelCard()
+
                 generateSection
-            } label: {
-                Image(systemName: isOn ? "captions.bubble.fill" : "captions.bubble")
-                    .frame(width: 44, height: 44)
+
+                sizeRow
             }
-            .menuOrder(.fixed)
-            .accessibilityLabel("Subtitles")
             .onAppear { if canGenerate { service.loadLanguages() } }
         }
     }
@@ -115,24 +152,98 @@ struct PlayerSubtitleMenu: View {
     }
 
     private var generatedTitle: String {
-        let language = job.languageName.map { " (\($0))" } ?? ""
-        return job.isRunning ? "Generated\(language) · \(Int(job.progress * 100))%" : "Generated\(language)"
+        let language = job.languageName.map { " · \($0)" } ?? ""
+        return "Generated\(language)"
+    }
+
+    private var progressLabel: String {
+        job.state == .preparing ? "Getting ready…" : "Making · \(Int(job.progress * 100))%"
+    }
+
+    private func choiceRow(_ text: String, selected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                PlayerRadioMark(selected: selected)
+                Text(text)
+                    .font(.sInter(15, .medium))
+                    .foregroundStyle(Color.sText)
+                    .lineLimit(1)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 14)
+            .frame(minHeight: 48)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(HozonPressStyle())
+        .accessibilityAddTraits(selected ? .isSelected : [])
+    }
+
+    private var generatedRow: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 10) {
+                Button(action: onGenerated) {
+                    HStack(spacing: 12) {
+                        PlayerRadioMark(selected: showsGenerated)
+                        Text(generatedTitle)
+                            .font(.sInter(15, .medium))
+                            .foregroundStyle(Color.sText)
+                            .lineLimit(1)
+                        Spacer(minLength: 0)
+                    }
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(HozonPressStyle())
+                .accessibilityAddTraits(showsGenerated ? .isSelected : [])
+
+                if job.isRunning {
+                    Button { service.cancel(job) } label: {
+                        Text("Stop")
+                            .font(.sInter(13, .semibold))
+                            .foregroundStyle(Color.sText)
+                            .padding(.horizontal, 14)
+                            .frame(height: 34)
+                            .background(Capsule().strokeBorder(Color.white.opacity(0.16), lineWidth: 1))
+                            .contentShape(Capsule())
+                    }
+                    .buttonStyle(HozonPressStyle())
+                    .accessibilityLabel("Stop making subtitles")
+                }
+            }
+            if job.isRunning {
+                HStack(spacing: 10) {
+                    GeometryReader { geometry in
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(Color.sS3)
+                            Capsule()
+                                .fill(Color.sMint)
+                                .frame(width: geometry.size.width * CGFloat(min(max(job.progress, 0), 1)))
+                        }
+                    }
+                    .frame(height: 4)
+                    Text(progressLabel)
+                        .font(.sMono(11, .semibold))
+                        .monospacedDigit()
+                        .foregroundStyle(Color.sText2)
+                        .lineLimit(1)
+                }
+                .padding(.leading, 30)
+                .padding(.bottom, 6)
+            }
+        }
+        .padding(.horizontal, 14)
     }
 
     @ViewBuilder
     private var generateSection: some View {
         if !SubtitleGenerationService.isAvailable {
-            Section("Generate subtitles") { Text("Needs iOS 26 or later") }
+            note("Generating subtitles needs iOS 26 or later.")
         } else if !canGenerate {
-            Section("Generate subtitles") { Text("Works with saved MP4 and MOV videos") }
+            note("Subtitles can be generated for saved MP4 and MOV videos.")
         } else if job.isRunning {
-            Section("Making subtitles") {
-                Button(role: .destructive) { service.cancel(job) } label: {
-                    Label("Stop making subtitles", systemImage: "stop.circle")
-                }
-            }
+            note("Made on this iPhone from the video's speech. They show while the rest is made.")
         } else {
-            Section {
+            VStack(alignment: .leading, spacing: 8) {
                 Menu {
                     if service.languages.isEmpty {
                         Text("Loading languages…")
@@ -145,11 +256,67 @@ struct PlayerSubtitleMenu: View {
                         }
                     }
                 } label: {
-                    Label(job.hasSubtitles ? "Generate again…" : "Generate subtitles…", systemImage: "waveform")
+                    PlayerPanelRow(systemName: "waveform",
+                                   title: job.hasSubtitles ? "Generate again" : "Generate subtitles")
                 }
-            } footer: {
-                Text("Made on this iPhone from the video's speech.")
+                .menuOrder(.fixed)
+                .playerPanelCard()
+                note("Made on this iPhone from the video's speech.")
             }
         }
+    }
+
+    private var sizeRow: some View {
+        HStack(spacing: 12) {
+            Text("Text size")
+                .font(.sInter(15, .medium))
+                .foregroundStyle(Color.sText)
+            Spacer(minLength: 8)
+            HStack(spacing: 4) {
+                ForEach(SubtitleSize.allCases, id: \.self) { option in
+                    Button { size = option } label: {
+                        Text("A")
+                            .font(.system(size: option.glyphSize, weight: .semibold))
+                            .foregroundStyle(option == size ? Color.sOnAccent : Color.sText2)
+                            .frame(width: 44, height: 34)
+                            .background(RoundedRectangle(cornerRadius: 9, style: .continuous)
+                                .fill(option == size ? Color.sMint : Color.clear))
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(HozonPressStyle())
+                    .accessibilityLabel("\(option.title) text")
+                    .accessibilityAddTraits(option == size ? .isSelected : [])
+                }
+            }
+            .padding(4)
+            .background(RoundedRectangle(cornerRadius: 13, style: .continuous).fill(Color.sS2))
+        }
+        .padding(.leading, 4)
+    }
+
+    private func note(_ text: String) -> some View {
+        Text(text)
+            .font(.sInter(12))
+            .foregroundStyle(Color.sText3)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, 4)
+    }
+}
+
+/// A round choice mark: an accent dot when chosen, a thin ring otherwise.
+struct PlayerRadioMark: View {
+    let selected: Bool
+
+    var body: some View {
+        ZStack {
+            if selected {
+                Circle().fill(Color.sMint)
+                Circle().fill(Color.white).frame(width: 7, height: 7)
+            } else {
+                Circle().strokeBorder(Color.sText3.opacity(0.7), lineWidth: 1.5)
+            }
+        }
+        .frame(width: 18, height: 18)
+        .accessibilityHidden(true)
     }
 }

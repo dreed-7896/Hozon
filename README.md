@@ -23,12 +23,13 @@ Every successful build on `main` publishes a new IPA to it. iOS/iPadOS 16 or lat
 
 ## Browser
 
-- One bottom dock: address bar with the ad-block shield, then Back, Forward/Home, Menu, Downloads (back to the Downloads screen, showing the combined download speed) and Tabs. Tabs and pages stay open while you're in Downloads. The status bar and the area around the dock take the page's own colors. It tucks away while you scroll down and sits on the keyboard while you type
+- One bottom dock: address bar with the ad-block shield, then Back, Forward/Home, Menu, Downloads (back to the Downloads screen, showing the combined download speed) and Tabs. Tabs and pages stay open while you're in Downloads. The status bar and the area around the dock take the page's own colors (its theme color, else the color along its edges). It tucks away while you scroll down, sits on the keyboard while you type an address, and hides while you type into a page
 - Start page: square page thumbnails of your favorite sites, centered on screen
 - Bookmarks in folders (create, rename, move, delete), shown as square page thumbnails (taken when you save a page and refreshed when you visit it); history shows site icons
 - Dark pages: sites with their own dark theme use it, other pages get their colors remapped (no inverting); switching applies to open pages right away
 - Optional auto-clear: history is cleared (and tabs closed) when you come back after a chosen time away
-- Videos you start on a page play in Hozon's player (resuming where the page was), with a Download button
+- Videos you start on a page play in Hozon's player (resuming where the page was), with a Save button
+- Sign-in: the browser identifies itself like Mobile Safari, so sites such as Google accept and keep sign-ins. Passkeys and saving passwords to iCloud Keychain need Apple's browser entitlement, which a sideloaded app can't have
 - Menu sheet: ad blocker for this site, desktop site, dark pages, private tab, find on page, bookmarks, history, downloads, files, settings, search engine (Google, DuckDuckGo, Bing, Brave), clear browsing data
 - Settings are grouped: Appearance, Browser, Downloads (with a separate Torrents page for seeding, upload speed and network), Storage, Privacy & security, File sharing
 - Tabs and private tabs: swipe the address bar left/right to switch tabs, hold the tabs button to open a new tab; long-press Back for history, pull to refresh
@@ -71,7 +72,7 @@ iOS lets a share extension open its app only through a workaround. If iOS refuse
 - Direct HTTP/HTTPS downloads with up to 16 parallel connections (4 by default) and automatic single-connection fallback
 - Torrents and magnet links
 - Files browser with thumbnails, and a video gallery with duration badges
-- Built-in VLC player with AirPlay and Picture in Picture, 10-second skip buttons, double-tap to skip, and streaming from web pages
+- Built-in VLC player: controls over the picture in landscape and above and below it in portrait; Picture in Picture; playback settings (speed, audio track, video fit, sleep timer, mute); subtitles (the file's tracks, on-device generated ones, text size); lock; delete for saved videos; double-tap to skip; and streaming from web pages. Swiping to seek or to change brightness or volume clears the screen and shows only a small readout
 - Download thumbnails use the site's own picture for the video (player poster or page image) when there is one
 - One Live Activity for everything downloading: overall progress, how many (or the name of the only one), combined speed and time left; the Dynamic Island shows the progress ring and the live speed, and tapping opens Downloads
 - RSS feeds, WebDAV sharing and Files app integration

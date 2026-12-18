@@ -1677,7 +1677,8 @@ private extension UIImage {
     /// The main color of a thin strip of a page: the most common color (to the nearest few levels),
     /// so a logo or a button doesn't tint it. Nil when the strip is see-through.
     var dominantEdgeColor: UIColor? {
-        guard let image = cgImage ?? UIGraphicsImageRenderer(size: size).image(actions: { _ in draw(at: .zero) }).cgImage else { return nil }
+        // Web view snapshots are bitmap-backed.
+        guard let image = cgImage else { return nil }
         let width = max(1, min(image.width, 96))
         let bytesPerRow = width * 4
         let pixels = UnsafeMutablePointer<UInt8>.allocate(capacity: bytesPerRow)

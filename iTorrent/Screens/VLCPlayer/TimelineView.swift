@@ -8,11 +8,22 @@
 import SwiftUI
 import UIKit
 
+/// The playback bar with the time played and the time left. Landscape puts the times at its
+/// ends; portrait puts them under it. Dragging anywhere along it moves the position by how far
+/// the finger moves, so small adjustments are easy.
 struct TimelineView: View {
+    enum Layout {
+        /// Played time, bar, time left in one row.
+        case inline
+        /// The bar on top, the times under its ends.
+        case stacked
+    }
+
     let mediaLengthTime: TimeInterval
     @Binding var currentPlaybackTime: TimeInterval
     @Binding var isSeeking: Bool
     let availability: [Double]?
+    let layout: Layout
     let onScrubChanged: (TimeInterval) -> Void
     let onScrubEnded: (TimeInterval) -> Void
     @State private var dragScrubState: DragScrubState?
@@ -22,6 +33,7 @@ struct TimelineView: View {
         currentPlaybackTime: Binding<TimeInterval>,
         isSeeking: Binding<Bool>,
         availability: [Double]?,
+        layout: Layout = .inline,
         onScrubChanged: @escaping (TimeInterval) -> Void = { _ in },
         onScrubEnded: @escaping (TimeInterval) -> Void = { _ in }
     ) {
@@ -29,6 +41,7 @@ struct TimelineView: View {
         _currentPlaybackTime = currentPlaybackTime
         _isSeeking = isSeeking
         self.availability = availability
+        self.layout = layout
         self.onScrubChanged = onScrubChanged
         self.onScrubEnded = onScrubEnded
     }
@@ -37,7 +50,15 @@ struct TimelineView: View {
         GeometryReader { geometry in
             timelineContent(width: geometry.size.width)
         }
-        .frame(height: 44)
+        .frame(height: layout == .inline ? 34 : 48)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Playback position")
+        .accessibilityValue("\(played) of \(formattedTime(mediaLengthTime, maxTime: mediaLengthTime))")
+        .accessibilityAdjustableAction { direction in
+            let step: TimeInterval = direction == .increment ? 10 : -10
+            let target = min(max(currentPlaybackTime + step, 0), mediaLengthTime)
+            onScrubEnded(target)
+        }
     }
 }
 
@@ -51,16 +72,35 @@ private extension TimelineView {
 
     var isScrubbing: Bool { dragScrubState != nil }
 
+    @ViewBuilder
     func timelineContent(width: Double) -> some View {
-        HStack(spacing: 12) {
-            Text(played)
-            AVProgressView(value: progress, availability: availability, isActive: isScrubbing)
-            Text("-\(timeLeft)")
+        Group {
+            switch layout {
+            case .inline:
+                HStack(spacing: 14) {
+                    Text(played)
+                        .frame(minWidth: 44, alignment: .leading)
+                    AVProgressView(value: progress, availability: availability, isActive: isScrubbing)
+                    Text("−\(timeLeft)")
+                        .foregroundStyle(Color.white.opacity(isScrubbing ? 1 : 0.72))
+                        .frame(minWidth: 52, alignment: .trailing)
+                }
+            case .stacked:
+                VStack(spacing: 4) {
+                    AVProgressView(value: progress, availability: availability, isActive: isScrubbing)
+                    HStack {
+                        Text(played)
+                        Spacer(minLength: 8)
+                        Text("−\(timeLeft)")
+                            .foregroundStyle(Color.white.opacity(isScrubbing ? 1 : 0.72))
+                    }
+                }
+            }
         }
-        .font(.footnote.weight(.semibold))
+        .font(.sMono(12, .semibold))
         .monospacedDigit()
-        .foregroundStyle(isScrubbing ? Color.white : Color.white.opacity(0.75))
-        .padding(.horizontal, 16)
+        .foregroundStyle(Color.white)
+        .shadow(color: .black.opacity(0.35), radius: 4, y: 1)
         .frame(maxHeight: .infinity)
         .contentShape(Rectangle())
         .gesture(
@@ -94,8 +134,6 @@ private extension TimelineView {
                     onScrubEnded(playbackTime)
                 }
         )
-        .compatibilityGlassEffect(interactive: true)
-        .compatibilityGlassTransition()
         .animation(.spring(response: 0.25, dampingFraction: 0.85), value: isScrubbing)
     }
 
@@ -144,17 +182,18 @@ private extension TimelineView {
     }
 }
 
-/// The playback bar: thin while playing, thicker with a knob while it's dragged. Torrent files
-/// show the pieces that haven't downloaded yet in red.
+/// The playback bar: thin with a small knob while playing, thicker with a bigger knob while it's
+/// dragged. Torrent files show the pieces that haven't downloaded yet in coral.
 struct AVProgressView: View {
     var value: Double
     var availability: [Double]?
     var isActive: Bool = false
+    var tint: Color = .white
 
     var body: some View {
         let clampedValue = min(max(value, 0), 1)
-        let barHeight: Double = isActive ? 10 : 5
-        let knobSize: Double = isActive ? 16 : 0
+        let barHeight: Double = isActive ? 8 : 4
+        let knobSize: Double = isActive ? 20 : 14
 
         GeometryReader { geometry in
             let width = geometry.size.width
@@ -166,28 +205,28 @@ struct AVProgressView: View {
                     .clipShape(Capsule())
 
                 Capsule()
-                    .fill(Color.white)
+                    .fill(tint)
                     .frame(width: played, height: barHeight)
 
                 Circle()
                     .fill(Color.white)
                     .frame(width: knobSize, height: knobSize)
-                    .shadow(color: .black.opacity(0.35), radius: 3, y: 1)
+                    .shadow(color: .black.opacity(0.4), radius: 4, y: 1)
                     .offset(x: min(max(played - knobSize / 2, 0), max(width - knobSize, 0)))
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         }
-        .frame(height: 18)
+        .frame(height: 22)
     }
 
     @ViewBuilder
     var track: some View {
-        let available = Color.white.opacity(0.3)
+        let available = Color.white.opacity(0.26)
         if let availability, !availability.isEmpty {
             HStack(spacing: 0) {
                 ForEach(Array(availability.enumerated()), id: \.offset) { _, piece in
                     Rectangle()
-                        .fill(piece == 1 ? available : Color.red.opacity(0.45))
+                        .fill(piece == 1 ? available : Color.sCoral.opacity(0.55))
                 }
             }
         } else {

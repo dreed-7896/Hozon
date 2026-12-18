@@ -177,6 +177,76 @@ class VLCPlayerViewModel: BaseViewModelWith<VLCPlayerViewModel.Config>, Observab
     var hasPrevious: Bool { playlistIndex > 0 }
     var hasNext: Bool { playlistIndex + 1 < playlist.count }
 
+    // MARK: - Delete
+
+    /// Saved videos get a Delete button in the player; web streams get Save instead.
+    var offersDelete: Bool { url?.isFileURL == true && downloadAction == nil }
+
+    /// The saved file's size, for the delete confirmation.
+    var currentFileSize: Int64? {
+        guard let url, url.isFileURL, let size = (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize else { return nil }
+        return Int64(size)
+    }
+
+    /// Why the current video can't be deleted from the player, if it can't.
+    func deleteBlockReason() -> (title: String, message: String)? {
+        guard let url, url.isFileURL else {
+            return ("Not saved", "Only videos saved on this iPhone can be deleted.")
+        }
+        if torrentPair != nil || belongsToTorrent(url) {
+            return ("Part of a torrent", "Remove the torrent from Downloads to delete its files.")
+        }
+        if managedDownloads(for: url).contains(where: { $0.state != .completed }) {
+            return ("Still downloading", "Finish or remove the download before deleting the video.")
+        }
+        return nil
+    }
+
+    /// Deletes the current video (and its entry in Downloads), then moves on to the next video in
+    /// the list, or the one before it. Returns false when nothing is left to play.
+    func deleteCurrentVideo() throws -> Bool {
+        guard let url else { return false }
+        let downloads = managedDownloads(for: url)
+        try FileManager.default.removeItem(at: url)
+        downloads.forEach { FileDownloadService.shared.remove($0.id, deleteFiles: false) }
+        // File downloads live in their own folder; drop it once it's empty.
+        let parent = url.deletingLastPathComponent()
+        if UUID(uuidString: parent.lastPathComponent) != nil,
+           (try? FileManager.default.contentsOfDirectory(atPath: parent.path))?.isEmpty == true {
+            try? FileManager.default.removeItem(at: parent)
+        }
+
+        let current = url.standardizedFileURL
+        let index = playlist.firstIndex { $0.standardizedFileURL == current } ?? playlistIndex
+        if playlist.indices.contains(index) { playlist.remove(at: index) }
+        customTitle = nil
+        guard !playlist.isEmpty else { return false }
+        let nextIndex = min(index, playlist.count - 1)
+        playlistIndex = nextIndex
+        torrentPair = nil
+        segmentedProgress = nil
+        self.url = playlist[nextIndex]
+        return true
+    }
+
+    private func belongsToTorrent(_ url: URL) -> Bool {
+        let target = url.standardizedFileURL
+        for handle in TorrentService.shared.torrents.values {
+            guard let root = handle.snapshot.downloadPath else { continue }
+            if handle.snapshot.files.contains(where: { root.appendingPathComponent($0.path).standardizedFileURL == target }) {
+                return true
+            }
+        }
+        return false
+    }
+
+    private func managedDownloads(for url: URL) -> [FileDownload] {
+        let target = url.standardizedFileURL
+        return FileDownloadService.shared.downloads.filter {
+            FileDownloadService.shared.fileURL($0.id)?.standardizedFileURL == target
+        }
+    }
+
     func moveInPlaylist(by offset: Int) {
         guard offset != 0 else { return }
         var index = playlistIndex + offset
