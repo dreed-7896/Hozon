@@ -36,6 +36,12 @@ final class BrowserViewController: UIViewController {
     private let statusBackdrop = UIView()
     private var statusBarStyle: UIStatusBarStyle = .default
     private var lastScrollOffset: CGFloat = 0
+    /// The colors drawn along the top and bottom edges of the shown page, read from small snapshots.
+    /// WebKit's own guess (`underPageBackgroundColor`) can be the system black for pages that set no
+    /// background, which left a black band under the status bar on white pages.
+    private var pageEdgeColors: (top: UIColor?, bottom: UIColor?) = (nil, nil)
+    private weak var pageEdgeSource: WKWebView?
+    private var pageEdgeSample: DispatchWorkItem?
 
     // Dock
     private let dock = UIView()
@@ -55,6 +61,10 @@ final class BrowserViewController: UIViewController {
     private let downloadsRing = CAShapeLayer()
     private let tabsButton = UIButton(type: .system)
     private var isDockCollapsed = false
+    /// Typing in the page (not the address bar): the dock steps aside instead of riding on the keyboard.
+    private var isTypingInPage = false
+    private lazy var dockAboveKeyboard: NSLayoutConstraint = self.dock.bottomAnchor.constraint(
+        lessThanOrEqualTo: self.view.keyboardLayoutGuide.topAnchor, constant: -6)
 
     // Video button
     private let videoButton = UIButton(type: .custom)
@@ -65,6 +75,9 @@ final class BrowserViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = SColor.bg
+        // Nothing draws outside the browser: the start page's glow spilled over Downloads while the
+        // browser slid away.
+        view.clipsToBounds = true
         buildDock()
         buildContent()
         buildVideoButton()
@@ -102,6 +115,12 @@ final class BrowserViewController: UIViewController {
         DownloadActivity.shared.$progress.receive(on: DispatchQueue.main)
             .sink { [weak self] progress in self?.updateDownloadsRing(progress) }
             .store(in: &subscriptions)
+        NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)
+            .sink { [weak self] _ in self?.keyboardWillShow() }
+            .store(in: &subscriptions)
+        NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)
+            .sink { [weak self] _ in self?.setTypingInPage(false) }
+            .store(in: &subscriptions)
 
         AdBlocker.refreshListIfNeeded()
         refreshAdBlock(reload: false)
@@ -119,19 +138,23 @@ final class BrowserViewController: UIViewController {
         return true
     }
 
-    /// Colors the area under the status bar from the page (theme-color meta tag, else its background),
-    /// and the area around the dock from the page's background, so the page runs edge to edge.
+    /// Colors the area under the status bar from the page (theme-color meta tag, else the color drawn
+    /// along its top edge), and the area around the dock from the page's bottom edge, so the page runs
+    /// edge to edge. The start page's own background runs up under the status bar.
     private func updateStatusBackdrop() {
         var color: UIColor = SColor.bg
         var surround: UIColor = SColor.bg
         if let tab = session.selected, !tab.isHome, tab.isWebViewLoaded, tab.webView === shownWebView, startPage == nil {
-            color = tab.webView.themeColor ?? tab.webView.underPageBackgroundColor ?? SColor.bg
-            surround = tab.webView.underPageBackgroundColor ?? tab.webView.themeColor ?? SColor.bg
+            let webView = tab.webView
+            let edges: (top: UIColor?, bottom: UIColor?) = pageEdgeSource === webView ? pageEdgeColors : (top: nil, bottom: nil)
+            color = webView.themeColor ?? edges.top ?? webView.underPageBackgroundColor ?? SColor.bg
+            surround = edges.bottom ?? webView.underPageBackgroundColor ?? webView.themeColor ?? SColor.bg
         }
         let resolved = color.resolvedColor(with: traitCollection)
         let resolvedSurround = surround.resolvedColor(with: traitCollection)
+        let backdrop: UIColor = startPage == nil ? resolved : .clear
         UIView.animate(withDuration: 0.2) {
-            self.statusBackdrop.backgroundColor = resolved
+            self.statusBackdrop.backgroundColor = backdrop
             self.view.backgroundColor = resolvedSurround
             self.contentView.backgroundColor = resolvedSurround
         }
@@ -142,6 +165,41 @@ final class BrowserViewController: UIViewController {
         if style != statusBarStyle {
             statusBarStyle = style
             setNeedsStatusBarAppearanceUpdate()
+        }
+    }
+
+    /// Reads the page's edge colors once scrolling or loading settles.
+    private func schedulePageEdgeSample(after delay: TimeInterval = 0.3) {
+        pageEdgeSample?.cancel()
+        let work = DispatchWorkItem { [weak self] in self?.samplePageEdges() }
+        pageEdgeSample = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
+    }
+
+    /// Snapshots a thin strip along the top and bottom of the shown page and keeps their main colors.
+    private func samplePageEdges() {
+        guard let webView = shownWebView, startPage == nil, webView.window != nil,
+              webView.bounds.width > 1, webView.bounds.height > 8 else { return }
+        let bounds = webView.bounds
+        let top = CGRect(x: 0, y: 0, width: bounds.width, height: 2)
+        let bottom = CGRect(x: 0, y: bounds.height - 2, width: bounds.width, height: 2)
+        snapshotColor(of: webView, strip: top) { [weak self, weak webView] topColor in
+            guard let self, let webView else { return }
+            self.snapshotColor(of: webView, strip: bottom) { [weak self, weak webView] bottomColor in
+                guard let self, let webView, webView === self.shownWebView else { return }
+                self.pageEdgeColors = (top: topColor, bottom: bottomColor)
+                self.pageEdgeSource = webView
+                self.updateStatusBackdrop()
+            }
+        }
+    }
+
+    private func snapshotColor(of webView: WKWebView, strip: CGRect, completion: @escaping (UIColor?) -> Void) {
+        let configuration = WKSnapshotConfiguration()
+        configuration.rect = strip
+        configuration.snapshotWidth = NSNumber(value: 96)
+        webView.takeSnapshot(with: configuration) { image, _ in
+            completion(image?.dominantEdgeColor)
         }
     }
 
@@ -333,7 +391,7 @@ final class BrowserViewController: UIViewController {
             dock.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 10),
             dock.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -10),
             dockBottom,
-            dock.bottomAnchor.constraint(lessThanOrEqualTo: view.keyboardLayoutGuide.topAnchor, constant: -6),
+            dockAboveKeyboard,
 
             stack.topAnchor.constraint(equalTo: dock.topAnchor),
             stack.leadingAnchor.constraint(equalTo: dock.leadingAnchor),
@@ -376,7 +434,9 @@ final class BrowserViewController: UIViewController {
             statusBackdrop.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             statusBackdrop.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             statusBackdrop.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
-            contentView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
+            // Content runs up under the status bar: web pages start below it (their own constraint),
+            // the start page's background fills it.
+            contentView.topAnchor.constraint(equalTo: view.topAnchor),
             contentView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             contentView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
             contentView.bottomAnchor.constraint(equalTo: dock.topAnchor, constant: -8)
@@ -556,6 +616,26 @@ final class BrowserViewController: UIViewController {
         }
     }
 
+    private func keyboardWillShow() {
+        // The address bar keeps the dock on the keyboard; typing in the page puts it away.
+        setTypingInPage(!addressField.isFirstResponder && view.window != nil && presentedViewController == nil)
+    }
+
+    /// While typing in the page the dock (address bar and buttons) hides instead of riding on the
+    /// keyboard, so the page and what's being typed stay in view.
+    private func setTypingInPage(_ typing: Bool) {
+        guard typing != isTypingInPage else { return }
+        isTypingInPage = typing
+        dockAboveKeyboard.isActive = !typing
+        dock.isUserInteractionEnabled = !typing
+        videoButton.isUserInteractionEnabled = !typing
+        UIView.animate(withDuration: 0.2, delay: 0, options: [.beginFromCurrentState, .curveEaseOut]) {
+            self.dock.alpha = typing ? 0 : 1
+            self.videoButton.alpha = typing ? 0 : (self.isDockCollapsed ? 0.85 : 1)
+            self.view.layoutIfNeeded()
+        }
+    }
+
     private func setDockCollapsed(_ collapsed: Bool, animated: Bool = true) {
         guard collapsed != isDockCollapsed, !(collapsed && isEditingAddress) else { return }
         isDockCollapsed = collapsed
@@ -571,6 +651,8 @@ final class BrowserViewController: UIViewController {
     private func scrolled(_ scrollView: UIScrollView) {
         let offset = scrollView.contentOffset.y + scrollView.adjustedContentInset.top
         defer { lastScrollOffset = offset }
+        // What's under the status bar changes as the page scrolls (sticky headers, sections).
+        if scrollView.isDragging || scrollView.isDecelerating { schedulePageEdgeSample() }
         guard scrollView.isDragging || scrollView.isDecelerating else { return }
         let delta = offset - lastScrollOffset
         let atBottom = offset + scrollView.bounds.height >= scrollView.contentSize.height + scrollView.adjustedContentInset.bottom - 4
@@ -617,6 +699,8 @@ final class BrowserViewController: UIViewController {
             if startPage == nil {
                 let host = UIHostingController(rootView: makeStartPage(isPrivate: tab.isPrivate))
                 host.view.backgroundColor = SColor.bg
+                // Its glow is drawn well past its edges; keep it inside.
+                host.view.clipsToBounds = true
                 addChild(host)
                 host.view.translatesAutoresizingMaskIntoConstraints = false
                 contentView.addSubview(host.view)
@@ -655,7 +739,7 @@ final class BrowserViewController: UIViewController {
             webView.translatesAutoresizingMaskIntoConstraints = false
             contentView.addSubview(webView)
             NSLayoutConstraint.activate([
-                webView.topAnchor.constraint(equalTo: contentView.topAnchor),
+                webView.topAnchor.constraint(equalTo: contentView.safeAreaLayoutGuide.topAnchor),
                 webView.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
                 webView.trailingAnchor.constraint(equalTo: contentView.trailingAnchor),
                 webView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor)
@@ -678,9 +762,13 @@ final class BrowserViewController: UIViewController {
                 DispatchQueue.main.async { self?.updateStatusBackdrop() }
             },
             webView.observe(\.underPageBackgroundColor, options: [.new]) { [weak self] _, _ in
-                DispatchQueue.main.async { self?.updateStatusBackdrop() }
+                DispatchQueue.main.async {
+                    self?.updateStatusBackdrop()
+                    self?.schedulePageEdgeSample()
+                }
             }
         ]
+        schedulePageEdgeSample(after: 0.1)
         scrollObservation = webView.scrollView.observe(\.contentOffset, options: [.new]) { [weak self] scrollView, _ in
             self?.scrolled(scrollView)
         }
@@ -1306,6 +1394,7 @@ final class BrowserViewController: UIViewController {
 extension BrowserViewController: UITextFieldDelegate {
     func textFieldDidBeginEditing(_ textField: UITextField) {
         isEditingAddress = true
+        setTypingInPage(false)
         setDockCollapsed(false, animated: false)
         let tab = session.selected
         textField.text = tab?.isHome == true ? nil : tab?.url?.absoluteString
@@ -1455,9 +1544,12 @@ extension BrowserViewController: WKNavigationDelegate, WKUIDelegate {
 
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         session.tab(for: webView)?.captureUserAgent()
+        // A new page: the previous page's edge colors no longer apply.
+        if webView === pageEdgeSource { pageEdgeSource = nil }
         if webView === shownWebView {
             setDockCollapsed(false)
             updateStatusBackdrop()
+            schedulePageEdgeSample(after: 0.5)
         }
     }
 
@@ -1468,6 +1560,7 @@ extension BrowserViewController: WKNavigationDelegate, WKUIDelegate {
         if webView === shownWebView {
             refreshSavedSnapshot(for: tab, url: url)
             updateStatusBackdrop()
+            schedulePageEdgeSample(after: 0.15)
         }
         session.save()
     }
@@ -1577,5 +1670,39 @@ extension BrowserViewController: WKNavigationDelegate, WKUIDelegate {
             }
             return UIMenu(children: [UIMenu(options: .displayInline, children: actions)] + suggested)
         })
+    }
+}
+
+private extension UIImage {
+    /// The main color of a thin strip of a page: the most common color (to the nearest few levels),
+    /// so a logo or a button doesn't tint it. Nil when the strip is see-through.
+    var dominantEdgeColor: UIColor? {
+        guard let image = cgImage ?? UIGraphicsImageRenderer(size: size).image(actions: { _ in draw(at: .zero) }).cgImage else { return nil }
+        let width = max(1, min(image.width, 96))
+        let bytesPerRow = width * 4
+        let pixels = UnsafeMutablePointer<UInt8>.allocate(capacity: bytesPerRow)
+        defer { pixels.deallocate() }
+        pixels.initialize(repeating: 0, count: bytesPerRow)
+        guard let context = CGContext(data: pixels, width: width, height: 1, bitsPerComponent: 8, bytesPerRow: bytesPerRow,
+                                      space: CGColorSpaceCreateDeviceRGB(),
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        context.interpolationQuality = .low
+        context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: 1))
+
+        struct Bucket { var count = 0, red = 0, green = 0, blue = 0 }
+        var buckets: [Int: Bucket] = [:]
+        for x in 0..<width {
+            let offset = x * 4
+            guard pixels[offset + 3] > 200 else { continue }
+            let red = Int(pixels[offset]), green = Int(pixels[offset + 1]), blue = Int(pixels[offset + 2])
+            let key = (red >> 4) << 8 | (green >> 4) << 4 | (blue >> 4)
+            buckets[key, default: Bucket()].count += 1
+            buckets[key, default: Bucket()].red += red
+            buckets[key, default: Bucket()].green += green
+            buckets[key, default: Bucket()].blue += blue
+        }
+        guard let best = buckets.values.max(by: { $0.count < $1.count }), best.count > 0 else { return nil }
+        let total = CGFloat(best.count) * 255
+        return UIColor(red: CGFloat(best.red) / total, green: CGFloat(best.green) / total, blue: CGFloat(best.blue) / total, alpha: 1)
     }
 }

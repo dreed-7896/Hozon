@@ -106,6 +106,12 @@ final class BrowserTab: NSObject, ObservableObject, Identifiable {
     private(set) var isWebViewLoaded = false
 
     static let desktopUserAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15"
+
+    /// "Version/26.1 Mobile/15E148 Safari/604.1": Safari's version follows the system's.
+    static let safariUserAgentTail: String = {
+        let system = ProcessInfo.processInfo.operatingSystemVersion
+        return "Version/\(system.majorVersion).\(system.minorVersion) Mobile/15E148 Safari/604.1"
+    }()
     private static let privateStore = WKWebsiteDataStore.nonPersistent()
 
     init(url: URL? = nil, title: String? = nil, isPrivate: Bool = false, configuration: WKWebViewConfiguration? = nil) {
@@ -149,6 +155,9 @@ final class BrowserTab: NSObject, ObservableObject, Identifiable {
         configuration.allowsAirPlayForMediaPlayback = true
         configuration.mediaTypesRequiringUserActionForPlayback = .audio
         configuration.websiteDataStore = isPrivate ? privateStore : .default()
+        // Mobile Safari's ending for the user agent, like other iOS browsers. Without "Safari" in it,
+        // Google and others treat the browser as an embedded web view and refuse or don't keep sign-ins.
+        configuration.applicationNameForUserAgent = safariUserAgentTail
         let controller = WKUserContentController()
         PageScripts.install(on: controller)
         controller.add(MediaMessageRouter.shared, name: MediaSniffer.handlerName)
