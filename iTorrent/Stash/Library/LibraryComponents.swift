@@ -2,8 +2,9 @@
 //  LibraryComponents.swift
 //  Hozon
 //
-//  The pieces the library's screens are built from: video pictures with their length, progress
-//  and watched marks; the cards, tiles and rows; section titles, chips and formatting.
+//  The pieces the library's screens are built from: folder cards (pictures of what's inside,
+//  what's downloading, how much is watched), file rows (picture, title, and where you are in it
+//  or how far it has downloaded), video pictures, and formatting.
 //
 
 import SwiftUI
@@ -50,56 +51,16 @@ enum LibraryFormat {
         return date.formatted(.dateTime.month(.abbreviated).day().year())
     }
 
-    /// Year and resolution, without the episode number ("S01E03 · 720p" → "720p").
-    static func detailWithoutEpisode(_ detail: String?) -> String? {
-        guard let detail else { return nil }
-        let parts = detail.components(separatedBy: " · ").filter {
-            $0.range(of: #"^S\d{2}E\d{2,3}$"#, options: .regularExpression) == nil
-        }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
-    }
-}
-
-extension LibraryStore.Show {
-    /// The episode to play next: the one in progress, else the first unwatched one after the last
-    /// watched one, else the first unwatched one, else the first.
-    @MainActor
-    func upNext(_ progress: PlaybackProgress) -> LibraryStore.Video? {
-        let started = episodes.filter { progress.isInProgress($0.url) }
-        if let current = started.max(by: { (progress.entry(for: $0.url)?.updated ?? .distantPast) < (progress.entry(for: $1.url)?.updated ?? .distantPast) }) {
-            return current
-        }
-        if let lastWatched = episodes.lastIndex(where: { progress.isWatched($0.url) }),
-           let next = episodes[(lastWatched + 1)...].first(where: { !progress.isWatched($0.url) }) {
-            return next
-        }
-        return episodes.first { !progress.isWatched($0.url) } ?? episodes.first
-    }
-
-    @MainActor
-    func isFullyWatched(_ progress: PlaybackProgress) -> Bool {
-        episodes.allSatisfy { progress.isWatched($0.url) }
-    }
-
-    /// "Season 1 · 5 left", "2 seasons · Watched".
-    @MainActor
-    func summary(_ progress: PlaybackProgress) -> String {
-        let seasons = self.seasons
-        var parts: [String] = []
-        if seasons.count == 1, let season = seasons.first {
-            parts.append("Season \(season)")
-        } else if seasons.count > 1 {
-            parts.append("\(seasons.count) seasons")
+    /// "12 videos · 38.2 GB", "24 items · 1.1 GB", "Empty".
+    static func folderSummary(_ folder: LibraryStore.Folder) -> String {
+        guard folder.fileCount > 0 else { return "Empty" }
+        let count: String
+        if folder.videoCount == folder.fileCount {
+            count = folder.videoCount == 1 ? "1 video" : "\(folder.videoCount) videos"
         } else {
-            parts.append(episodes.count == 1 ? "1 episode" : "\(episodes.count) episodes")
+            count = folder.fileCount == 1 ? "1 item" : "\(folder.fileCount) items"
         }
-        let watched = episodes.filter { progress.isWatched($0.url) }.count
-        if watched == episodes.count {
-            parts.append("Watched")
-        } else if watched > 0 || episodes.contains(where: { progress.isInProgress($0.url) }) {
-            parts.append("\(episodes.count - watched) left")
-        }
-        return parts.joined(separator: " · ")
+        return folder.size > 0 ? "\(count) · \(bytes(folder.size))" : count
     }
 }
 
@@ -113,7 +74,6 @@ struct VideoArt: View {
     var renderSize = VideoArt.tileSize
 
     static let tileSize = CGSize(width: 320, height: 180)
-    static let heroSize = CGSize(width: 440, height: 300)
 
     @Environment(\.displayScale) private var displayScale
     @State private var image: UIImage? = nil
@@ -128,14 +88,14 @@ struct VideoArt: View {
                         .scaledToFill()
                         .transition(.opacity)
                 } else {
-                    Icon.film.view(22)
+                    Icon.film.view(20)
                         .foregroundStyle(Color.sText3.opacity(0.5))
                 }
             }
             .overlay(alignment: .bottomTrailing) {
                 if showsDuration, let duration {
                     DurationLabel(seconds: duration)
-                        .padding(7)
+                        .padding(6)
                 }
             }
             .clipped()
@@ -162,9 +122,9 @@ struct DurationLabel: View {
             .font(.sMono(10, .semibold))
             .monospacedDigit()
             .foregroundStyle(.white)
-            .padding(.horizontal, 6)
+            .padding(.horizontal, 5)
             .padding(.vertical, 2)
-            .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Color.black.opacity(0.6)))
+            .background(RoundedRectangle(cornerRadius: 5, style: .continuous).fill(Color.black.opacity(0.62)))
     }
 }
 
@@ -185,338 +145,327 @@ struct ProgressStrip: View {
     }
 }
 
-struct WatchedBadge: View {
+/// A thin bar for how far a download is.
+struct DownloadBar: View {
+    let fraction: Double
+    let isMoving: Bool
+
     var body: some View {
-        HStack(spacing: 3) {
-            Image(systemName: "checkmark")
-                .font(.system(size: 8, weight: .heavy))
-            Text("Watched")
-                .font(.sInter(10, .semibold))
+        GeometryReader { geometry in
+            Capsule()
+                .fill(isMoving ? Color.sMint : Color.sText3)
+                .frame(width: max(4, geometry.size.width * CGFloat(min(max(fraction, 0), 1))))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Capsule().fill(Color.sS3))
         }
-        .foregroundStyle(.white)
-        .padding(.leading, 5)
-        .padding(.trailing, 7)
-        .frame(height: 20)
-        .background(Capsule().fill(Color.black.opacity(0.6)))
+        .frame(height: 4)
+        .animation(.easeOut(duration: 0.4), value: fraction)
     }
 }
 
-/// Added lately and not played yet.
-struct NewDot: View {
+/// A tinted square with an icon.
+struct LibraryIconTile: View {
+    let icon: Icon
+    let tint: Color
+    var size: CGFloat = 22
+
     var body: some View {
-        Circle()
-            .fill(Color.sMint)
-            .frame(width: 8, height: 8)
-            .padding(2)
-            .background(Circle().fill(Color.black.opacity(0.35)))
+        LinearGradient(colors: [tint.opacity(0.24), tint.opacity(0.08)], startPoint: .topLeading, endPoint: .bottomTrailing)
+            .overlay {
+                icon.view(size)
+                    .foregroundStyle(tint)
+            }
     }
 }
 
-// MARK: - Cards and tiles
+// MARK: - Folder cards
 
-/// Continue watching: a wide card with what's left.
-struct ContinueCard: View {
-    let video: LibraryStore.Video
-    let entry: PlaybackProgress.Entry
+/// A folder: pictures of the videos inside (or its icon), what's downloading in it, how much of
+/// it is watched, its name and what it holds.
+struct LibraryFolderCard: View {
+    let folder: LibraryStore.Folder
+    /// Finished videos inside that are watched.
+    let watched: Int
 
-    static let width: CGFloat = 272
+    private var tint: Color {
+        if folder.isLocation { return Color.sText2 }
+        if folder.isDownloads { return Color.sMint }
+        if folder.name == "Imported" { return Brand.violet }
+        return Brand.teal
+    }
+
+    private var icon: Icon {
+        if folder.isLocation { return .drive }
+        if folder.isDownloads { return .downloads }
+        if folder.name == "Imported" { return .upload }
+        return .folder
+    }
+
+    private var watchedFraction: Double {
+        folder.videoCount > 0 ? Double(watched) / Double(folder.videoCount) : 0
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            VideoArt(url: video.url, showsDuration: false)
-                .frame(width: Self.width, height: Self.width * 9 / 16)
-                .overlay(LinearGradient(colors: [.clear, .black.opacity(0.6)], startPoint: UnitPoint(x: 0.5, y: 0.5), endPoint: .bottom))
-                .overlay(alignment: .bottomLeading) {
-                    HStack(spacing: 8) {
-                        Image(systemName: "play.fill")
-                            .font(.system(size: 13, weight: .bold))
-                            .foregroundStyle(Color(white: 0.04))
-                            .frame(width: 34, height: 34)
-                            .background(Circle().fill(.white))
-                        Text(LibraryFormat.timeLeft(entry.remaining))
-                            .font(.sMono(12, .semibold))
-                            .foregroundStyle(.white)
-                    }
-                    .padding(.leading, 12)
-                    .padding(.bottom, 14)
-                }
-                .overlay(alignment: .bottom) { ProgressStrip(fraction: entry.fraction, height: 4) }
-                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-            VStack(alignment: .leading, spacing: 2) {
-                Text(video.title)
-                    .font(.sInter(15, .semibold))
-                    .foregroundStyle(Color.sText)
-                    .lineLimit(1)
-                if let detail = video.detail {
-                    Text(detail)
-                        .font(.sInter(13))
-                        .foregroundStyle(Color.sText3)
-                        .lineLimit(1)
-                }
-            }
-        }
-        .frame(width: Self.width, alignment: .leading)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(video.title)
-        .accessibilityValue(LibraryFormat.timeLeft(entry.remaining))
-    }
-}
-
-/// A show in the Shows row: its next episode's picture and how many episodes.
-struct ShowCard: View {
-    let show: LibraryStore.Show
-    let cover: LibraryStore.Video?
-    let summary: String
-
-    static let width: CGFloat = 164
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 9) {
-            VideoArt(url: (cover ?? show.episodes[0]).url, showsDuration: false)
-                .frame(width: Self.width, height: Self.width * 9 / 16)
-                .overlay(alignment: .topTrailing) {
-                    Text("\(show.episodes.count) EP")
-                        .font(.sMono(10, .semibold))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Color.black.opacity(0.55)))
-                        .padding(7)
-                }
-                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-            VStack(alignment: .leading, spacing: 1) {
-                Text(show.title)
-                    .font(.sInter(14, .semibold))
-                    .foregroundStyle(Color.sText)
-                    .lineLimit(1)
-                Text(summary)
-                    .font(.sInter(12))
-                    .foregroundStyle(Color.sText3)
-                    .lineLimit(1)
-            }
-        }
-        .frame(width: Self.width, alignment: .leading)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(show.title)
-        .accessibilityValue("\(show.episodes.count) episodes, \(summary)")
-    }
-}
-
-/// A video in a grid: picture, length, progress or Watched, title and details.
-struct VideoTile: View {
-    let video: LibraryStore.Video
-    let entry: PlaybackProgress.Entry?
-
-    private var isWatched: Bool { entry?.watched == true }
-    private var inProgress: Bool { entry.map { !$0.watched && $0.position >= 10 } ?? false }
-    private var isNew: Bool { entry == nil && Date().timeIntervalSince(video.added) < 2 * 24 * 3600 }
-
-    private var detail: String {
-        [video.detail, LibraryFormat.bytes(video.size)].compactMap { $0 }.joined(separator: " · ")
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 9) {
-            VideoArt(url: video.url)
-                .aspectRatio(16 / 9, contentMode: .fit)
-                .overlay(alignment: .topLeading) {
-                    if isWatched {
-                        WatchedBadge().padding(7)
-                    } else if isNew {
-                        NewDot().padding(5)
-                    }
-                }
+            cover
+                .aspectRatio(16 / 10, contentMode: .fit)
+                .overlay(alignment: .topLeading) { badge.padding(8) }
                 .overlay(alignment: .bottom) {
-                    if inProgress, let entry { ProgressStrip(fraction: entry.fraction) }
+                    if watched > 0 { ProgressStrip(fraction: watchedFraction) }
                 }
-                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-            VStack(alignment: .leading, spacing: 2) {
-                Text(video.title)
-                    .font(.sInter(14, .semibold))
-                    .foregroundStyle(Color.sText)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(detail)
-                    .font(.sInter(12))
-                    .foregroundStyle(Color.sText3)
-                    .lineLimit(1)
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(video.title)
-        .accessibilityValue(spokenDetail)
-    }
-
-    private var spokenDetail: String {
-        var parts = [detail]
-        if isWatched {
-            parts.append("Watched")
-        } else if inProgress, let entry {
-            parts.append(LibraryFormat.timeLeft(entry.remaining))
-        }
-        return parts.joined(separator: ", ")
-    }
-}
-
-// MARK: - Rows
-
-/// A folder: its picture (or icon), name, and what's inside.
-struct LibraryFolderRow: View {
-    let folder: LibraryStore.Folder
-
-    private var subtitle: String {
-        if folder.isLocation {
-            let count = folder.videoCount > 0
-                ? (folder.videoCount == 1 ? "1 video" : "\(folder.videoCount) videos")
-                : (folder.fileCount == 1 ? "1 item" : "\(folder.fileCount) items")
-            return "Added location · \(count)"
-        }
-        if folder.fileCount == 0 { return "Empty" }
-        let count = folder.videoCount == folder.fileCount
-            ? (folder.videoCount == 1 ? "1 video" : "\(folder.videoCount) videos")
-            : (folder.fileCount == 1 ? "1 item" : "\(folder.fileCount) items")
-        return "\(count) · \(LibraryFormat.bytes(folder.size))"
-    }
-
-    var body: some View {
-        HStack(spacing: 14) {
-            icon
+                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Color.sBorder, lineWidth: 1))
             VStack(alignment: .leading, spacing: 2) {
                 Text(folder.name)
                     .font(.sInter(15, .semibold))
                     .foregroundStyle(Color.sText)
                     .lineLimit(1)
-                Text(subtitle)
+                Text(LibraryFormat.folderSummary(folder))
                     .font(.sInter(13))
                     .foregroundStyle(Color.sText3)
                     .lineLimit(1)
             }
-            Spacer(minLength: 8)
-            Image(systemName: "chevron.right")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(Color.sText3)
+            .padding(.horizontal, 2)
         }
-        .padding(.horizontal, 14)
-        .frame(minHeight: 66)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(folder.name)
-        .accessibilityValue(subtitle)
+        .accessibilityValue(spokenValue)
         .accessibilityAddTraits(.isButton)
     }
 
     @ViewBuilder
-    private var icon: some View {
-        if folder.isLocation {
-            LibraryIconTile(icon: .drive, tint: Color.sText2, fill: Color.sS3)
-        } else if folder.name == "Downloads" {
-            LibraryIconTile(icon: .downloads, tint: Color.sMint, fill: Color.sMint.opacity(0.18))
-        } else if folder.name == "Imported" {
-            LibraryIconTile(icon: .upload, tint: Brand.violet, fill: Brand.violet.opacity(0.2))
-        } else if let cover = folder.coverVideo, folder.videoCount == folder.fileCount {
-            VideoArt(url: cover, showsDuration: false)
-                .frame(width: 44, height: 44)
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+    private var cover: some View {
+        let covers = folder.covers
+        if covers.count >= 4 {
+            Color.sS2.overlay {
+                VStack(spacing: 2) {
+                    HStack(spacing: 2) {
+                        VideoArt(url: covers[0], showsDuration: false)
+                        VideoArt(url: covers[1], showsDuration: false)
+                    }
+                    HStack(spacing: 2) {
+                        VideoArt(url: covers[2], showsDuration: false)
+                        VideoArt(url: covers[3], showsDuration: false)
+                    }
+                }
+            }
+        } else if let first = covers.first {
+            VideoArt(url: first, showsDuration: false)
         } else {
-            LibraryIconTile(icon: .folder, tint: Brand.teal, fill: Brand.teal.opacity(0.16))
+            LibraryIconTile(icon: icon, tint: tint, size: 34)
         }
+    }
+
+    @ViewBuilder
+    private var badge: some View {
+        if folder.downloading > 0 {
+            HStack(spacing: 3) {
+                Image(systemName: "arrow.down")
+                    .font(.system(size: 10, weight: .bold))
+                Text("\(folder.downloading)")
+                    .font(.sInter(11, .bold))
+                    .monospacedDigit()
+            }
+            .foregroundStyle(Color.sOnAccent)
+            .padding(.horizontal, 7)
+            .frame(height: 22)
+            .background(Capsule().fill(Color.sMint))
+        } else if folder.isLocation {
+            Text("Location")
+                .font(.sInter(11, .semibold))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 8)
+                .frame(height: 22)
+                .background(Capsule().fill(Color.black.opacity(0.55)))
+        }
+    }
+
+    private var spokenValue: String {
+        var parts = [LibraryFormat.folderSummary(folder)]
+        if folder.downloading > 0 { parts.append("\(folder.downloading) downloading") }
+        if watched > 0 { parts.append("\(watched) of \(folder.videoCount) watched") }
+        if folder.isLocation { parts.append("Added location") }
+        return parts.joined(separator: ", ")
     }
 }
 
-/// A file: its picture (videos and images) or kind icon, name, kind, size and date.
-struct LibraryFileRow: View {
-    let file: LibraryStore.File
+// MARK: - File rows
 
-    private var kindName: String {
-        switch file.kind {
-        case .video: return "Video"
-        case .audio: return "Audio"
-        case .image: return "Image"
-        case .document: return "Document"
-        case .archive: return "Archive"
-        }
-    }
+/// A file: its picture, title, and where you are in it, or how far it has downloaded.
+struct LibraryItemRow: View {
+    let item: LibraryStore.Item
+    /// Where you are in it (videos).
+    let entry: PlaybackProgress.Entry?
+    /// How far it has downloaded, while it's downloading.
+    let status: LibraryDownloadStatus?
 
-    private var subtitle: String {
-        "\(kindName) · \(LibraryFormat.bytes(file.size)) · \(LibraryFormat.day(file.modified))"
-    }
+    static let artSize = CGSize(width: 120, height: 68)
+
+    private var inProgress: Bool { entry.map { !$0.watched && $0.position >= 5 } ?? false }
+    private var isWatched: Bool { entry?.watched == true }
+    private var isNew: Bool { item.isVideo && entry == nil && Date().timeIntervalSince(item.added) < 2 * 24 * 3600 }
 
     var body: some View {
         HStack(spacing: 14) {
-            icon
-            VStack(alignment: .leading, spacing: 2) {
-                Text(file.name)
+            art
+                .frame(width: Self.artSize.width, height: Self.artSize.height)
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            VStack(alignment: .leading, spacing: 5) {
+                Text(item.title)
                     .font(.sInter(15, .semibold))
-                    .foregroundStyle(Color.sText)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
-                Text(subtitle)
-                    .font(.sInter(13))
-                    .foregroundStyle(Color.sText3)
-                    .lineLimit(1)
+                    .foregroundStyle(item.isReady ? Color.sText : Color.sText2)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+                statusLine
+                if !item.isReady {
+                    DownloadBar(fraction: status?.progress ?? 0, isMoving: status?.state == .downloading)
+                        .padding(.top, 2)
+                }
             }
-            Spacer(minLength: 8)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.horizontal, 14)
-        .frame(minHeight: 66)
+        .padding(.vertical, 6)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(file.name)
-        .accessibilityValue(subtitle)
+        .accessibilityLabel(item.title)
+        .accessibilityValue(spokenStatus)
         .accessibilityAddTraits(.isButton)
     }
 
     @ViewBuilder
-    private var icon: some View {
-        switch file.kind {
-        case .video, .image:
-            VideoArt(url: file.url, showsDuration: false, renderSize: CGSize(width: 88, height: 88))
-                .frame(width: 44, height: 44)
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-        case .audio:
-            LibraryIconTile(icon: .music, tint: Brand.ember, fill: Brand.ember.opacity(0.16))
-        case .archive:
-            LibraryIconTile(icon: .fileZip, tint: Color.sAmber, fill: Color.sAmber.opacity(0.16))
-        case .document:
-            LibraryIconTile(icon: .file, tint: Color.sText2, fill: Color.sS3)
-        }
-    }
-}
-
-/// A tinted square with an icon, at the start of a row.
-struct LibraryIconTile: View {
-    let icon: Icon
-    let tint: Color
-    let fill: Color
-
-    var body: some View {
-        icon.view(22)
-            .foregroundStyle(tint)
-            .frame(width: 44, height: 44)
-            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(fill))
-    }
-}
-
-/// Rows in a rounded card, with dividers between them.
-struct LibraryRowGroup<Item: Identifiable, Row: View>: View {
-    let items: [Item]
-    @ViewBuilder var row: (Item) -> Row
-
-    var body: some View {
-        VStack(spacing: 0) {
-            ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
-                if index > 0 {
-                    Rectangle()
-                        .fill(Color.sDivider)
-                        .frame(height: 1)
-                        .padding(.leading, 72)
+    private var art: some View {
+        if !item.isReady {
+            LibraryIconTile(icon: .downloads, tint: status?.state == .downloading ? Color.sMint : Color.sText3, size: 24)
+        } else if item.isVideo {
+            VideoArt(url: item.url, showsDuration: !inProgress)
+                .overlay(alignment: .bottom) {
+                    if inProgress, let entry { ProgressStrip(fraction: entry.fraction) }
                 }
-                row(item)
-            }
+                .overlay(alignment: .topLeading) {
+                    if isWatched {
+                        Image(systemName: "checkmark")
+                            .font(.system(size: 9, weight: .heavy))
+                            .foregroundStyle(.white)
+                            .frame(width: 18, height: 18)
+                            .background(Circle().fill(Color.black.opacity(0.6)))
+                            .padding(5)
+                    }
+                }
+        } else if item.kind == .image {
+            VideoArt(url: item.url, showsDuration: false)
+        } else {
+            LibraryIconTile(icon: Self.icon(for: item.kind), tint: Self.tint(for: item.kind))
         }
-        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Color.sS1))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(Color.sDivider, lineWidth: 1))
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+    }
+
+    @ViewBuilder
+    private var statusLine: some View {
+        if !item.isReady {
+            Text(status?.summary ?? (item.isPending ? "Waiting" : "Downloading"))
+                .font(.sMono(12, .semibold))
+                .foregroundStyle(statusColor)
+                .lineLimit(1)
+        } else if item.isVideo {
+            HStack(spacing: 5) {
+                if isWatched {
+                    Image(systemName: "checkmark")
+                        .font(.system(size: 10, weight: .bold))
+                    Text(["Watched", LibraryFormat.bytes(item.size)].joined(separator: " · "))
+                } else if inProgress, let entry {
+                    Text(LibraryFormat.timeLeft(entry.remaining))
+                        .font(.sMono(12, .semibold))
+                        .foregroundStyle(Color.sText2)
+                    Text("· \(LibraryFormat.bytes(item.size))")
+                } else {
+                    if isNew {
+                        Circle().fill(Color.sMint).frame(width: 7, height: 7)
+                    }
+                    Text(([isNew ? "New" : nil, item.detail, LibraryFormat.bytes(item.size)] as [String?]).compactMap { $0 }.joined(separator: " · "))
+                }
+            }
+            .font(.sInter(13))
+            .foregroundStyle(Color.sText3)
+            .lineLimit(1)
+        } else {
+            Text("\(item.kind.name) · \(LibraryFormat.bytes(item.size)) · \(LibraryFormat.day(item.added))")
+                .font(.sInter(13))
+                .foregroundStyle(Color.sText3)
+                .lineLimit(1)
+        }
+    }
+
+    private var statusColor: Color {
+        switch status?.state {
+        case .downloading: return Color.sMint
+        case .failed: return Color.sCoral
+        default: return Color.sText2
+        }
+    }
+
+    private var spokenStatus: String {
+        if !item.isReady { return status?.summary ?? "Downloading" }
+        if isWatched { return "Watched" }
+        if inProgress, let entry { return LibraryFormat.timeLeft(entry.remaining) }
+        return [item.kind.name, item.detail, LibraryFormat.bytes(item.size)].compactMap { $0 }.joined(separator: ", ")
+    }
+
+    static func icon(for kind: LibraryStore.FileKind) -> Icon {
+        switch kind {
+        case .video: return .film
+        case .audio: return .music
+        case .image: return .image
+        case .archive: return .fileZip
+        case .document: return .file
+        }
+    }
+
+    static func tint(for kind: LibraryStore.FileKind) -> Color {
+        switch kind {
+        case .video: return Color.sMint
+        case .audio: return Brand.ember
+        case .image: return Brand.teal
+        case .archive: return Color.sAmber
+        case .document: return Color.sText2
+        }
+    }
+}
+
+/// A row's "more" button.
+struct LibraryMoreLabel: View {
+    var body: some View {
+        Image(systemName: "ellipsis")
+            .font(.system(size: 15, weight: .semibold))
+            .foregroundStyle(Color.sText3)
+            .frame(width: 36, height: 44)
+            .contentShape(Rectangle())
+    }
+}
+
+// MARK: - Titles and buttons
+
+struct LibrarySectionHeader: View {
+    let title: String
+
+    var body: some View {
+        Text(title)
+            .font(.sDisplay(20, .bold))
+            .foregroundStyle(Color.sText)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// A round 44pt button with an icon, for the top of the library.
+struct LibraryCircleIcon: View {
+    let icon: Icon
+
+    var body: some View {
+        icon.view(20)
+            .foregroundStyle(Color.sText)
+            .frame(width: 44, height: 44)
+            .background(Circle().fill(Color.sS2))
+            .overlay(Circle().strokeBorder(Color.sBorder, lineWidth: 1))
+            .contentShape(Circle())
     }
 }
 
@@ -524,82 +473,7 @@ struct LibraryRowGroup<Item: Identifiable, Row: View>: View {
 struct LibraryRowStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .background(configuration.isPressed ? Color.sS2 : Color.clear)
-    }
-}
-
-// MARK: - Titles and chips
-
-struct LibrarySectionHeader<Trailing: View>: View {
-    let title: String
-    @ViewBuilder var trailing: () -> Trailing
-
-    var body: some View {
-        HStack(alignment: .center) {
-            Text(title)
-                .font(.sDisplay(21, .bold))
-                .foregroundStyle(Color.sText)
-                .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 12)
-            trailing()
-        }
-    }
-}
-
-extension LibrarySectionHeader where Trailing == EmptyView {
-    init(title: String) {
-        self.init(title: title, trailing: { EmptyView() })
-    }
-}
-
-struct LibraryChip: View {
-    let title: String
-    var count: Int?
-    let isSelected: Bool
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 6) {
-                Text(title)
-                    .font(.sInter(14, .semibold))
-                    .lineLimit(1)
-                if let count {
-                    Text("\(count)")
-                        .font(.sInter(12, .bold))
-                        .monospacedDigit()
-                        .padding(.horizontal, 6)
-                        .frame(minWidth: 20, minHeight: 20)
-                        .background(Capsule().fill(isSelected ? Color.sBg.opacity(0.12) : Color.sS3))
-                }
-            }
-            .foregroundStyle(isSelected ? Color.sBg : Color.sText2)
-            .padding(.leading, 14)
-            .padding(.trailing, count == nil ? 14 : 8)
-            .frame(height: 34)
-            .background(Capsule().fill(isSelected ? Color.sText : Color.sS2))
-            .overlay(Capsule().strokeBorder(isSelected ? Color.clear : Color.sBorder, lineWidth: 1))
-            .contentShape(Capsule())
-        }
-        .buttonStyle(HozonPressStyle())
-        .accessibilityLabel(title)
-        .accessibilityValue(count.map { "\($0)" } ?? "")
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-    }
-}
-
-/// A round 44pt button with an icon, for the tops of library screens.
-struct LibraryCircleIcon: View {
-    let icon: Icon
-    var overImage = false
-
-    var body: some View {
-        icon.view(20)
-            .foregroundStyle(overImage ? Color.white : Color.sText)
-            .frame(width: 44, height: 44)
-            .background(Circle().fill(overImage ? Color.black.opacity(0.45) : Color.sS2))
-            .overlay(Circle().strokeBorder(overImage ? Color.white.opacity(0.12) : Color.sBorder, lineWidth: 1))
-            .contentShape(Circle())
+            .opacity(configuration.isPressed ? 0.6 : 1)
     }
 }
 
@@ -619,7 +493,8 @@ private struct LibraryTileGestures: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .scaleEffect(isPressed ? 0.97 : 1)
+            .scaleEffect(isPressed ? 0.98 : 1)
+            .opacity(isPressed ? 0.8 : 1)
             .animation(.easeOut(duration: 0.15), value: isPressed)
             .contentShape(Rectangle())
             // The tap first, so the hold doesn't hold up scrolling.

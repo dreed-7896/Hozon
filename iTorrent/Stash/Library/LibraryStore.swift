@@ -2,10 +2,10 @@
 //  LibraryStore.swift
 //  Hozon
 //
-//  What the library shows, read from storage: every finished video (Hozon's own storage and the
-//  storage locations you added), shows grouped from episode names ("Show.S01E03…"), the folders at
-//  the top of storage, the other files, and how much space videos and other files take. Scans run
-//  in the background; files still downloading are left out.
+//  What the library shows, read from storage: the folders at the top of Hozon's storage and the
+//  storage locations you added, what each folder holds (its folders and files), and totals for
+//  every folder (files, videos, size, what's still downloading). File downloads keep their own
+//  folders inside Downloads; their files show in Downloads itself. Scans run in the background.
 //
 
 import Combine
@@ -14,6 +14,16 @@ import LibTorrent
 import UIKit
 import UniformTypeIdentifiers
 
+/// One spelling for a file's path. iOS hands out some paths with "/private" in front.
+enum LibraryPath {
+    static func normalized(_ url: URL) -> String {
+        var path = url.standardizedFileURL.path
+        if path.hasPrefix("/private/var/") { path.removeFirst("/private".count) }
+        if path.count > 1, path.hasSuffix("/") { path.removeLast() }
+        return path
+    }
+}
+
 @MainActor
 final class LibraryStore: ObservableObject {
     static let shared = LibraryStore()
@@ -21,90 +31,73 @@ final class LibraryStore: ObservableObject {
     enum FileKind: String, CaseIterable, Sendable {
         case video, audio, image, document, archive
 
-        var title: String {
+        var name: String {
             switch self {
-            case .video: return "Videos"
+            case .video: return "Video"
             case .audio: return "Audio"
-            case .image: return "Images"
-            case .document: return "Documents"
-            case .archive: return "Archives"
+            case .image: return "Image"
+            case .document: return "Document"
+            case .archive: return "Archive"
             }
         }
     }
 
-    struct Video: Identifiable, Hashable, Sendable {
-        let url: URL
-        /// The readable title ("The Odyssey"), and year, episode and resolution when the name has them.
-        let title: String
-        let detail: String?
-        let size: Int64
-        let added: Date
-        let season: Int?
-        let episode: Int?
-        /// The show it belongs to, for episodes.
-        let showTitle: String?
-
-        var id: String { url.standardizedFileURL.path }
-        var fileName: String { url.lastPathComponent }
-        var folderName: String { url.deletingLastPathComponent().lastPathComponent }
-        var format: String { url.pathExtension.uppercased() }
-        var isEpisode: Bool { episode != nil }
-
-        /// "S1 · E3", for episodes.
-        var episodeLabel: String? {
-            guard let episode else { return nil }
-            return season.map { "S\($0) · E\(episode)" } ?? "E\(episode)"
-        }
-    }
-
-    struct Show: Identifiable, Hashable, Sendable {
-        let title: String
-        /// In order: by season, then episode.
-        let episodes: [Video]
-
-        var id: String { title.lowercased() }
-        var seasons: [Int] { Array(Set(episodes.compactMap(\.season))).sorted() }
-        var size: Int64 { episodes.reduce(0) { $0 + $1.size } }
-    }
-
-    struct Folder: Identifiable, Hashable, Sendable {
-        let url: URL
-        let name: String
-        let fileCount: Int
-        let videoCount: Int
-        let size: Int64
-        /// A storage location you added (another app's folder, iCloud Drive…).
-        let isLocation: Bool
-        /// A video inside, for the folder's picture.
-        let coverVideo: URL?
-
-        var id: String { url.standardizedFileURL.path }
-    }
-
-    struct File: Identifiable, Hashable, Sendable {
+    /// A file in the library.
+    struct Item: Identifiable, Hashable, Sendable {
         let url: URL
         let kind: FileKind
         let size: Int64
-        let modified: Date
+        let added: Date
+        /// Videos: the readable title ("The Odyssey"); other files: the file name.
+        let title: String
+        /// Videos: year, episode and resolution from the name ("2025 · 1080p").
+        let detail: String?
+        /// Still downloading: a torrent's file, or a file download that isn't finished.
+        let isIncomplete: Bool
+        /// Not on disk yet (a file download that's still in progress).
+        var isPending = false
 
-        var id: String { url.standardizedFileURL.path }
-        var name: String { url.lastPathComponent }
+        var id: String { LibraryPath.normalized(url) }
+        var fileName: String { url.lastPathComponent }
+        var isVideo: Bool { kind == .video }
+        /// Plays (or opens) now.
+        var isReady: Bool { !isIncomplete }
     }
 
-    struct Storage: Equatable, Sendable {
-        var videoBytes: Int64 = 0
-        var otherBytes: Int64 = 0
-        var freeBytes: Int64 = 0
-        var totalBytes: Int64 = 0
+    /// A folder with what's inside it, counted all the way down.
+    struct Folder: Identifiable, Hashable, Sendable {
+        let url: URL
+        let name: String
+        /// A storage location you added (another app's folder, iCloud Drive…).
+        let isLocation: Bool
+        var fileCount = 0
+        var videoCount = 0
+        var size: Int64 = 0
+        /// Finished videos inside, newest first: the folder's pictures, and what's watched.
+        var videos: [URL] = []
+        /// Files inside that are still downloading.
+        var downloading = 0
+        var latest: Date = .distantPast
+
+        var id: String { LibraryPath.normalized(url) }
+        var covers: [URL] { Array(videos.prefix(4)) }
+        var isDownloads: Bool { !isLocation && id == LibraryPath.normalized(TorrentService.downloadsFolder) }
     }
 
-    @Published private(set) var videos: [Video] = []
-    @Published private(set) var shows: [Show] = []
-    @Published private(set) var folders: [Folder] = []
-    /// Everything that isn't a video, newest first.
-    @Published private(set) var files: [File] = []
-    @Published private(set) var fileCounts: [FileKind: Int] = [:]
-    @Published private(set) var storage = Storage()
+    /// What a folder holds directly.
+    struct Contents: Sendable {
+        var folders: [Folder] = []
+        var items: [Item] = []
+    }
+
+    /// The folders at the top of storage (Downloads first), then the locations you added.
+    @Published private(set) var roots: [Folder] = []
+    /// Files loose at the top of storage.
+    @Published private(set) var rootItems: [Item] = []
+    /// Every folder's contents, by its path.
+    @Published private(set) var contents: [String: Contents] = [:]
+    /// Every file, newest first.
+    @Published private(set) var allItems: [Item] = []
     @Published private(set) var isLoaded = false
 
     private var scopedURLs: [URL] = []
@@ -114,13 +107,13 @@ final class LibraryStore: ObservableObject {
 
     private init() {
         FileDownloadService.shared.$downloads
-            .map { $0.filter { $0.state == .completed }.map(\.id) }
+            .map { $0.map { "\($0.id)|\($0.state.rawValue)" } }
             .removeDuplicates()
             .dropFirst()
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.scheduleReload() }
             .store(in: &subscriptions)
-        // Something finished (or stopped) downloading: torrents and file downloads alike.
+        // Something started, finished or stopped downloading.
         DownloadActivity.shared.$activeCount
             .removeDuplicates()
             .dropFirst()
@@ -136,7 +129,7 @@ final class LibraryStore: ObservableObject {
     func scheduleReload() {
         pendingReload?.cancel()
         pendingReload = Task { @MainActor [weak self] in
-            try? await Task.sleep(for: .milliseconds(600))
+            try? await Task.sleep(for: .milliseconds(500))
             guard !Task.isCancelled else { return }
             self?.reload()
         }
@@ -151,28 +144,28 @@ final class LibraryStore: ObservableObject {
         var locations: [(url: URL, name: String)] = []
         for scope in PreferencesStorage.shared.storageScopes.values.sorted(by: { $0.name < $1.name }) where scope.allowed {
             if scope.url.startAccessingSecurityScopedResource() { scopedURLs.append(scope.url) }
-            if scope.url.standardizedFileURL != documents.standardizedFileURL { locations.append((scope.url, scope.name)) }
+            if LibraryPath.normalized(scope.url) != LibraryPath.normalized(documents) { locations.append((scope.url, scope.name)) }
         }
 
-        // Files still downloading stay out.
+        // Files still downloading.
         var incomplete = Set<String>()
         for handle in Array(TorrentService.shared.torrents.values) {
             let snapshot = handle.snapshot
             guard let root = snapshot.downloadPath else { continue }
             for file in snapshot.files where file.downloaded < file.size {
-                incomplete.insert(root.appendingPathComponent(file.path).standardizedFileURL.path)
+                incomplete.insert(LibraryPath.normalized(root.appendingPathComponent(file.path)))
             }
         }
         for download in FileDownloadService.shared.downloads where download.state != .completed {
-            if let url = FileDownloadService.shared.fileURL(download.id) { incomplete.insert(url.standardizedFileURL.path) }
+            if let url = FileDownloadService.shared.fileURL(download.id) { incomplete.insert(LibraryPath.normalized(url)) }
         }
 
         let generation = UUID()
         self.generation = generation
-        let excluded = incomplete
+        let marked = incomplete
         let scanLocations = locations
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            let result = Self.scan(documents: documents, locations: scanLocations, excluded: excluded)
+            let result = Self.scan(documents: documents, locations: scanLocations, incomplete: marked)
             DispatchQueue.main.async { [weak self] in
                 guard let self, self.generation == generation else { return }
                 self.apply(result)
@@ -182,162 +175,199 @@ final class LibraryStore: ObservableObject {
 
     // MARK: - Lookups
 
-    func videos(matching query: String) -> [Video] {
+    func contents(of folder: URL) -> Contents? {
+        contents[LibraryPath.normalized(folder)]
+    }
+
+    func folder(at url: URL) -> Folder? {
+        let key = LibraryPath.normalized(url)
+        if let root = roots.first(where: { $0.id == key }) { return root }
+        for value in contents.values {
+            if let folder = value.folders.first(where: { $0.id == key }) { return folder }
+        }
+        return nil
+    }
+
+    func items(matching query: String) -> [Item] {
         let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty else { return videos }
-        return videos.filter {
+        guard !text.isEmpty else { return [] }
+        return allItems.filter {
             $0.title.localizedCaseInsensitiveContains(text) || $0.fileName.localizedCaseInsensitiveContains(text)
         }
     }
 
-    func files(matching query: String, kind: FileKind?) -> [File] {
-        let text = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        return files.filter { file in
-            (kind == nil || file.kind == kind) && (text.isEmpty || file.name.localizedCaseInsensitiveContains(text))
-        }
-    }
-
-    /// The other videos in the same folder, in name order: the player's next and previous.
-    func playlist(for video: Video) -> [URL] {
-        if let showTitle = video.showTitle, let show = shows.first(where: { $0.title == showTitle }) {
-            return show.episodes.map(\.url)
-        }
-        let folder = video.url.deletingLastPathComponent().standardizedFileURL
-        return videos.filter { $0.url.deletingLastPathComponent().standardizedFileURL == folder }
+    /// The finished videos next to this one, in name order: the player's next and previous.
+    func playlist(for item: Item) -> [URL] {
+        let siblings = contents[Self.displayParent(of: item.url)]?.items ?? []
+        let videos = siblings.filter { $0.isVideo && $0.isReady }
             .sorted { $0.fileName.localizedStandardCompare($1.fileName) == .orderedAscending }
             .map(\.url)
+        return videos.isEmpty ? [item.url] : videos
     }
 
     // MARK: - Scanning
 
     private struct ScanResult: Sendable {
-        var videos: [Video] = []
-        var files: [File] = []
-        var folders: [Folder] = []
-        var storage = Storage()
+        var roots: [Folder] = []
+        var contents: [String: Contents] = [:]
+        var allItems: [Item] = []
     }
 
     private func apply(_ result: ScanResult) {
-        videos = result.videos
-        files = result.files
-        folders = result.folders
-        storage = result.storage
-        var counts: [FileKind: Int] = [:]
-        for file in result.files { counts[file.kind, default: 0] += 1 }
-        counts[.video] = result.videos.count
-        fileCounts = counts
+        var contents = result.contents
+        var roots = result.roots
+        var allItems = result.allItems
 
-        // Episodes of the same show, together.
-        var grouped: [String: [Video]] = [:]
-        var titles: [String: String] = [:]
-        for video in result.videos {
-            guard let showTitle = video.showTitle else { continue }
-            let key = showTitle.lowercased()
-            grouped[key, default: []].append(video)
-            if titles[key] == nil { titles[key] = showTitle }
+        // File downloads still in progress aren't on disk yet; they show in Downloads.
+        let downloadsURL = TorrentService.downloadsFolder
+        let downloadsKey = LibraryPath.normalized(downloadsURL)
+        var pending: [Item] = []
+        for download in FileDownloadService.shared.downloads where download.state != .completed {
+            guard let url = FileDownloadService.shared.fileURL(download.id),
+                  !FileManager.default.fileExists(atPath: url.path) else { continue }
+            let kind = Self.kind(of: url)
+            var title = kind == .video ? MediaTitle.clean(url.deletingPathExtension().lastPathComponent).title : url.lastPathComponent
+            if kind == .video, let pageTitle = download.title, !pageTitle.isEmpty { title = pageTitle }
+            pending.append(Item(url: url, kind: kind, size: download.totalBytes, added: download.createdAt,
+                                title: title, detail: nil, isIncomplete: true, isPending: true))
         }
-        shows = grouped.map { key, episodes in
-            Show(title: titles[key] ?? key, episodes: episodes.sorted {
-                if ($0.season ?? 0) != ($1.season ?? 0) { return ($0.season ?? 0) < ($1.season ?? 0) }
-                return ($0.episode ?? 0) < ($1.episode ?? 0)
-            })
+        if !pending.isEmpty {
+            contents[downloadsKey, default: Contents()].items.append(contentsOf: pending)
+            allItems.append(contentsOf: pending)
+            if let index = roots.firstIndex(where: { $0.id == downloadsKey }) {
+                roots[index].downloading += pending.count
+                roots[index].fileCount += pending.count
+            } else {
+                var folder = Folder(url: downloadsURL, name: "Downloads", isLocation: false)
+                folder.downloading = pending.count
+                folder.fileCount = pending.count
+                roots.insert(folder, at: 0)
+            }
         }
-        .sorted { ($0.episodes.map(\.added).max() ?? .distantPast) > ($1.episodes.map(\.added).max() ?? .distantPast) }
+
+        self.roots = roots
+        self.contents = contents
+        self.allItems = allItems.sorted { $0.added > $1.added }
+        rootItems = contents[LibraryPath.normalized(TorrentService.downloadPath)]?.items ?? []
         isLoaded = true
     }
 
-    nonisolated private static func scan(documents: URL, locations: [(url: URL, name: String)], excluded: Set<String>) -> ScanResult {
-        var result = ScanResult()
-        var seen = Set<String>()
-        let keys: [URLResourceKey] = [.isRegularFileKey, .isDirectoryKey, .isSymbolicLinkKey, .fileSizeKey, .creationDateKey, .contentModificationDateKey]
+    /// Where a file shows: its folder, except that a file download's own folder shows as Downloads.
+    nonisolated static func displayParent(of url: URL) -> String {
+        let parent = url.deletingLastPathComponent()
+        if isTransparent(parent) { return LibraryPath.normalized(parent.deletingLastPathComponent()) }
+        return LibraryPath.normalized(parent)
+    }
 
-        struct FolderTotals { var files = 0; var videos = 0; var size: Int64 = 0; var cover: URL? }
-        var topFolders: [String: FolderTotals] = [:]
-        var locationTotals: [String: FolderTotals] = [:]
+    /// A file download's own folder ("Downloads/<id>"), which the library doesn't show.
+    nonisolated private static func isTransparent(_ folder: URL) -> Bool {
+        UUID(uuidString: folder.lastPathComponent) != nil
+            && LibraryPath.normalized(folder.deletingLastPathComponent()) == LibraryPath.normalized(TorrentService.downloadsFolder)
+    }
+
+    nonisolated private static func scan(documents: URL, locations: [(url: URL, name: String)], incomplete: Set<String>) -> ScanResult {
+        var result = ScanResult()
+        let keys: [URLResourceKey] = [.isRegularFileKey, .isDirectoryKey, .isSymbolicLinkKey, .fileSizeKey, .creationDateKey, .contentModificationDateKey]
+        let documentsKey = LibraryPath.normalized(documents)
+
+        var folders: [String: Folder] = [:]
+        /// Folder path → the folder it shows in.
+        var folderParents: [String: String] = [:]
+        var files: [(item: Item, parent: String)] = []
+        var videoDates: [String: [(url: URL, date: Date)]] = [:]
+        var stopKeys: Set<String> = [documentsKey]
 
         func visit(root: URL, isLocation: Bool) {
             guard let enumerator = FileManager.default.enumerator(at: root, includingPropertiesForKeys: keys,
                                                                   options: [.skipsHiddenFiles, .skipsPackageDescendants]) else { return }
-            let rootPath = root.standardizedFileURL.path
             for case let url as URL in enumerator {
                 guard let values = try? url.resourceValues(forKeys: Set(keys)) else { continue }
-                if values.isSymbolicLink == true || (!isLocation && url.lastPathComponent == "config" && url.deletingLastPathComponent().standardizedFileURL.path == rootPath) {
+                if values.isSymbolicLink == true {
                     enumerator.skipDescendants()
                     continue
                 }
+                let parentKey = displayParent(of: url)
+                if values.isDirectory == true {
+                    // Hozon's own settings folder.
+                    if !isLocation, url.lastPathComponent == "config", LibraryPath.normalized(url.deletingLastPathComponent()) == documentsKey {
+                        enumerator.skipDescendants()
+                        continue
+                    }
+                    if isTransparent(url) { continue }
+                    let key = LibraryPath.normalized(url)
+                    folders[key] = Folder(url: url, name: url.lastPathComponent, isLocation: false)
+                    folderParents[key] = parentKey
+                    continue
+                }
                 guard values.isRegularFile == true else { continue }
-                let path = url.standardizedFileURL.path
-                guard !excluded.contains(path), seen.insert(path).inserted else { continue }
-
                 let size = Int64(values.fileSize ?? 0)
-                let modified = values.contentModificationDate ?? .distantPast
+                let added = values.creationDate ?? values.contentModificationDate ?? .distantPast
                 let kind = kind(of: url)
-
-                // The folder at the top of storage it's in (or the location it's in).
-                let relative = path.hasPrefix(rootPath + "/") ? String(path.dropFirst(rootPath.count + 1)) : url.lastPathComponent
-                let components = relative.split(separator: "/")
-                if isLocation {
-                    var totals = locationTotals[rootPath] ?? FolderTotals()
-                    totals.files += 1
-                    totals.size += size
-                    if kind == .video { totals.videos += 1; totals.cover = totals.cover ?? url }
-                    locationTotals[rootPath] = totals
-                } else if components.count > 1, let top = components.first {
-                    var totals = topFolders[String(top)] ?? FolderTotals()
-                    totals.files += 1
-                    totals.size += size
-                    if kind == .video { totals.videos += 1; totals.cover = totals.cover ?? url }
-                    topFolders[String(top)] = totals
-                }
-
+                let isIncomplete = incomplete.contains(LibraryPath.normalized(url))
+                let item: Item
                 if kind == .video {
-                    let name = url.deletingPathExtension().lastPathComponent
-                    let cleaned = MediaTitle.clean(name)
-                    let episode = MediaTitle.episode(in: name)
-                    result.videos.append(Video(url: url, title: cleaned.title, detail: cleaned.detail, size: size,
-                                               added: values.creationDate ?? modified,
-                                               season: episode?.season, episode: episode?.episode,
-                                               showTitle: episode == nil ? nil : cleaned.title))
-                    if !isLocation { result.storage.videoBytes += size }
+                    let cleaned = MediaTitle.clean(url.deletingPathExtension().lastPathComponent)
+                    item = Item(url: url, kind: kind, size: size, added: added, title: cleaned.title, detail: cleaned.detail, isIncomplete: isIncomplete)
                 } else {
-                    result.files.append(File(url: url, kind: kind, size: size, modified: modified))
-                    if !isLocation { result.storage.otherBytes += size }
+                    item = Item(url: url, kind: kind, size: size, added: added, title: url.lastPathComponent, detail: nil, isIncomplete: isIncomplete)
                 }
+                files.append((item, parentKey))
             }
         }
 
         visit(root: documents, isLocation: false)
-        for location in locations { visit(root: location.url, isLocation: true) }
-
-        result.videos.sort { $0.added > $1.added }
-        result.files.sort { $0.modified > $1.modified }
-
-        // Folders at the top of storage, then the locations you added.
-        let topURLs = (try? FileManager.default.contentsOfDirectory(at: documents, includingPropertiesForKeys: [.isDirectoryKey, .isSymbolicLinkKey],
-                                                                    options: [.skipsHiddenFiles])) ?? []
-        var folders: [Folder] = []
-        for url in topURLs where url.lastPathComponent != "config" {
-            let values = try? url.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
-            guard values?.isDirectory == true, values?.isSymbolicLink != true else { continue }
-            let totals = topFolders[url.lastPathComponent] ?? FolderTotals()
-            folders.append(Folder(url: url, name: url.lastPathComponent, fileCount: totals.files, videoCount: totals.videos,
-                                  size: totals.size, isLocation: false, coverVideo: totals.cover))
+        for location in locations {
+            let key = LibraryPath.normalized(location.url)
+            folders[key] = Folder(url: location.url, name: location.name, isLocation: true)
+            stopKeys.insert(key)
+            visit(root: location.url, isLocation: true)
         }
-        folders.sort { lhs, rhs in
-            // Downloads first, then by name.
-            if (lhs.name == "Downloads") != (rhs.name == "Downloads") { return lhs.name == "Downloads" }
+
+        // Totals, counted up through every folder a file is in.
+        for (item, parentKey) in files {
+            var key: String? = parentKey
+            while let current = key {
+                if var folder = folders[current] {
+                    folder.fileCount += 1
+                    folder.size += item.size
+                    folder.latest = max(folder.latest, item.added)
+                    if item.isIncomplete {
+                        folder.downloading += 1
+                    } else if item.isVideo {
+                        folder.videoCount += 1
+                        videoDates[current, default: []].append((item.url, item.added))
+                    }
+                    folders[current] = folder
+                }
+                if stopKeys.contains(current) { break }
+                key = folderParents[current]
+            }
+            result.contents[parentKey, default: Contents()].items.append(item)
+            result.allItems.append(item)
+        }
+        for (key, dates) in videoDates {
+            folders[key]?.videos = dates.sorted { $0.date > $1.date }.map(\.url)
+        }
+
+        // Each folder in the folder it shows in.
+        for (key, parentKey) in folderParents {
+            guard let folder = folders[key] else { continue }
+            if parentKey == documentsKey {
+                result.roots.append(folder)
+            } else {
+                result.contents[parentKey, default: Contents()].folders.append(folder)
+            }
+        }
+        for key in Array(result.contents.keys) {
+            result.contents[key]?.folders.sort { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
+        }
+        let downloadsKey = LibraryPath.normalized(TorrentService.downloadsFolder)
+        result.roots.sort { lhs, rhs in
+            if (lhs.id == downloadsKey) != (rhs.id == downloadsKey) { return lhs.id == downloadsKey }
             return lhs.name.localizedStandardCompare(rhs.name) == .orderedAscending
         }
         for location in locations {
-            let totals = locationTotals[location.url.standardizedFileURL.path] ?? FolderTotals()
-            folders.append(Folder(url: location.url, name: location.name, fileCount: totals.files, videoCount: totals.videos,
-                                  size: totals.size, isLocation: true, coverVideo: totals.cover))
-        }
-        result.folders = folders
-
-        if let values = try? URL(fileURLWithPath: NSHomeDirectory()).resourceValues(forKeys: [.volumeTotalCapacityKey, .volumeAvailableCapacityForImportantUsageKey]) {
-            result.storage.totalBytes = Int64(values.volumeTotalCapacity ?? 0)
-            result.storage.freeBytes = values.volumeAvailableCapacityForImportantUsage ?? 0
+            if let folder = folders[LibraryPath.normalized(location.url)] { result.roots.append(folder) }
         }
         return result
     }
@@ -350,5 +380,70 @@ final class LibraryStore: ObservableObject {
         if ThumbnailProvider.isImage(url) { return .image }
         if type?.conforms(to: .archive) == true || ["zip", "rar", "7z", "tar", "gz", "bz2", "xz"].contains(ext) { return .archive }
         return .document
+    }
+}
+
+// MARK: - Download status
+
+/// How far along a file that's still downloading is, and whether it's moving.
+struct LibraryDownloadStatus: Equatable {
+    enum State: Equatable {
+        case downloading, paused, waiting, checking, failed
+    }
+
+    var state: State
+    var progress: Double
+
+    var title: String {
+        switch state {
+        case .downloading: return "Downloading"
+        case .paused: return "Paused"
+        case .waiting: return "Waiting"
+        case .checking: return "Checking"
+        case .failed: return "Failed"
+        }
+    }
+
+    /// "Downloading · 45%".
+    var summary: String { "\(title) · \(Int((progress * 100).rounded(.down)))%" }
+
+    /// The live status of these files (by normalized path), from torrents and file downloads.
+    @MainActor
+    static func current(for keys: Set<String>) -> [String: LibraryDownloadStatus] {
+        var result: [String: LibraryDownloadStatus] = [:]
+        guard !keys.isEmpty else { return result }
+        for handle in Array(TorrentService.shared.torrents.values) {
+            let snapshot = handle.snapshot
+            guard let root = snapshot.downloadPath else { continue }
+            let state: State
+            switch snapshot.friendlyState {
+            case .downloading, .downloadingMetadata: state = .downloading
+            case .paused: state = .paused
+            case .checkingFiles, .checkingResumeData: state = .checking
+            case .storageError: state = .failed
+            default: state = .waiting
+            }
+            for file in snapshot.files {
+                let key = LibraryPath.normalized(root.appendingPathComponent(file.path))
+                guard keys.contains(key) else { continue }
+                let progress = file.size > 0 ? Double(file.downloaded) / Double(file.size) : 0
+                result[key] = LibraryDownloadStatus(state: state, progress: min(max(progress, 0), 1))
+            }
+        }
+        for download in FileDownloadService.shared.downloads {
+            guard let url = FileDownloadService.shared.fileURL(download.id) else { continue }
+            let key = LibraryPath.normalized(url)
+            guard keys.contains(key) else { continue }
+            let state: State
+            switch download.state {
+            case .completed: continue
+            case .preparing, .downloading, .assembling: state = .downloading
+            case .paused: state = .paused
+            case .queued: state = .waiting
+            case .failed: state = .failed
+            }
+            result[key] = LibraryDownloadStatus(state: state, progress: download.progress)
+        }
+        return result
     }
 }

@@ -14,12 +14,11 @@ Every successful build on `main` publishes a new IPA to it. iOS/iPadOS 16 or lat
 
 ## Library (home)
 
-- **Videos**: Continue watching (what you started, with the time left), Shows (episodes named like `Show.S01E03` grouped by show and season), and every video in a grid with its length, a dot for new ones, Watched marks and progress bars; sort by newest, oldest, name or size
-- Videos pick up where you left off; next and previous play the rest of the show (or the folder). Played to the end counts as watched
-- A show's page: continue or play the next episode, seasons, and each episode with Watched or the time left; mark all as watched or delete them all
-- Hold a video for its options: resume or start over, mark as watched, rename, move to a folder, share, delete, and what it is (resolution, codecs, size, where it came from)
-- **Folders**: storage used by videos and other files, Import (from the Files app, into Imported) and New folder, the folders and added storage locations, and recent files by kind (videos, audio, images, documents, archives); hold a file to share, rename, move or delete it
-- Search videos or files from the top; the menu next to it has sorting, Import, New folder and Settings
+- Your folders as cards: Downloads first, then your own folders, then the storage locations you added. Each card shows pictures of the videos inside, how many are downloading, how much is watched, and what it holds
+- A folder shows its folders, then its files: each video with its picture, length, and Watched or the time left; anything still downloading with its live progress and status (downloading, paused, waiting); sort by name, newest or size, make a folder, import into it, or see all its videos (and its subfolders') in a grid
+- Videos pick up where you left off, from anywhere they're opened; next and previous play the folder's other videos. Played to the end counts as watched
+- Hold a video (or tap ⋯) for its options: resume or start over, mark as watched, rename, move to a folder, share, delete, and what it is (resolution, codecs, size, where it came from). Other files have Share, Rename, Move and Delete
+- Search finds files in every folder; the menu at the top has New folder, Import from Files and Settings
 - First run: Open browser, Paste a link and Import from Files
 
 ## Downloads
@@ -81,8 +80,8 @@ iOS lets a share extension open its app only through a workaround. If iOS refuse
 - Web page video detection, with the source website saved for every download
 - Direct HTTP/HTTPS downloads with up to 16 parallel connections (4 by default) and automatic single-connection fallback
 - Torrents and magnet links, saved in the Downloads folder next to file downloads (unless you pick another storage location)
-- Files browser (open a folder from the Library) with thumbnails; its Videos button shows the videos in the folder you're in and its subfolders, with duration badges
-- Built-in VLC player: controls over the picture in landscape and above and below it in portrait; Picture in Picture; playback settings (speed, audio track, video fit, sleep timer, mute); subtitles (the file's tracks, on-device generated ones, text size); lock; delete for saved videos; previous, play/pause and next at the bottom of the screen; double-tap either side to skip 10 seconds; and streaming from web pages. Swiping to seek or to change brightness or volume clears the screen and shows only a small readout
+- A folder's Videos button (in the Library) shows the videos in it and its subfolders in a grid, with duration badges
+- Built-in VLC player: controls over the picture in landscape and above and below it in portrait; previous, play/pause and next at the bottom, with Fit and Rotate; Picture in Picture; playback settings (speed, audio track, video fit, sleep timer, mute, subtitles, lock); subtitles (the file's tracks, on-device generated ones, text size); delete for saved videos; hold for 2× speed; double-tap either side to skip 10 seconds; and streaming from web pages. The picture fits the screen's height in landscape and its width in portrait until you pick a fit. Swiping to seek or to change brightness or volume clears the screen and shows only a small readout
 - Download thumbnails use the site's own picture for the video (player poster or page image) when there is one
 - One Live Activity for everything downloading: overall progress, how many (or the name of the only one), combined speed and time left; the Dynamic Island shows the progress ring and the live speed, and tapping opens Downloads
 - RSS feeds, WebDAV sharing and Files app integration

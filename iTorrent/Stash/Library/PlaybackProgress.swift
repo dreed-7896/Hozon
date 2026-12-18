@@ -37,14 +37,23 @@ final class PlaybackProgress: ObservableObject {
         fileURL = directory.appendingPathComponent("PlaybackProgress.json")
         if let data = try? Data(contentsOf: fileURL),
            let saved = try? JSONDecoder().decode([String: Entry].self, from: data) {
-            entries = saved
+            // Entries saved under a full path (the first version) move to the path inside storage.
+            var migrated: [String: Entry] = [:]
+            for (key, entry) in saved {
+                if !key.hasPrefix("docs:"), let range = key.range(of: "/Documents/") {
+                    migrated["docs:" + String(key[range.upperBound...])] = entry
+                } else {
+                    migrated[key] = entry
+                }
+            }
+            entries = migrated
         }
     }
 
     /// The path inside Hozon's storage ("docs:Downloads/Film.mkv"), or the full path elsewhere.
     nonisolated static func key(for url: URL) -> String {
-        let path = url.standardizedFileURL.path
-        let root = TorrentService.downloadPath.standardizedFileURL.path
+        let path = LibraryPath.normalized(url)
+        let root = LibraryPath.normalized(TorrentService.downloadPath)
         if path.hasPrefix(root + "/") { return "docs:" + String(path.dropFirst(root.count + 1)) }
         return path
     }
@@ -55,10 +64,13 @@ final class PlaybackProgress: ObservableObject {
 
     /// Where to start: where it was left, unless it was finished or had barely started.
     func resumePosition(for url: URL) -> Double? {
-        guard let entry = entry(for: url), !entry.watched, entry.position >= 10 else { return nil }
-        if entry.duration > 0, entry.position > entry.duration - 15 { return nil }
+        guard let entry = entry(for: url), !entry.watched, entry.position >= Self.minimumPosition else { return nil }
+        if entry.duration > 0, entry.position > entry.duration - 10 { return nil }
         return entry.position
     }
+
+    /// Less than this far in doesn't count as started.
+    private static let minimumPosition: Double = 5
 
     /// Started and not finished: what Continue watching shows.
     func isInProgress(_ url: URL) -> Bool {
@@ -74,8 +86,8 @@ final class PlaybackProgress: ObservableObject {
     func record(url: URL, position: Double, duration: Double) {
         guard url.isFileURL, duration > 1, position.isFinite, duration.isFinite else { return }
         let key = Self.key(for: url)
-        let finished = position >= duration - max(15, duration * 0.04)
-        guard finished || position >= 10 else { return }
+        let finished = position >= duration - max(10, duration * 0.03)
+        guard finished || position >= Self.minimumPosition else { return }
         entries[key] = Entry(position: finished ? duration : position, duration: duration, updated: Date(), watched: finished)
         scheduleSave()
     }

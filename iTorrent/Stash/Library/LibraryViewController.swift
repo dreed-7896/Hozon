@@ -2,9 +2,10 @@
 //  LibraryViewController.swift
 //  Hozon
 //
-//  The Library's screens in UIKit's navigation: the Library itself (the app's first screen) and
-//  a show's page, both with their own tops instead of a bar, and what they do with files:
-//  playing, options, renaming, moving, sharing, deleting, importing and new folders.
+//  The Library's screens in UIKit's navigation: the Library itself (the app's first screen, with
+//  its own top instead of a bar) and a folder (with the bar), and what they do with files:
+//  playing (picking up where you left off), options, renaming, moving, sharing, deleting,
+//  importing and new folders.
 //
 
 import LibTorrent
@@ -17,36 +18,20 @@ import UniformTypeIdentifiers
 @MainActor
 protocol HidesNavigationBar: AnyObject {}
 
-extension HidesNavigationBar where Self: UIViewController {
-    /// No bar on top, and no toolbar a pushed screen (Files) left behind.
-    func hideNavigationBar(animated: Bool) {
-        navigationController?.setNavigationBarHidden(true, animated: animated)
-        navigationController?.setToolbarHidden(true, animated: animated)
-    }
-
-    /// Brings the bar back for a pushed screen that has one.
-    func restoreNavigationBarIfNeeded(animated: Bool) {
-        guard let navigation = navigationController, let top = navigation.topViewController,
-              top !== self, !(top is HidesNavigationBar) else { return }
-        navigation.setNavigationBarHidden(false, animated: animated)
-    }
-}
-
 // MARK: - Library
 
 final class LibraryViewController: UIViewController, HidesNavigationBar {
     private let store = LibraryStore.shared
-    private let progress = PlaybackProgress.shared
-    private let operations = LibraryOperations.shared
     private let model = LibraryModel()
+    private let actions = LibraryActions()
 
     override func viewDidLoad() {
         super.viewDidLoad()
         title = "Library"
         view.backgroundColor = SColor.bg
-        connectModel()
+        LibraryOperations.shared.connect(actions, to: self, folder: nil)
 
-        let host = UIHostingController(rootView: LibraryScreen(store: store, progress: progress, model: model))
+        let host = UIHostingController(rootView: LibraryScreen(store: store, progress: PlaybackProgress.shared, model: model, actions: actions))
         host.view.backgroundColor = .clear
         addChild(host)
         host.view.frame = view.bounds
@@ -59,7 +44,8 @@ final class LibraryViewController: UIViewController, HidesNavigationBar {
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        hideNavigationBar(animated: animated)
+        navigationController?.setNavigationBarHidden(true, animated: animated)
+        navigationController?.setToolbarHidden(true, animated: animated)
         HozonDockState.shared.refresh()
         // Back from the player, a folder or the browser: pick up what changed.
         if store.isLoaded { store.scheduleReload() }
@@ -67,87 +53,23 @@ final class LibraryViewController: UIViewController, HidesNavigationBar {
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
-        restoreNavigationBarIfNeeded(animated: animated)
-    }
-
-    private func connectModel() {
-        let operations = self.operations
-        model.play = { [weak self] video in
-            guard let self else { return }
-            operations.play(video, in: self)
+        // A pushed screen has the bar.
+        if let navigation = navigationController, let top = navigation.topViewController, top !== self {
+            navigation.setNavigationBarHidden(false, animated: animated)
         }
-        model.showOptions = { [weak self] video in
-            guard let self else { return }
-            operations.showOptions(for: video, in: self)
-        }
-        model.openShow = { [weak self] show in
-            self?.navigationController?.pushViewController(LibraryShowViewController(showID: show.id), animated: true)
-        }
-        model.openFolder = { [weak self] folder in
-            self?.open(folder)
-        }
-        model.openFile = { [weak self] file in
-            guard let self else { return }
-            operations.open(file, in: self)
-        }
-        model.shareFile = { [weak self] url in
-            guard let self else { return }
-            operations.share([url], in: self)
-        }
-        model.renameFile = { [weak self] url in
-            guard let self else { return }
-            operations.rename(url, in: self)
-        }
-        model.moveFile = { [weak self] url in
-            guard let self else { return }
-            operations.move(url, in: self)
-        }
-        model.deleteFile = { [weak self] url in
-            guard let self else { return }
-            operations.delete([url], in: self)
-        }
-        model.importFiles = { [weak self] in
-            guard let self else { return }
-            operations.importFiles(in: self)
-        }
-        model.newFolder = { [weak self] in
-            guard let self else { return }
-            operations.newFolder(in: self)
-        }
-        model.pasteLink = { [weak self] in
-            self?.presentAddDownloadSheet {
-                // Show it downloading.
-                AppRootController.current?.select(.downloads)
-            }
-        }
-        model.openBrowser = {
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
-            AppRootController.current?.showBrowser()
-        }
-        model.openDownloads = {
-            AppRootController.current?.select(.downloads)
-        }
-        model.openSettings = { [weak self] in
-            self?.navigationController?.pushViewController(PreferencesViewModel().resolveVC(), animated: true)
-        }
-    }
-
-    private func open(_ folder: LibraryStore.Folder) {
-        let browser = folder.isLocation
-            ? FileBrowserViewController(rootDirectory: folder.url, directory: folder.url, title: folder.name)
-            : FileBrowserViewController(rootDirectory: TorrentService.downloadPath, directory: folder.url)
-        navigationController?.pushViewController(browser, animated: true)
     }
 }
 
-// MARK: - Show
+// MARK: - Folder
 
-final class LibraryShowViewController: UIViewController, HidesNavigationBar {
-    private let showID: String
+final class LibraryFolderViewController: UIViewController {
+    private let folderURL: URL
+    private let actions = LibraryActions()
 
-    init(showID: String) {
-        self.showID = showID
+    init(folder: URL, name: String) {
+        folderURL = folder
         super.init(nibName: nil, bundle: nil)
+        title = name
     }
 
     @available(*, unavailable)
@@ -156,26 +78,11 @@ final class LibraryShowViewController: UIViewController, HidesNavigationBar {
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = SColor.bg
-        title = LibraryStore.shared.shows.first { $0.id == showID }?.title
-        // The round back button stands in for the bar's; the edge swipe still goes back.
-        navigationItem.hidesBackButton = true
+        navigationItem.largeTitleDisplayMode = .never
+        LibraryOperations.shared.connect(actions, to: self, folder: folderURL)
 
-        let operations = LibraryOperations.shared
-        let actions = LibraryShowActions(back: { [weak self] in
-            self?.navigationController?.popViewController(animated: true)
-        }, play: { [weak self] video in
-            guard let self else { return }
-            operations.play(video, in: self)
-        }, options: { [weak self] video in
-            guard let self else { return }
-            operations.showOptions(for: video, in: self)
-        }, markAll: { show, watched in
-            operations.setWatched(show.episodes.map(\.url), watched: watched)
-        }, deleteAll: { [weak self] show in
-            guard let self else { return }
-            operations.delete(show.episodes.map(\.url), in: self, title: "Delete all of \(show.title)?")
-        })
-        let screen = LibraryShowScreen(showID: showID, store: LibraryStore.shared, progress: PlaybackProgress.shared, actions: actions)
+        let screen = LibraryFolderScreen(folderURL: folderURL, store: LibraryStore.shared, progress: PlaybackProgress.shared,
+                                         sorting: LibrarySortState.shared, actions: actions)
         let host = UIHostingController(rootView: screen)
         host.view.backgroundColor = .clear
         addChild(host)
@@ -183,23 +90,52 @@ final class LibraryShowViewController: UIViewController, HidesNavigationBar {
         host.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.addSubview(host.view)
         host.didMove(toParent: self)
+
+        let videos = UIBarButtonItem(image: Icon.film.image(22), primaryAction: UIAction { [weak self] _ in
+            guard let self else { return }
+            let gallery = VideoGalleryViewController(folder: self.folderURL, folderName: self.title)
+            self.navigationController?.pushViewController(gallery, animated: true)
+        })
+        videos.accessibilityLabel = "Videos in this folder"
+        let more = UIBarButtonItem(image: Icon.more.image(22), menu: UIMenu(children: [
+            UIDeferredMenuElement.uncached { [weak self] completion in
+                completion(self?.menuElements() ?? [])
+            }
+        ]))
+        more.accessibilityLabel = "Sort and more"
+        // The first item sits at the trailing edge.
+        navigationItem.rightBarButtonItems = [more, videos]
     }
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        hideNavigationBar(animated: animated)
+        navigationController?.setNavigationBarHidden(false, animated: animated)
+        navigationController?.setToolbarHidden(true, animated: animated)
+        if LibraryStore.shared.isLoaded { LibraryStore.shared.scheduleReload() }
     }
 
-    override func viewWillDisappear(_ animated: Bool) {
-        super.viewWillDisappear(animated)
-        restoreNavigationBarIfNeeded(animated: animated)
+    private func menuElements() -> [UIMenuElement] {
+        let sorting = LibrarySortState.shared
+        let sorts = LibrarySort.allCases.map { sort in
+            UIAction(title: sort.title, state: sorting.sort == sort ? .on : .off) { _ in
+                sorting.sort = sort
+            }
+        }
+        let actions = self.actions
+        return [
+            UIMenu(title: "Sort by", options: .displayInline, children: sorts),
+            UIMenu(options: .displayInline, children: [
+                UIAction(title: "New folder", image: UIImage(systemName: "folder.badge.plus")) { _ in actions.newFolder() },
+                UIAction(title: "Import here", image: UIImage(systemName: "square.and.arrow.down")) { _ in actions.importFiles() }
+            ])
+        ]
     }
 }
 
 // MARK: - Operations
 
-/// What the library does with videos and files. Shared by its screens; each call names the
-/// screen to present from.
+/// What the library does with files. Shared by its screens; each screen connects its actions
+/// with itself as the place to present from.
 @MainActor
 final class LibraryOperations: NSObject, UIDocumentPickerDelegate, QLPreviewControllerDataSource {
     static let shared = LibraryOperations()
@@ -208,13 +144,106 @@ final class LibraryOperations: NSObject, UIDocumentPickerDelegate, QLPreviewCont
     private var progress: PlaybackProgress { .shared }
     private var previewURL: URL?
     private weak var importPresenter: UIViewController?
+    private var importFolder: URL?
 
-    // MARK: Playing
+    /// Fills in a screen's actions. `folder` is where new folders and imports go (nil: the Library).
+    func connect(_ actions: LibraryActions, to screen: UIViewController, folder: URL?) {
+        actions.openFolder = { [weak screen] folder in
+            screen?.navigationController?.pushViewController(LibraryFolderViewController(folder: folder.url, name: folder.name), animated: true)
+        }
+        actions.open = { [weak self, weak screen] item, list in
+            guard let self, let screen else { return }
+            self.open(item, in: list, from: screen)
+        }
+        actions.options = { [weak self, weak screen] item in
+            guard let self, let screen else { return }
+            self.showOptions(for: item, in: screen)
+        }
+        actions.share = { [weak self, weak screen] url in
+            guard let self, let screen else { return }
+            self.share([url], in: screen)
+        }
+        actions.rename = { [weak self, weak screen] url in
+            guard let self, let screen else { return }
+            self.rename(url, in: screen)
+        }
+        actions.move = { [weak self, weak screen] url in
+            guard let self, let screen else { return }
+            self.move(url, in: screen)
+        }
+        actions.delete = { [weak self, weak screen] url in
+            guard let self, let screen else { return }
+            self.delete([url], in: screen)
+        }
+        actions.renameFolder = { [weak self, weak screen] folder in
+            guard let self, let screen else { return }
+            self.renameFolder(folder, in: screen)
+        }
+        actions.deleteFolder = { [weak self, weak screen] folder in
+            guard let self, let screen else { return }
+            self.deleteFolder(folder, in: screen)
+        }
+        let root = TorrentService.downloadPath
+        actions.importFiles = { [weak self, weak screen] in
+            guard let self, let screen else { return }
+            self.importFiles(into: folder ?? root.appendingPathComponent("Imported", isDirectory: true), in: screen)
+        }
+        actions.newFolder = { [weak self, weak screen] in
+            guard let self, let screen else { return }
+            self.newFolder(in: folder ?? root, from: screen)
+        }
+        actions.pasteLink = { [weak screen] in
+            screen?.presentAddDownloadSheet {
+                // Show it downloading.
+                AppRootController.current?.select(.downloads)
+            }
+        }
+        actions.openBrowser = {
+            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            AppRootController.current?.showBrowser()
+        }
+        actions.openDownloads = {
+            AppRootController.current?.select(.downloads)
+        }
+        actions.openSettings = { [weak screen] in
+            screen?.navigationController?.pushViewController(PreferencesViewModel().resolveVC(), animated: true)
+        }
+    }
 
-    /// Plays a video with the rest of its show (or folder) as next and previous. It picks up
-    /// where it was left unless `fromStart`.
-    func play(_ video: LibraryStore.Video, fromStart: Bool = false, in presenter: UIViewController) {
-        var config = VLCPlayerViewModel.Config(url: video.url, torrentPair: nil, playlist: store.playlist(for: video))
+    // MARK: Opening
+
+    /// Videos play (picking up where you left off) with the list's other videos as next and
+    /// previous; other files open in Quick Look. A torrent's video plays while it downloads.
+    func open(_ item: LibraryStore.Item, in list: [LibraryStore.Item], from presenter: UIViewController) {
+        if !item.isReady {
+            if item.isVideo, !item.isPending, let pair = torrentPair(for: item.url) {
+                presentPlayer(VLCPlayerViewModel.Config(url: item.url, torrentPair: pair), in: presenter)
+            } else if item.isPending || !managedDownloads(for: item.url).isEmpty {
+                AppRootController.current?.showDownloads()
+            } else {
+                showMessage("Still downloading", "It opens once it has finished downloading.", in: presenter)
+            }
+            return
+        }
+        if item.isVideo {
+            var playlist = list.filter { $0.isVideo && $0.isReady }.map(\.url)
+            if !playlist.contains(item.url) { playlist = store.playlist(for: item) }
+            play(item.url, playlist: playlist, in: presenter)
+        } else if VLCPlayerViewModel.isMediaFile(item.url) {
+            presentPlayer(VLCPlayerViewModel.Config(url: item.url, torrentPair: nil), in: presenter)
+        } else if QLPreviewController.canPreview(item.url as NSURL) {
+            previewURL = item.url
+            let preview = QLPreviewController()
+            preview.dataSource = self
+            presenter.present(preview, animated: true)
+        } else {
+            share([item.url], in: presenter)
+        }
+    }
+
+    /// Plays a video; it picks up where it was left unless `fromStart`.
+    func play(_ url: URL, playlist: [URL], fromStart: Bool = false, in presenter: UIViewController) {
+        var config = VLCPlayerViewModel.Config(url: url, torrentPair: nil, playlist: playlist)
         config.resume = !fromStart
         presentPlayer(config, in: presenter)
     }
@@ -227,20 +256,16 @@ final class LibraryOperations: NSObject, UIDocumentPickerDelegate, QLPreviewCont
         presenter.present(navigation, animated: true)
     }
 
-    /// Opens a file: videos and audio play, others open in Quick Look (or the share sheet).
-    func open(_ file: LibraryStore.File, in presenter: UIViewController) {
-        if let video = store.videos.first(where: { $0.url == file.url }) {
-            play(video, in: presenter)
-        } else if VLCPlayerViewModel.isMediaFile(file.url) {
-            presentPlayer(.init(url: file.url, torrentPair: nil), in: presenter)
-        } else if QLPreviewController.canPreview(file.url as NSURL) {
-            previewURL = file.url
-            let preview = QLPreviewController()
-            preview.dataSource = self
-            presenter.present(preview, animated: true)
-        } else {
-            share([file.url], in: presenter)
+    private func torrentPair(for url: URL) -> (handle: TorrentHandle, fileIndex: Int)? {
+        let key = LibraryPath.normalized(url)
+        for handle in Array(TorrentService.shared.torrents.values) {
+            let snapshot = handle.snapshot
+            guard let root = snapshot.downloadPath else { continue }
+            if let file = snapshot.files.first(where: { LibraryPath.normalized(root.appendingPathComponent($0.path)) == key }) {
+                return (handle, Int(file.index))
+            }
         }
+        return nil
     }
 
     func numberOfPreviewItems(in controller: QLPreviewController) -> Int { previewURL == nil ? 0 : 1 }
@@ -251,7 +276,8 @@ final class LibraryOperations: NSObject, UIDocumentPickerDelegate, QLPreviewCont
 
     // MARK: Options
 
-    func showOptions(for video: LibraryStore.Video, in presenter: UIViewController) {
+    func showOptions(for item: LibraryStore.Item, in presenter: UIViewController) {
+        guard item.isReady else { return }
         let height = SheetHeight()
         weak var sheet: UIViewController?
         weak var presenter = presenter
@@ -266,19 +292,20 @@ final class LibraryOperations: NSObject, UIDocumentPickerDelegate, QLPreviewCont
                 }
             }
         }
+        let playlist = store.playlist(for: item)
         let actions = LibraryVideoSheetActions(
-            play: then { [weak self] in self?.play(video, in: $0) },
-            playFromStart: then { [weak self] in self?.play(video, fromStart: true, in: $0) },
+            play: then { [weak self] in self?.play(item.url, playlist: playlist, in: $0) },
+            playFromStart: then { [weak self] in self?.play(item.url, playlist: playlist, fromStart: true, in: $0) },
             setWatched: { [weak self] watched, duration in
-                self?.setWatched([video.url], watched: watched, duration: duration)
+                self?.setWatched(item.url, watched: watched, duration: duration)
                 sheet?.dismiss(animated: true)
             },
-            rename: then { [weak self] in self?.rename(video.url, in: $0) },
-            move: then { [weak self] in self?.move(video.url, in: $0) },
-            share: then { [weak self] in self?.share([video.url], in: $0) },
-            delete: then { [weak self] in self?.delete([video.url], in: $0, title: "Delete this video?") }
+            rename: then { [weak self] in self?.rename(item.url, in: $0) },
+            move: then { [weak self] in self?.move(item.url, in: $0) },
+            share: then { [weak self] in self?.share([item.url], in: $0) },
+            delete: then { [weak self] in self?.delete([item.url], in: $0) }
         )
-        let content = LibraryVideoSheet(video: video, source: sourceDescription(for: video.url), progress: progress,
+        let content = LibraryVideoSheet(video: item, source: sourceDescription(for: item.url), progress: progress,
                                         actions: actions, onHeight: { value in
             guard abs(height.value - value) > 0.5 else { return }
             height.value = value
@@ -303,18 +330,16 @@ final class LibraryOperations: NSObject, UIDocumentPickerDelegate, QLPreviewCont
         var value: CGFloat = 560
     }
 
-    func setWatched(_ urls: [URL], watched: Bool, duration: Double? = nil) {
-        for url in urls {
-            if watched {
-                progress.markWatched(url, duration: urls.count == 1 ? duration : nil)
-            } else {
-                progress.forget(url)
-            }
+    func setWatched(_ url: URL, watched: Bool, duration: Double? = nil) {
+        if watched {
+            progress.markWatched(url, duration: duration)
+        } else {
+            progress.forget(url)
         }
     }
 
     /// "Torrent · Downloads": how it got here and the folder it's in.
-    func sourceDescription(for url: URL) -> String {
+    private func sourceDescription(for url: URL) -> String {
         var parts: [String] = []
         if !owningTorrents(of: [url]).isEmpty {
             parts.append("Torrent")
@@ -327,16 +352,13 @@ final class LibraryOperations: NSObject, UIDocumentPickerDelegate, QLPreviewCont
 
     /// The folder at the top of storage it's in, or its location's name.
     private func folderName(for url: URL) -> String {
-        let path = url.deletingLastPathComponent().standardizedFileURL.path
-        let root = TorrentService.downloadPath.standardizedFileURL.path
+        let path = LibraryPath.normalized(url.deletingLastPathComponent())
+        let root = LibraryPath.normalized(TorrentService.downloadPath)
         if path == root { return "Hozon" }
         if path.hasPrefix(root + "/") {
             return String(path.dropFirst(root.count + 1)).split(separator: "/").first.map(String.init) ?? "Hozon"
         }
-        if let location = store.folders.first(where: {
-            let base = $0.url.standardizedFileURL.path
-            return $0.isLocation && (path == base || path.hasPrefix(base + "/"))
-        }) {
+        if let location = store.roots.first(where: { $0.isLocation && (path == $0.id || path.hasPrefix($0.id + "/")) }) {
             return location.name
         }
         return url.deletingLastPathComponent().lastPathComponent
@@ -392,24 +414,24 @@ final class LibraryOperations: NSObject, UIDocumentPickerDelegate, QLPreviewCont
             showMessage(reason.title, reason.message, in: presenter)
             return
         }
-        let current = url.deletingLastPathComponent().standardizedFileURL
+        let current = LibraryPath.normalized(url.deletingLastPathComponent())
         let root = TorrentService.downloadPath
         let isDownload = !managedDownloads(for: url).isEmpty
         let sheet = UIAlertController(title: "Move to folder",
                                       message: isDownload ? "Moving a finished download takes it off the Downloads list." : nil,
                                       preferredStyle: .actionSheet)
-        for folder in store.folders where !folder.isLocation && folder.url.standardizedFileURL != current {
+        for folder in store.roots where !folder.isLocation && folder.id != current {
             sheet.addAction(UIAlertAction(title: folder.name, style: .default) { [weak self] _ in
                 self?.perform(move: url, to: folder.url, in: presenter)
             })
         }
-        if root.standardizedFileURL != current {
+        if LibraryPath.normalized(root) != current {
             sheet.addAction(UIAlertAction(title: "Hozon (top level)", style: .default) { [weak self] _ in
                 self?.perform(move: url, to: root, in: presenter)
             })
         }
         sheet.addAction(UIAlertAction(title: "New folder…", style: .default) { [weak self] _ in
-            self?.newFolder(in: presenter) { folder in
+            self?.newFolder(in: root, from: presenter) { folder in
                 self?.perform(move: url, to: folder, in: presenter)
             }
         })
@@ -435,9 +457,9 @@ final class LibraryOperations: NSObject, UIDocumentPickerDelegate, QLPreviewCont
         }
     }
 
-    /// Asks, then deletes. A torrent a video came from is removed from Downloads (its other files
+    /// Asks, then deletes. A torrent a file came from is removed from Downloads (its other files
     /// stay) so it isn't downloaded again.
-    func delete(_ urls: [URL], in presenter: UIViewController, title: String? = nil) {
+    func delete(_ urls: [URL], in presenter: UIViewController) {
         guard !urls.isEmpty else { return }
         if urls.contains(where: { url in managedDownloads(for: url).contains { $0.state != .completed } }) {
             showMessage("Still downloading", "Finish or remove the download before deleting it.", in: presenter)
@@ -446,10 +468,10 @@ final class LibraryOperations: NSObject, UIDocumentPickerDelegate, QLPreviewCont
         let torrents = owningTorrents(of: urls)
         var message = urls.count == 1 ? "It's removed from this \(UIDevice.current.model)." : "\(urls.count) files are removed from this \(UIDevice.current.model)."
         if !torrents.isEmpty {
-            message += "\n\nThe torrent \(urls.count == 1 ? "it" : "they") came from is removed from Downloads so it isn't downloaded again. Its other files are kept."
+            message += "\n\nThe torrent it came from is removed from Downloads so it isn't downloaded again. Its other files are kept."
         }
-        let defaultTitle = urls.count == 1 ? "Delete \(urls[0].lastPathComponent)?" : "Delete \(urls.count) files?"
-        let alert = UIAlertController(title: title ?? defaultTitle, message: message, preferredStyle: .alert)
+        let title = urls.count == 1 ? "Delete \(urls[0].lastPathComponent)?" : "Delete \(urls.count) files?"
+        let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
         alert.addAction(UIAlertAction(title: "Delete", style: .destructive) { [weak self] _ in
             self?.performDelete(urls, torrents: torrents, in: presenter)
@@ -480,16 +502,87 @@ final class LibraryOperations: NSObject, UIDocumentPickerDelegate, QLPreviewCont
         }
     }
 
-    func importFiles(in presenter: UIViewController) {
+    // MARK: Folders
+
+    func renameFolder(_ folder: LibraryStore.Folder, in presenter: UIViewController) {
+        if let reason = folderBlockReason(folder.url) {
+            showMessage(reason.title, reason.message, in: presenter)
+            return
+        }
+        askForName(title: "Rename folder", initial: folder.name, message: nil, in: presenter) { [weak self] name in
+            guard let self, name != folder.name else { return }
+            let destination = folder.url.deletingLastPathComponent().appendingPathComponent(name, isDirectory: true)
+            guard !FileManager.default.fileExists(atPath: destination.path) else {
+                self.showMessage("Name already exists", "Choose another folder name.", in: presenter)
+                return
+            }
+            do {
+                try FileManager.default.moveItem(at: folder.url, to: destination)
+                self.store.reload()
+            } catch {
+                self.showMessage("Couldn't rename", error.localizedDescription, in: presenter)
+            }
+        }
+    }
+
+    func deleteFolder(_ folder: LibraryStore.Folder, in presenter: UIViewController) {
+        if let reason = folderBlockReason(folder.url) {
+            showMessage(reason.title, reason.message, in: presenter)
+            return
+        }
+        let message = folder.fileCount == 0
+            ? "The folder is empty."
+            : "Everything in it (\(LibraryFormat.folderSummary(folder))) is removed from this \(UIDevice.current.model)."
+        let alert = UIAlertController(title: "Delete \(folder.name)?", message: message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        alert.addAction(UIAlertAction(title: "Delete", style: .destructive) { [weak self] _ in
+            guard let self else { return }
+            do {
+                let downloads = self.managedDownloads(under: folder.url)
+                try FileManager.default.removeItem(at: folder.url)
+                downloads.forEach { FileDownloadService.shared.remove($0.id, deleteFiles: false) }
+                UINotificationFeedbackGenerator().notificationOccurred(.success)
+                self.store.reload()
+            } catch {
+                self.showMessage("Couldn't delete", error.localizedDescription, in: presenter)
+            }
+        })
+        presenter.present(alert, animated: true)
+    }
+
+    /// Torrents and downloads in progress keep their folders where they are.
+    private func folderBlockReason(_ folder: URL) -> (title: String, message: String)? {
+        let base = LibraryPath.normalized(folder)
+        let hasTorrent = Array(TorrentService.shared.torrents.values).contains { handle in
+            let snapshot = handle.snapshot
+            guard let root = snapshot.downloadPath else { return false }
+            return snapshot.files.contains {
+                let path = LibraryPath.normalized(root.appendingPathComponent($0.path))
+                return path.hasPrefix(base + "/")
+            }
+        }
+        if hasTorrent {
+            return ("Has torrent files", "Remove its torrents from Downloads and keep their files first.")
+        }
+        if managedDownloads(under: folder).contains(where: { $0.state != .completed }) {
+            return ("Still downloading", "Finish or remove the downloads in it first.")
+        }
+        return nil
+    }
+
+    // MARK: Import and new folders
+
+    func importFiles(into folder: URL, in presenter: UIViewController) {
         let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.item], asCopy: true)
         picker.allowsMultipleSelection = true
         picker.delegate = self
         importPresenter = presenter
+        importFolder = folder
         presenter.present(picker, animated: true)
     }
 
     func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
-        let folder = TorrentService.downloadPath.appendingPathComponent("Imported", isDirectory: true)
+        let folder = importFolder ?? TorrentService.downloadPath.appendingPathComponent("Imported", isDirectory: true)
         var failures: [String] = []
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -517,17 +610,17 @@ final class LibraryOperations: NSObject, UIDocumentPickerDelegate, QLPreviewCont
         }
     }
 
-    /// Asks for a name and makes a folder at the top of storage.
-    func newFolder(in presenter: UIViewController, then: ((URL) -> Void)? = nil) {
+    /// Asks for a name and makes a folder in `parent`.
+    func newFolder(in parent: URL, from presenter: UIViewController, then: ((URL) -> Void)? = nil) {
         askForName(title: "New folder", initial: "", message: nil, in: presenter) { [weak self] name in
             guard let self else { return }
-            let url = TorrentService.downloadPath.appendingPathComponent(name, isDirectory: true)
+            let url = parent.appendingPathComponent(name, isDirectory: true)
             guard !FileManager.default.fileExists(atPath: url.path) else {
                 self.showMessage("Name already exists", "Choose another folder name.", in: presenter)
                 return
             }
             do {
-                try FileManager.default.createDirectory(at: url, withIntermediateDirectories: false)
+                try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
                 self.store.reload()
                 then?(url)
             } catch {
@@ -550,20 +643,28 @@ final class LibraryOperations: NSObject, UIDocumentPickerDelegate, QLPreviewCont
     }
 
     private func owningTorrents(of urls: [URL]) -> [TorrentHashes] {
-        let paths = Set(urls.map { $0.standardizedFileURL })
+        let paths = Set(urls.map { LibraryPath.normalized($0) })
         return Array(TorrentService.shared.torrents.values).compactMap { handle -> TorrentHashes? in
             let snapshot = handle.snapshot
             guard let root = snapshot.downloadPath,
-                  snapshot.files.contains(where: { paths.contains(root.appendingPathComponent($0.path).standardizedFileURL) })
+                  snapshot.files.contains(where: { paths.contains(LibraryPath.normalized(root.appendingPathComponent($0.path))) })
             else { return nil }
             return snapshot.infoHashes
         }
     }
 
     private func managedDownloads(for url: URL) -> [FileDownload] {
-        let target = url.standardizedFileURL
+        let target = LibraryPath.normalized(url)
         return FileDownloadService.shared.downloads.filter {
-            FileDownloadService.shared.fileURL($0.id)?.standardizedFileURL == target
+            FileDownloadService.shared.fileURL($0.id).map { LibraryPath.normalized($0) } == target
+        }
+    }
+
+    private func managedDownloads(under folder: URL) -> [FileDownload] {
+        let base = LibraryPath.normalized(folder)
+        return FileDownloadService.shared.downloads.filter {
+            guard let url = FileDownloadService.shared.fileURL($0.id) else { return false }
+            return LibraryPath.normalized(url).hasPrefix(base + "/")
         }
     }
 

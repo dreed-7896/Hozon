@@ -22,7 +22,7 @@ struct LibraryVideoSheetActions {
 }
 
 struct LibraryVideoSheet: View {
-    let video: LibraryStore.Video
+    let video: LibraryStore.Item
     /// "Torrent · Downloads".
     let source: String
     @ObservedObject var progress: PlaybackProgress

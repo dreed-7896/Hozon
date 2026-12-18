@@ -32,6 +32,7 @@ class VLCPlayerViewController: BaseHostingController<VLCPlayerViewController.Bod
     private var originalBrightness: CGFloat?
     private var originalIdleTimerDisabled = false
     private var originalOrientation: UIInterfaceOrientation = .portrait
+    private var isClosing = false
 
     override var supportedInterfaceOrientations: UIInterfaceOrientationMask {
         viewModel.isLandscape ? .landscape : .portrait
@@ -66,7 +67,7 @@ class VLCPlayerViewController: BaseHostingController<VLCPlayerViewController.Bod
         } catch {}
 
         navigationItem.rightBarButtonItem = .init(systemItem: .close, primaryAction: .init { [unowned self] _ in
-            dismiss()
+            close()
         })
 
         volumeView.alpha = 0.01
@@ -79,7 +80,7 @@ class VLCPlayerViewController: BaseHostingController<VLCPlayerViewController.Bod
             // Keep the chosen orientation when moving to the next or previous video.
             viewModel.$url.dropFirst().receive(on: DispatchQueue.main).sink { [weak self] _ in self?.rotatePlayer() }
             viewModel.$isLandscape.dropFirst().receive(on: DispatchQueue.main).sink { [weak self] _ in self?.rotatePlayer() }
-            viewModel.closeSignal.sink { [weak self] _ in self?.dismiss(animated: true) }
+            viewModel.closeSignal.sink { [weak self] _ in self?.close() }
             viewModel.volumeSignal.sink { [weak self] volume in
                 guard let slider = self?.volumeView.subviews.compactMap({ $0 as? UISlider }).first else { return }
                 slider.setValue(volume, animated: false)
@@ -127,6 +128,25 @@ class VLCPlayerViewController: BaseHostingController<VLCPlayerViewController.Bod
         #endif
     }
 
+    /// Closes with a fade. Sliding away while the screen also turns back upright swung the picture
+    /// into a corner first, so in that case the player fades out before it goes.
+    private func close() {
+        guard !isClosing else { return }
+        isClosing = true
+        let turnsBack = (view.window?.windowScene?.interfaceOrientation.isLandscape ?? false) != originalOrientation.isLandscape
+        if turnsBack {
+            let container: UIView = navigationController?.view ?? view
+            UIView.animate(withDuration: 0.2, delay: 0, options: [.curveEaseIn]) {
+                container.alpha = 0
+            } completion: { [weak self] _ in
+                self?.dismiss(animated: false)
+            }
+        } else {
+            (navigationController ?? self).modalTransitionStyle = .crossDissolve
+            dismiss(animated: true)
+        }
+    }
+
     private func rotatePlayer() {
         #if !os(visionOS)
         setNeedsUpdateOfSupportedInterfaceOrientations()
@@ -164,7 +184,8 @@ class VLCPlayerViewController: BaseHostingController<VLCPlayerViewController.Bod
         @State private var clock = PlaybackClock()
         @State private var wasPlayingBeforeBackground = false
         @State private var playbackError: String?
-        @State private var fitMode: VideoFitMode = .fullWidth
+        /// The fit you picked; until then, the picture fits the screen's height in landscape and its width in portrait.
+        @State private var fitChoice: VideoFitMode? = nil
         @State private var subtitlesDisabled = false
         @State private var preferredSubtitleLanguage: String?
         /// Generated subtitles for the current video (saved or being made).
@@ -220,7 +241,7 @@ class VLCPlayerViewController: BaseHostingController<VLCPlayerViewController.Bod
                 player.isMuted = $0
                 interactionTick += 1
             }
-            .onChange(of: fitMode) { _ in interactionTick += 1 }
+            .onChange(of: fitChoice) { _ in interactionTick += 1 }
             .onChange(of: subtitleSizeRaw) { _ in applySubtitleSize() }
             .onChange(of: viewModel.showOverlay) { visible in
                 // While the controls are hidden the clock is refreshed rarely; catch up when they show.
@@ -270,6 +291,10 @@ private enum VideoFitMode: Int, CaseIterable {
 // MARK: - Overlay State
 private extension VLCPlayerViewController.VLCPlayerView {
     var showOverlay: Bool { viewModel.showOverlay }
+
+    var fitMode: VideoFitMode {
+        fitChoice ?? (viewModel.isLandscape ? .fullHeight : .fullWidth)
+    }
 
     var showsPlayingState: Bool {
         isRestoringPlayback ? false : player.isPlaying
@@ -441,9 +466,6 @@ private extension VLCPlayerViewController.VLCPlayerView {
                 HStack(spacing: 0) {
                     transportRow(large: false)
                     Spacer(minLength: 12)
-                    lockButton(stacked: false)
-                    speedMenu(stacked: false)
-                    subtitlesButton(stacked: false)
                     fitButton(stacked: false)
                     rotateButton(stacked: false)
                 }
@@ -480,9 +502,6 @@ private extension VLCPlayerViewController.VLCPlayerView {
                 transportRow(large: true)
                     .opacity(isScrubbingTimeline ? 0 : 1)
                 HStack(spacing: 0) {
-                    lockButton(stacked: true)
-                    speedMenu(stacked: true)
-                    subtitlesButton(stacked: true)
                     fitButton(stacked: true)
                     rotateButton(stacked: true)
                 }
@@ -659,41 +678,9 @@ private extension VLCPlayerViewController.VLCPlayerView {
         )
     }
 
-    func lockButton(stacked: Bool) -> some View {
-        Button { lockControls() } label: {
-            PlayerActionLabel(systemName: "lock", title: "Lock", stacked: stacked)
-        }
-        .buttonStyle(HozonPressStyle())
-        .accessibilityLabel("Lock controls")
-    }
-
-    func speedMenu(stacked: Bool) -> some View {
-        Menu {
-            Picker("Playback speed", selection: $playbackRate) {
-                ForEach(playbackRates, id: \.self) { rate in
-                    Text(rate.formattedRate).tag(rate)
-                }
-            }
-        } label: {
-            PlayerActionLabel(systemName: "gauge.with.dots.needle.33percent", title: playbackRate.formattedRate, stacked: stacked)
-        }
-        .menuOrder(.fixed)
-        .accessibilityLabel("Playback speed")
-        .accessibilityValue(playbackRate.formattedRate)
-    }
-
-    func subtitlesButton(stacked: Bool) -> some View {
-        Button { showPanel(.subtitles) } label: {
-            PlayerActionLabel(systemName: subtitlesOn ? "captions.bubble.fill" : "captions.bubble", title: "Subtitles", stacked: stacked)
-        }
-        .buttonStyle(HozonPressStyle())
-        .accessibilityLabel("Subtitles")
-        .accessibilityValue(subtitlesOn ? "On" : "Off")
-    }
-
     func fitButton(stacked: Bool) -> some View {
         Button {
-            fitMode = fitMode.next
+            fitChoice = fitMode.next
             showHUD(fitMode.title, icon: "aspectratio")
         } label: {
             PlayerActionLabel(systemName: "aspectratio", title: "Fit", stacked: stacked)
@@ -825,7 +812,7 @@ private extension VLCPlayerViewController.VLCPlayerView {
                     PlayerPanelDivider()
                 }
                 Menu {
-                    Picker("Video fit", selection: $fitMode) {
+                    Picker("Video fit", selection: Binding(get: { fitMode }, set: { fitChoice = $0 })) {
                         ForEach(VideoFitMode.allCases, id: \.self) { mode in
                             Text(mode.title).tag(mode)
                         }
@@ -860,6 +847,23 @@ private extension VLCPlayerViewController.VLCPlayerView {
                 .tint(Color.sMint)
                 .padding(.horizontal, 14)
                 .frame(minHeight: 50)
+            }
+            .playerPanelCard()
+
+            VStack(spacing: 0) {
+                Button { showPanel(.subtitles) } label: {
+                    PlayerPanelRow(systemName: subtitlesOn ? "captions.bubble.fill" : "captions.bubble", title: "Subtitles",
+                                   value: subtitlesOn ? "On" : "Off", accessory: "chevron.right")
+                }
+                .buttonStyle(.plain)
+                PlayerPanelDivider()
+                Button {
+                    closePanel()
+                    lockControls()
+                } label: {
+                    PlayerPanelRow(systemName: "lock", title: "Lock controls", accessory: nil)
+                }
+                .buttonStyle(.plain)
             }
             .playerPanelCard()
         }
@@ -1535,6 +1539,11 @@ private extension VLCPlayerViewController.VLCPlayerView {
         } else if isHoldingDoubleSpeed {
             isHoldingDoubleSpeed = false
             setPlaybackRate(playbackRate)
+            // libVLC plays out what it has already queued at 2× before it slows down (about a second);
+            // seeking to where it is drops that, so normal speed starts on release.
+            if !viewModel.isRemote, player.isPlaying, player.isSeekable {
+                seek(to: clock.time)
+            }
         }
     }
 
@@ -2090,6 +2099,8 @@ struct PlayerPanelRow: View {
     let systemName: String
     let title: String
     var value: String?
+    /// The mark at the end: a menu's by default.
+    var accessory: String? = "chevron.up.chevron.down"
 
     var body: some View {
         HStack(spacing: 12) {
@@ -2108,9 +2119,11 @@ struct PlayerPanelRow: View {
                     .foregroundStyle(Color.sText3)
                     .lineLimit(1)
             }
-            Image(systemName: "chevron.up.chevron.down")
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundStyle(Color.sText3)
+            if let accessory {
+                Image(systemName: accessory)
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundStyle(Color.sText3)
+            }
         }
         .padding(.horizontal, 14)
         .frame(minHeight: 50)

@@ -97,6 +97,12 @@ final class AppRootController: UIViewController {
         controller(for: section).endAppearanceTransition()
     }
 
+    // The homes stay upright on iPhone (turning them sideways and back left their tops under the
+    // status bar); the player and the browser turn on their own.
+    override var supportedInterfaceOrientations: UIInterfaceOrientationMask {
+        traitCollection.userInterfaceIdiom == .pad ? .all : .portrait
+    }
+
     override var childForStatusBarStyle: UIViewController? { controller(for: section) }
     override var childForHomeIndicatorAutoHidden: UIViewController? { controller(for: section) }
 

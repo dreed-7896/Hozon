@@ -33,7 +33,11 @@ enum MediaTitle {
             if match.range.lowerBound < cut || details.isEmpty { details.insert(match.groups[0], at: 0) }
             cut = min(cut, match.range.lowerBound)
         }
-        if let match = firstMatch(tagPattern, in: name, afterStart: true) {
+        // Release tags end the title in release-style names ("Show.Name.WEB-DL"); in plain names
+        // ("Clip From Web") a word like "web" is part of the title, unless a resolution says otherwise.
+        let releaseStyle = !raw.contains(" ") || raw.filter({ $0 == "." }).count >= 3
+        if releaseStyle || firstMatch(resolutionPattern, in: name) != nil,
+           let match = firstMatch(tagPattern, in: name, afterStart: true) {
             cut = min(cut, match.range.lowerBound)
         }
         if let match = firstMatch(resolutionPattern, in: name) {
