@@ -2,8 +2,8 @@
 //  TorrentListViewController.swift
 //  Hozon
 //
-//  Downloads, the app's home screen: what's running now and filter chips above the list of
-//  downloads, and a floating dock at the bottom with Files, the Browser and New download.
+//  Downloads: what's running now and filter chips above the list of downloads, Add (＋) in the
+//  bar, and the floating dock at the bottom (Library, Downloads, Browser).
 //  Select (Edit) swaps the dock for a toolbar with batch actions.
 //
 //  Created by Daniil Vinogradov on 29/10/2023.
@@ -23,6 +23,14 @@ class TorrentListViewController<VM: TorrentListViewModel>: BaseViewController<VM
     @IBOutlet private var collectionView: MvvmCollectionView!
 
     private let sortButton = UIBarButtonItem(title: %"list.sort", image: Icon.sort.image(22))
+    private lazy var addButton: UIBarButtonItem = {
+        let item = UIBarButtonItem(image: Icon.add.image(24), primaryAction: UIAction { [weak self] _ in
+            self?.newDownload()
+        })
+        item.accessibilityLabel = "Add download"
+        item.accessibilityHint = "Paste a link to a web page, file or magnet"
+        return item
+    }()
     private lazy var settingsButton: UIBarButtonItem = {
         let item = UIBarButtonItem(image: Icon.settings.image(22), primaryAction: UIAction { [weak self] _ in
             self?.viewModel.preferencesAction()
@@ -41,12 +49,12 @@ class TorrentListViewController<VM: TorrentListViewModel>: BaseViewController<VM
 
     private lazy var dockBottom: NSLayoutConstraint = self.dockHost.view.bottomAnchor.constraint(equalTo: self.view.bottomAnchor)
     private lazy var dockHost: UIHostingController<DownloadsDockView> = {
-        let dock = DownloadsDockView(state: self.homeState, onFiles: { [weak self] in
-            self?.openFiles()
+        let dock = DownloadsDockView(onLibrary: {
+            AppRootController.current?.select(.library)
+        }, onDownloads: { [weak self] in
+            self?.scrollToTop()
         }, onBrowser: { [weak self] in
             self?.openBrowser()
-        }, onNew: { [weak self] in
-            self?.newDownload()
         })
         let host = UIHostingController(rootView: dock)
         // The dock is placed from the window's inset (updateDockBottom). Left to itself, the hosting
@@ -141,7 +149,7 @@ private extension TorrentListViewController {
         navigationItem.leftBarButtonItem = editButtonItem
         sortButton.accessibilityLabel = %"list.sort"
         // The first item sits at the trailing edge.
-        navigationItem.rightBarButtonItems = [settingsButton, sortButton]
+        navigationItem.rightBarButtonItems = [addButton, settingsButton, sortButton]
 
         playButton.primaryAction = .init(title: %"details.start", image: Icon.play.image(22), handler: { [unowned self] _ in
             viewModel.resumeAllSelected(at: collectionView.indexPathsForSelectedItems ?? [])
@@ -298,8 +306,8 @@ private extension TorrentListViewController {
         AppRootController.current?.showBrowser()
     }
 
-    func openFiles() {
-        navigationController?.pushViewController(FileBrowserViewController(), animated: true)
+    func scrollToTop() {
+        collectionView.setContentOffset(CGPoint(x: 0, y: -collectionView.adjustedContentInset.top), animated: true)
     }
 
     func newDownload() {
@@ -315,16 +323,9 @@ private extension TorrentListViewController {
         viewModel.category = category
     }
 
-    /// The dock's Browser button names the page the browser is on.
+    /// The dock's Browser button counts the browser's tabs and names the page it's on.
     func updateBrowserSummary() {
-        guard let session = AppRootController.current?.browser.session else { return }
-        homeState.tabCount = session.tabs.count
-        if let tab = session.selected, !tab.isHome, var host = tab.url?.host, !host.isEmpty {
-            if host.hasPrefix("www.") { host.removeFirst(4) }
-            homeState.browserSubtitle = tab.isPrivate ? "Private · \(host)" : host
-        } else {
-            homeState.browserSubtitle = nil
-        }
+        HozonDockState.shared.refresh()
     }
 
     func setDockHidden(_ hidden: Bool, animated: Bool) {

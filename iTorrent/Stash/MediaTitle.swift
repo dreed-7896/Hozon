@@ -18,14 +18,7 @@ enum MediaTitle {
 
     /// The title, and details like year, episode and resolution when the name has them.
     static func clean(_ raw: String) -> (title: String, detail: String?) {
-        var name = raw.replacingOccurrences(of: #"\[[^\]]*\]"#, with: " ", options: .regularExpression)
-        // Dots and underscores stand for spaces in release names.
-        if !name.contains(" ") || name.filter({ $0 == "." }).count >= 3 {
-            name = name.replacingOccurrences(of: ".", with: " ")
-        }
-        name = name.replacingOccurrences(of: "_", with: " ")
-        name = name.replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
-            .trimmingCharacters(in: .whitespaces)
+        let name = normalized(raw)
 
         var cut = name.endIndex
         var details: [String] = []
@@ -50,6 +43,38 @@ enum MediaTitle {
         let title = String(name[..<cut]).trimmingCharacters(in: CharacterSet(charactersIn: " -–(.,"))
         guard !title.isEmpty else { return (raw, nil) }
         return (title, details.isEmpty ? nil : details.joined(separator: " · "))
+    }
+
+    /// Season and episode from a release-style name: "Show.Name.S02E05.720p" → (2, 5).
+    static func episode(in raw: String) -> (season: Int, episode: Int)? {
+        guard let match = firstMatch(episodePattern, in: raw),
+              let season = Int(match.groups[0]), let episode = Int(match.groups[1]) else { return nil }
+        return (season, episode)
+    }
+
+    /// The episode's own name, when the file has one after the episode number:
+    /// "Show.Name.S01E03.Tide.Pools.1080p.WEB" → "Tide Pools".
+    static func episodeTitle(in raw: String) -> String? {
+        let name = normalized(raw)
+        guard let match = firstMatch(episodePattern, in: name) else { return nil }
+        var rest = String(name[match.range.upperBound...])
+        if let tag = firstMatch(tagPattern, in: rest) { rest = String(rest[..<tag.range.lowerBound]) }
+        if let year = firstMatch(yearPattern, in: rest) { rest = String(rest[..<year.range.lowerBound]) }
+        let title = rest.trimmingCharacters(in: CharacterSet(charactersIn: " -–(.,"))
+        guard title.count > 1, title.rangeOfCharacter(from: .letters) != nil else { return nil }
+        return title
+    }
+
+    /// Brackets dropped; dots and underscores read as spaces.
+    private static func normalized(_ raw: String) -> String {
+        var name = raw.replacingOccurrences(of: #"\[[^\]]*\]"#, with: " ", options: .regularExpression)
+        // Dots and underscores stand for spaces in release names.
+        if !name.contains(" ") || name.filter({ $0 == "." }).count >= 3 {
+            name = name.replacingOccurrences(of: ".", with: " ")
+        }
+        name = name.replacingOccurrences(of: "_", with: " ")
+        return name.replacingOccurrences(of: #"\s+"#, with: " ", options: .regularExpression)
+            .trimmingCharacters(in: .whitespaces)
     }
 
     /// The first match; with `afterStart`, the first one that doesn't begin the name.

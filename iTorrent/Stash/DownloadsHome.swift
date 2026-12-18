@@ -2,9 +2,9 @@
 //  DownloadsHome.swift
 //  Hozon
 //
-//  The pieces of the Downloads screen, the app's home: the header above the list (what's
-//  transferring now and the filter chips), the first-run empty state, and the floating dock
-//  at the bottom with Files, Add download (in the middle) and the Browser.
+//  The pieces of the Downloads screen: the header above the list (what's transferring now and
+//  the filter chips), the first-run empty state, and the floating dock at the bottom (Library,
+//  Downloads and the Browser).
 //
 
 import Combine
@@ -17,9 +17,6 @@ final class DownloadsHomeState: ObservableObject {
     @Published var counts: [DownloadsCategory: Int] = [:]
     /// The selected chip has nothing to show (the list itself is empty).
     @Published var isCategoryEmpty = false
-    /// The site the browser is on (nothing on the start page), read out with the dock's Browser button.
-    @Published var browserSubtitle: String?
-    @Published var tabCount = 1
     /// The list rows' side margin, so the header lines up with them.
     @Published var horizontalInset: CGFloat = 16
 
@@ -328,95 +325,17 @@ struct DownloadsEmptyView: View {
 
 // MARK: - Dock
 
-/// The floating bar at the bottom of Downloads: Files, the Browser, and New download.
+/// The floating bar at the bottom of Downloads: the Library, Downloads (this screen) and the Browser.
 struct DownloadsDockView: View {
-    @ObservedObject var state: DownloadsHomeState
-    var onFiles: () -> Void
+    var onLibrary: () -> Void
+    var onDownloads: () -> Void
     var onBrowser: () -> Void
-    var onNew: () -> Void
 
-    /// The dock's height: its 50pt buttons and 7pt of padding around them.
-    static let height: CGFloat = 64
+    /// The dock's height.
+    static let height = HozonDock.height
 
     var body: some View {
-        HStack(spacing: 8) {
-            Button(action: onFiles) {
-                Icon.folder.view(22)
-                    .foregroundStyle(Color.sText)
-                    .frame(width: 50, height: 50)
-                    .background(Circle().fill(Color.sS2))
-                    .contentShape(Circle())
-            }
-            .buttonStyle(HozonPressStyle())
-            .accessibilityLabel("Files")
-
-            // The main action, in the middle.
-            Button(action: onNew) {
-                HStack(spacing: 8) {
-                    Icon.add.view(22)
-                    Text("Add download")
-                        .font(.sInter(16, .semibold))
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                }
-                .foregroundStyle(Color.sOnAccent)
-                .padding(.horizontal, 14)
-                .frame(maxWidth: .infinity)
-                .frame(height: 50)
-                .background(Capsule().fill(Color.sMint))
-                .contentShape(Capsule())
-            }
-            .buttonStyle(HozonPressStyle())
-            .accessibilityLabel("Add download")
-            .accessibilityHint("Paste a link to a web page, file or magnet")
-
-            Button(action: onBrowser) {
-                Icon.globe.view(22)
-                    .foregroundStyle(Color.sText)
-                    .frame(width: 50, height: 50)
-                    .background(Circle().fill(Color.sS2))
-                    .overlay(alignment: .topTrailing) {
-                        // How many tabs are open, when there's more than one.
-                        if state.tabCount > 1 {
-                            Text("\(state.tabCount)")
-                                .font(.sInter(10, .bold))
-                                .monospacedDigit()
-                                .foregroundStyle(Color.sBg)
-                                .padding(.horizontal, 4)
-                                .frame(minWidth: 18, minHeight: 18)
-                                .background(Capsule().fill(Color.sText))
-                                .offset(x: 3, y: -3)
-                        }
-                    }
-                    .contentShape(Circle())
-            }
-            .buttonStyle(HozonPressStyle())
-            .accessibilityLabel("Browser")
-            .accessibilityValue(browserValue)
-            .accessibilityHint("Opens the browser")
-        }
-        .padding(7)
-        .frame(height: Self.height)
-        .background(RoundedRectangle(cornerRadius: 32, style: .continuous).fill(Color.sS1))
-        .overlay(RoundedRectangle(cornerRadius: 32, style: .continuous).strokeBorder(Color.sBorder, lineWidth: 1))
-        .shadow(color: Color(uiColor: SColor.shadow), radius: 18, y: 6)
-        .frame(maxWidth: 560)
-        .ignoresSafeArea()
-    }
-
-    /// The Browser button's VoiceOver value: the site it's on and how many tabs are open.
-    private var browserValue: String {
-        var parts: [String] = []
-        if let subtitle = state.browserSubtitle { parts.append(subtitle) }
-        if state.tabCount > 1 { parts.append("\(state.tabCount) tabs") }
-        return parts.joined(separator: ", ")
-    }
-}
-
-/// How far a floating dock sits above the bottom edge: just over the home indicator, or a small
-/// margin on screens without one.
-enum DockMetrics {
-    static func bottomGap(deviceSafeBottom: CGFloat) -> CGFloat {
-        deviceSafeBottom > 0 ? max(8, deviceSafeBottom - 14) : 8
+        HozonDock(selected: .downloads, onLibrary: onLibrary, onDownloads: onDownloads, onBrowser: onBrowser)
+            .ignoresSafeArea()
     }
 }

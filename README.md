@@ -1,6 +1,6 @@
 # Hozon
 
-A downloader for iOS that saves videos, files and torrents, with a built-in browser for finding videos to save, maintained by Raahat. Downloads is the home screen; the browser slides up from the **Browser** button at the bottom of it and slides back down from the browser's Downloads button. Formerly Drift, and Stash before that.
+A video player and downloader for iOS that saves videos, files and torrents, with a built-in browser for finding videos to save, maintained by Raahat. The app opens on the **Library**; a dock at the bottom switches between Library and **Downloads** and opens the **Browser**, which slides up over both and slides back down from its own Downloads button. Formerly Drift, and Stash before that.
 
 ## Install
 
@@ -12,13 +12,23 @@ https://github.com/dreed-7896/hozon/releases/download/nightly/source.json
 
 Every successful build on `main` publishes a new IPA to it. iOS/iPadOS 16 or later is required. Builds since the bundle ID change install as a new app next to older ones.
 
-## Downloads (home)
+## Library (home)
+
+- **Videos**: Continue watching (what you started, with the time left), Shows (episodes named like `Show.S01E03` grouped by show and season), and every video in a grid with its length, a dot for new ones, Watched marks and progress bars; sort by newest, oldest, name or size
+- Videos pick up where you left off; next and previous play the rest of the show (or the folder). Played to the end counts as watched
+- A show's page: continue or play the next episode, seasons, and each episode with Watched or the time left; mark all as watched or delete them all
+- Hold a video for its options: resume or start over, mark as watched, rename, move to a folder, share, delete, and what it is (resolution, codecs, size, where it came from)
+- **Folders**: storage used by videos and other files, Import (from the Files app, into Imported) and New folder, the folders and added storage locations, and recent files by kind (videos, audio, images, documents, archives); hold a file to share, rename, move or delete it
+- Search videos or files from the top; the menu next to it has sorting, Import, New folder and Settings
+- First run: Open browser, Paste a link and Import from Files
+
+## Downloads
 
 - A card at the top shows what's downloading right now: how many, the combined speed and overall progress (tap it to see only active downloads)
 - Filter chips: All, Active, Done and Failed (Failed appears only when something failed), with counts
 - Each row has its thumbnail, status, size and speed, and a round pause/resume button with the progress around it; swipe to pause, resume or delete, long-press for a preview and more
-- Sort (name, date, size) and group by status from the sort button; Settings next to it; Select for batch start, pause, recheck and delete
-- A floating dock at the bottom: **Files**, **Add download** in the middle (paste a web page, file or magnet link) and **Browser** on the right (with the number of open tabs)
+- **＋** at the top to add a download (paste a web page, file or magnet link); sort (name, date, size) and group by status from the sort button; Settings next to it; Select for batch start, pause, recheck and delete
+- The dock at the bottom: **Library**, **Downloads** (with how many are running) and **Browser** (with the number of open tabs)
 - First run shows how to save a video, with Paste a link and Open browser
 
 ## Browser
@@ -71,7 +81,7 @@ iOS lets a share extension open its app only through a workaround. If iOS refuse
 - Web page video detection, with the source website saved for every download
 - Direct HTTP/HTTPS downloads with up to 16 parallel connections (4 by default) and automatic single-connection fallback
 - Torrents and magnet links, saved in the Downloads folder next to file downloads (unless you pick another storage location)
-- Files browser with thumbnails; its Videos button shows the videos in the folder you're in and its subfolders, with duration badges
+- Files browser (open a folder from the Library) with thumbnails; its Videos button shows the videos in the folder you're in and its subfolders, with duration badges
 - Built-in VLC player: controls over the picture in landscape and above and below it in portrait; Picture in Picture; playback settings (speed, audio track, video fit, sleep timer, mute); subtitles (the file's tracks, on-device generated ones, text size); lock; delete for saved videos; previous, play/pause and next at the bottom of the screen; double-tap either side to skip 10 seconds; and streaming from web pages. Swiping to seek or to change brightness or volume clears the screen and shows only a small readout
 - Download thumbnails use the site's own picture for the video (player poster or page image) when there is one
 - One Live Activity for everything downloading: overall progress, how many (or the name of the only one), combined speed and time left; the Dynamic Island shows the progress ring and the live speed, and tapping opens Downloads

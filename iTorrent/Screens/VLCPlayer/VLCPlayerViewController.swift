@@ -238,6 +238,7 @@ class VLCPlayerViewController: BaseHostingController<VLCPlayerViewController.Bod
                 wasPlayingBeforeBackground = wasPlayingBeforeBackground || player.isPlaying
                 resetGestures()
                 player.pause()
+                saveProgress()
                 updateNowPlayingPlaybackState()
             }
             .alert("Unable to play video", isPresented: Binding(get: { playbackError != nil }, set: { if !$0 { playbackError = nil } })) {
@@ -356,6 +357,9 @@ private final class PlaybackClock {
     var lastScrubSeekAt: CFTimeInterval = 0
     var pendingScrubTarget: TimeInterval?
     var scrubFlush: Task<Void, Never>?
+    /// The saved video whose place is being kept (nil for web streams and before playback starts).
+    var progressURL: URL?
+    var progressSavedAt: CFTimeInterval = 0
 }
 
 // MARK: - Layout
@@ -1191,8 +1195,12 @@ private extension VLCPlayerViewController.VLCPlayerView {
     func confirmDelete() {
         dismissDeleteDialog()
         player.pause()
+        let deleted = viewModel.url
         do {
+            // A deleted video has no place to keep.
+            clock.progressURL = nil
             let continues = try viewModel.deleteCurrentVideo()
+            if let deleted { PlaybackProgress.shared.forget(deleted) }
             UINotificationFeedbackGenerator().notificationOccurred(.success)
             if continues {
                 showHUD("Video deleted", icon: "trash")
@@ -1200,6 +1208,7 @@ private extension VLCPlayerViewController.VLCPlayerView {
                 viewModel.closeSignal.send()
             }
         } catch {
+            clock.progressURL = deleted.flatMap { $0.isFileURL ? $0 : nil }
             showHUD("Couldn't delete the video", icon: "exclamationmark.triangle.fill")
         }
     }
@@ -1228,6 +1237,7 @@ private extension VLCPlayerViewController.VLCPlayerView {
         sleepDeadline = nil
         sleepTimer = .off
         player.pause()
+        saveProgress()
         updateNowPlayingPlaybackState()
         withAnimation(.easeInOut(duration: 0.2)) { viewModel.showOverlay = true }
     }
@@ -1344,6 +1354,9 @@ private extension VLCPlayerViewController.VLCPlayerView {
 // MARK: - Playback Lifecycle
 private extension VLCPlayerViewController.VLCPlayerView {
     func preparePlaybackIfNeeded() async {
+        // The video before this one (next, previous or a deleted one's neighbour) keeps its place.
+        saveProgress()
+        clock.progressURL = nil
         resetGestures()
         didStartPlayback = false
         await player.stopAndWait()
@@ -1369,12 +1382,28 @@ private extension VLCPlayerViewController.VLCPlayerView {
                 if let agent = viewModel.headers["User-Agent"] { media.addOption(":http-user-agent=\(agent)") }
                 media.addOption(":network-caching=1500")
             }
-            let start = viewModel.consumeStartTime()
+            var start = viewModel.consumeStartTime()
+            var resumed = false
+            // A saved video picks up where it was left.
+            if viewModel.consumeResumeAllowed(), start <= 1, url.isFileURL,
+               let position = PlaybackProgress.shared.resumePosition(for: url) {
+                start = position
+                resumed = true
+            }
             if start > 1 { media.addOption(":start-time=\(Int(start))") }
             try Task.checkCancellation()
             guard viewModel.url == url else { return }
             try player.play(media)
             didStartPlayback = true
+            if url.isFileURL {
+                clock.progressURL = url
+                clock.progressSavedAt = CACurrentMediaTime()
+            }
+            if resumed {
+                clock.time = start
+                currentPlaybackTime = start
+                showHUD("Resumed at \(playbackTimeLabel(start))", icon: "clock.arrow.circlepath")
+            }
             player.isMuted = isMuted
             setPlaybackRate(playbackRate)
             applySubtitlePreference()
@@ -1405,6 +1434,8 @@ private extension VLCPlayerViewController.VLCPlayerView {
                 }
                 // The lock screen counts on from the rate, so once a second is enough.
                 if CACurrentMediaTime() - clock.nowPlayingUpdatedAt >= 1 { updateNowPlaying() }
+                // Where it was left, for Continue watching and the next time it's opened.
+                if CACurrentMediaTime() - clock.progressSavedAt >= 5 { saveProgress() }
             case .lengthChanged(let duration):
                 updateMediaTimeDuration(duration.timeInterval)
                 updateNowPlaying(duration: duration.timeInterval)
@@ -1421,6 +1452,8 @@ private extension VLCPlayerViewController.VLCPlayerView {
             case .endReached:
                 currentPlaybackTime = mediaTimeDuration
                 clock.time = mediaTimeDuration
+                // Played to the end: watched.
+                saveProgress()
                 updateNowPlayingPlaybackState()
                 if sleepTimer == .endOfVideo {
                     sleepTimer = .off
@@ -1435,6 +1468,8 @@ private extension VLCPlayerViewController.VLCPlayerView {
     }
 
     func tearDownPlayback(force: Bool = false) {
+        saveProgress()
+        clock.progressURL = nil
         resetGestures()
         clock.scrubFlush?.cancel()
         clock.scrubFlush = nil
@@ -1446,6 +1481,14 @@ private extension VLCPlayerViewController.VLCPlayerView {
     private func updateMediaTimeDuration(_ duration: TimeInterval) {
         guard mediaTimeDuration != duration else { return }
         mediaTimeDuration = duration
+    }
+
+    /// Remembers where the saved video is: the library's Continue watching and Watched marks,
+    /// and where it starts next time.
+    func saveProgress() {
+        guard let url = clock.progressURL else { return }
+        clock.progressSavedAt = CACurrentMediaTime()
+        PlaybackProgress.shared.record(url: url, position: clock.time, duration: mediaTimeDuration)
     }
 }
 
@@ -1770,6 +1813,7 @@ private extension VLCPlayerViewController.VLCPlayerView {
     func togglePlayback() {
         interactionTick += 1
         player.togglePlayPause()
+        saveProgress()
         refreshVideoAfterPausedSeekIfNeeded()
         updateNowPlayingPlaybackState()
     }

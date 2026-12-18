@@ -26,6 +26,8 @@ extension VLCPlayerViewModel {
         var title: String?
         /// Saves a web stream to Downloads; shows a Download button when set.
         var downloadAction: (() -> Void)?
+        /// A saved video picks up where it was left. Off for "From start"; next and previous always may.
+        var resume = true
     }
 }
 
@@ -46,6 +48,7 @@ class VLCPlayerViewModel: BaseViewModelWith<VLCPlayerViewModel.Config>, Observab
     let volumeSignal = PassthroughSubject<Float, Never>()
     private(set) var headers: [String: String] = [:]
     private var startTime: Double = 0
+    private var resumeAllowed = true
     private var customTitle: String?
     private(set) var downloadAction: (() -> Void)?
 
@@ -76,11 +79,18 @@ class VLCPlayerViewModel: BaseViewModelWith<VLCPlayerViewModel.Config>, Observab
         return startTime
     }
 
+    /// Whether the current item may resume where it was left; only the first item can be told not to.
+    func consumeResumeAllowed() -> Bool {
+        defer { resumeAllowed = true }
+        return resumeAllowed
+    }
+
     override func prepare(with model: Config) {
         self.url = model.url
         self.torrentPair = model.torrentPair
         headers = model.headers
         startTime = model.startTime
+        resumeAllowed = model.resume
         customTitle = model.title
         downloadAction = model.downloadAction
         playlist = model.playlist.isEmpty ? makeDefaultPlaylist(for: model) : model.playlist

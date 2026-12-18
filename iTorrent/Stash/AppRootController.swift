@@ -2,10 +2,11 @@
 //  AppRootController.swift
 //  Hozon
 //
-//  Downloads is the app: a navigation stack with the downloads list at its root, from which
-//  details, files, the player and settings push in. The browser is a full-screen cover that
-//  slides up from the Browser button at the bottom of Downloads and slides back down from the
-//  Downloads button on the browser's dock. Tabs and pages stay loaded while it is down.
+//  Two homes, each its own navigation stack: the Library (videos, shows, folders; the app opens
+//  here) and Downloads (the downloads list, from which details and settings push in). The dock
+//  at the bottom of each switches between them. The browser is a full-screen cover over both:
+//  it slides up from the dock's Browser button and back down from the Downloads button on the
+//  browser's own dock. Tabs and pages stay loaded while it is down.
 //
 
 import Combine
@@ -34,13 +35,18 @@ final class AppRootController: UIViewController {
     private(set) static weak var current: AppRootController?
 
     let browser = BrowserViewController()
+    let library: BaseNavigationController
     let downloads: DownloadsNavigationController
-    /// The browser covers Downloads.
+    /// The home on screen (under the browser, when it's up).
+    @Published private(set) var section: HozonSection = .library
+    /// The browser covers the homes.
     @Published private(set) var isBrowserVisible = false
 
     init(downloadsRoot: UIViewController) {
         downloads = DownloadsNavigationController()
         downloads.viewControllers = [downloadsRoot]
+        library = BaseNavigationController()
+        library.viewControllers = [LibraryViewController()]
         super.init(nibName: nil, bundle: nil)
         Self.current = self
         // A full-screen cover: UIKit lays out both screens with the real safe areas.
@@ -55,27 +61,88 @@ final class AppRootController: UIViewController {
         super.viewDidLoad()
         view.backgroundColor = SColor.bg
 
-        addChild(downloads)
-        downloads.view.frame = view.bounds
-        downloads.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        view.addSubview(downloads.view)
-        downloads.didMove(toParent: self)
+        for child in [downloads, library] as [UIViewController] {
+            addChild(child)
+            child.view.frame = view.bounds
+            child.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+            view.addSubview(child.view)
+            child.didMove(toParent: self)
+        }
+        downloads.view.isHidden = section != .downloads
+        library.view.isHidden = section != .library
+    }
+
+    // Only the home on screen hears that it appears or goes away.
+    override var shouldAutomaticallyForwardAppearanceMethods: Bool { false }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        controller(for: section).beginAppearanceTransition(true, animated: animated)
     }
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        // Back on Downloads, however the browser went away.
+        controller(for: section).endAppearanceTransition()
+        // Back on a home, however the browser went away.
         if presentedViewController !== browser { isBrowserVisible = false }
     }
 
-    override var childForStatusBarStyle: UIViewController? { downloads }
-    override var childForHomeIndicatorAutoHidden: UIViewController? { downloads }
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        controller(for: section).beginAppearanceTransition(false, animated: animated)
+    }
 
-    var isShowingDownloads: Bool { !isBrowserVisible }
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        controller(for: section).endAppearanceTransition()
+    }
+
+    override var childForStatusBarStyle: UIViewController? { controller(for: section) }
+    override var childForHomeIndicatorAutoHidden: UIViewController? { controller(for: section) }
+
+    var isShowingDownloads: Bool { !isBrowserVisible && section == .downloads }
+
+    private func controller(for section: HozonSection) -> UINavigationController {
+        switch section {
+        case .library: return library
+        case .downloads: return downloads
+        }
+    }
+
+    // MARK: - Homes
+
+    /// Switches between the Library and Downloads (under the browser, if it's up).
+    func select(_ section: HozonSection) {
+        guard section != self.section else { return }
+        let outgoing = controller(for: self.section)
+        let incoming = controller(for: section)
+        outgoing.view.endEditing(true)
+        let visible = viewIfLoaded?.window != nil && presentedViewController == nil
+        if visible {
+            outgoing.beginAppearanceTransition(false, animated: false)
+            incoming.beginAppearanceTransition(true, animated: false)
+        }
+        self.section = section
+        incoming.view.isHidden = false
+        outgoing.view.isHidden = true
+        view.bringSubviewToFront(incoming.view)
+        if visible {
+            outgoing.endAppearanceTransition()
+            incoming.endAppearanceTransition()
+            // A quick fade, so the switch doesn't flash.
+            incoming.view.alpha = 0
+            UIView.animate(withDuration: 0.16, delay: 0, options: [.curveEaseOut, .allowUserInteraction]) {
+                incoming.view.alpha = 1
+            }
+        }
+        setNeedsStatusBarAppearanceUpdate()
+        setNeedsUpdateOfHomeIndicatorAutoHidden()
+        UIAccessibility.post(notification: .screenChanged, argument: nil)
+    }
 
     // MARK: - Browser
 
-    /// Slides the browser up over Downloads. `completion` runs once it's on screen.
+    /// Slides the browser up over the home. `completion` runs once it's on screen.
     func showBrowser(animated: Bool = true, completion: (() -> Void)? = nil) {
         browser.loadViewIfNeeded()
         if let presented = presentedViewController, presented.isBeingDismissed {
@@ -95,18 +162,18 @@ final class AppRootController: UIViewController {
         }
         let present = { [weak self] in
             guard let self else { return }
-            self.downloads.view.endEditing(true)
+            self.controller(for: self.section).view.endEditing(true)
             self.isBrowserVisible = true
             self.present(self.browser, animated: animated) {
                 UIAccessibility.post(notification: .screenChanged, argument: nil)
                 completion?()
             }
         }
-        // A sheet over Downloads goes first.
+        // A sheet over the home goes first.
         if presentedViewController != nil { dismiss(animated: false, completion: present) } else { present() }
     }
 
-    /// Slides the browser down, back to Downloads.
+    /// Slides the browser down, back to the home under it.
     func hideBrowser(animated: Bool = true, completion: (() -> Void)? = nil) {
         guard presentedViewController === browser else {
             isBrowserVisible = false
@@ -131,6 +198,7 @@ final class AppRootController: UIViewController {
     /// Brings Downloads to the front: closes the browser and anything presented.
     /// `completion` runs once Downloads is visible, so a pushed screen slides in on top of it.
     func showDownloads(completion: (() -> Void)? = nil) {
+        select(.downloads)
         guard let presented = presentedViewController else {
             isBrowserVisible = false
             completion?()
