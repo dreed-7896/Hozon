@@ -242,6 +242,17 @@ class VLCPlayerViewController: BaseHostingController<VLCPlayerViewController.Bod
                 interactionTick += 1
             }
             .onChange(of: fitChoice) { _ in interactionTick += 1 }
+            .onChange(of: isSeeking) { seeking in
+                // Quiet while dragging: the quick seeks would otherwise stutter out bits of sound.
+                if seeking {
+                    player.isMuted = true
+                } else {
+                    Task { @MainActor in
+                        try? await Task.sleep(for: .milliseconds(300))
+                        if !isSeeking { player.isMuted = isMuted }
+                    }
+                }
+            }
             .onChange(of: subtitleSizeRaw) { _ in applySubtitleSize() }
             .onChange(of: viewModel.showOverlay) { visible in
                 // While the controls are hidden the clock is refreshed rarely; catch up when they show.
@@ -385,6 +396,10 @@ private final class PlaybackClock {
     /// The saved video whose place is being kept (nil for web streams and before playback starts).
     var progressURL: URL?
     var progressSavedAt: CFTimeInterval = 0
+    /// Where a drag's seek should land, checked against the first reports after it.
+    var landingTarget: TimeInterval?
+    var landingSince: CFTimeInterval = 0
+    var landingRetried = false
 }
 
 // MARK: - Layout
@@ -1431,6 +1446,7 @@ private extension VLCPlayerViewController.VLCPlayerView {
                 // Just after a seek the player can still report the old position; skip those.
                 if CACurrentMediaTime() - clock.lastSeekAt < 0.6, abs(newPlaybackTime - clock.lastSeekTarget) > 1.5 { continue }
                 clock.time = newPlaybackTime
+                checkSeekLanding(at: newPlaybackTime)
                 // Redraw only as often as the controls need it: rarely while they're hidden.
                 let step = showOverlay ? min(0.25, max(mediaTimeDuration / 1_000, 0.05)) : 1
                 if abs(currentPlaybackTime - newPlaybackTime) >= step {
@@ -1876,7 +1892,7 @@ private extension VLCPlayerViewController.VLCPlayerView {
         let target = min(max(time, 0), max(mediaTimeDuration, 0))
         currentPlaybackTime = target
         clock.pendingScrubTarget = target
-        let wait = 0.08 - (CACurrentMediaTime() - clock.lastScrubSeekAt)
+        let wait = 0.1 - (CACurrentMediaTime() - clock.lastScrubSeekAt)
         if wait <= 0 {
             flushScrub()
         } else if clock.scrubFlush == nil {
@@ -1903,6 +1919,31 @@ private extension VLCPlayerViewController.VLCPlayerView {
         clock.pendingScrubTarget = nil
         interactionTick += 1
         seek(to: time)
+        clock.landingTarget = time
+        clock.landingSince = CACurrentMediaTime()
+        clock.landingRetried = false
+    }
+
+    /// Some files (without a seek index, like saved web streams) land a seek by time somewhere
+    /// else. If the reports after a drag's seek settle away from where it stopped, it tries once
+    /// more, by position in the file.
+    func checkSeekLanding(at time: TimeInterval) {
+        guard let target = clock.landingTarget else { return }
+        let elapsed = CACurrentMediaTime() - clock.landingSince
+        if abs(time - target) <= 3 || elapsed > 6 {
+            clock.landingTarget = nil
+            return
+        }
+        // Still settling.
+        guard elapsed > 1.2 else { return }
+        clock.landingTarget = nil
+        guard !clock.landingRetried, mediaTimeDuration > 0 else { return }
+        clock.landingRetried = true
+        clock.time = target
+        clock.lastSeekAt = CACurrentMediaTime()
+        clock.lastSeekTarget = target
+        currentPlaybackTime = target
+        player.seek(toPosition: PlaybackPosition(target / mediaTimeDuration))
     }
 }
 

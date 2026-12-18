@@ -70,6 +70,8 @@ final class LibraryStore: ObservableObject {
         let name: String
         /// A storage location you added (another app's folder, iCloud Drive…).
         let isLocation: Bool
+        /// A folder added to the library from the Files app (nil for torrent storage locations).
+        var locationID: UUID?
         var fileCount = 0
         var videoCount = 0
         var size: Int64 = 0
@@ -138,14 +140,25 @@ final class LibraryStore: ObservableObject {
     func reload() {
         pendingReload?.cancel()
         pendingReload = nil
-        scopedURLs.forEach { $0.stopAccessingSecurityScopedResource() }
-        scopedURLs = []
         let documents = TorrentService.downloadPath
-        var locations: [(url: URL, name: String)] = []
+        // New access first, then the old let go, so a location never drops out in between.
+        let previous = scopedURLs
+        scopedURLs = []
+        let documentsKey = LibraryPath.normalized(documents)
+        var seen: Set<String> = [documentsKey]
+        var locations: [(url: URL, name: String, id: UUID?)] = []
         for scope in PreferencesStorage.shared.storageScopes.values.sorted(by: { $0.name < $1.name }) where scope.allowed {
             if scope.url.startAccessingSecurityScopedResource() { scopedURLs.append(scope.url) }
-            if LibraryPath.normalized(scope.url) != LibraryPath.normalized(documents) { locations.append((scope.url, scope.name)) }
+            let key = LibraryPath.normalized(scope.url)
+            if !key.hasPrefix(documentsKey + "/"), seen.insert(key).inserted { locations.append((scope.url, scope.name, nil)) }
         }
+        for location in LibraryLocations.shared.resolved() {
+            // Already in the library as part of Hozon's own storage.
+            if LibraryPath.normalized(location.url).hasPrefix(documentsKey + "/") { continue }
+            if location.url.startAccessingSecurityScopedResource() { scopedURLs.append(location.url) }
+            if seen.insert(LibraryPath.normalized(location.url)).inserted { locations.append((location.url, location.name, location.id)) }
+        }
+        previous.forEach { $0.stopAccessingSecurityScopedResource() }
 
         // Files still downloading.
         var incomplete = Set<String>()
@@ -265,7 +278,7 @@ final class LibraryStore: ObservableObject {
             && LibraryPath.normalized(folder.deletingLastPathComponent()) == LibraryPath.normalized(TorrentService.downloadsFolder)
     }
 
-    nonisolated private static func scan(documents: URL, locations: [(url: URL, name: String)], incomplete: Set<String>) -> ScanResult {
+    nonisolated private static func scan(documents: URL, locations: [(url: URL, name: String, id: UUID?)], incomplete: Set<String>) -> ScanResult {
         var result = ScanResult()
         let keys: [URLResourceKey] = [.isRegularFileKey, .isDirectoryKey, .isSymbolicLinkKey, .fileSizeKey, .creationDateKey, .contentModificationDateKey]
         let documentsKey = LibraryPath.normalized(documents)
@@ -276,6 +289,8 @@ final class LibraryStore: ObservableObject {
         var files: [(item: Item, parent: String)] = []
         var videoDates: [String: [(url: URL, date: Date)]] = [:]
         var stopKeys: Set<String> = [documentsKey]
+        /// A location that overlaps Hozon's storage (or another location) lists each file once.
+        var seenFiles = Set<String>()
 
         func visit(root: URL, isLocation: Bool) {
             guard let enumerator = FileManager.default.enumerator(at: root, includingPropertiesForKeys: keys,
@@ -295,11 +310,15 @@ final class LibraryStore: ObservableObject {
                     }
                     if isTransparent(url) { continue }
                     let key = LibraryPath.normalized(url)
+                    if folders[key] != nil {
+                        enumerator.skipDescendants()
+                        continue
+                    }
                     folders[key] = Folder(url: url, name: url.lastPathComponent, isLocation: false)
                     folderParents[key] = parentKey
                     continue
                 }
-                guard values.isRegularFile == true else { continue }
+                guard values.isRegularFile == true, seenFiles.insert(LibraryPath.normalized(url)).inserted else { continue }
                 let size = Int64(values.fileSize ?? 0)
                 let added = values.creationDate ?? values.contentModificationDate ?? .distantPast
                 let kind = kind(of: url)
@@ -318,7 +337,7 @@ final class LibraryStore: ObservableObject {
         visit(root: documents, isLocation: false)
         for location in locations {
             let key = LibraryPath.normalized(location.url)
-            folders[key] = Folder(url: location.url, name: location.name, isLocation: true)
+            folders[key] = Folder(url: location.url, name: location.name, isLocation: true, locationID: location.id)
             stopKeys.insert(key)
             visit(root: location.url, isLocation: true)
         }

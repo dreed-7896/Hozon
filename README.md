@@ -14,12 +14,14 @@ Every successful build on `main` publishes a new IPA to it. iOS/iPadOS 16 or lat
 
 ## Library (home)
 
-- Your folders as cards: Downloads first, then your own folders, then the storage locations you added. Each card shows pictures of the videos inside, how many are downloading, how much is watched, and what it holds
+- Your folders as cards: Downloads first, then your own folders, then folders added from the Files app (and torrent storage locations). Each card shows pictures of the videos inside, how many are downloading, how much is watched, and what it holds
+- **Add a folder** reads a folder from the Files app where it is (On My iPhone, iCloud Drive, another app's folder, a USB drive), without copying; hold its card to remove it from the Library (the files stay)
+- A floating play button over the dock continues the video you were last watching
 - A folder shows its folders, then its files: each video with its picture, length, and Watched or the time left; anything still downloading with its live progress and status (downloading, paused, waiting); sort by name, newest or size, make a folder, import into it, or see all its videos (and its subfolders') in a grid
 - Videos pick up where you left off, from anywhere they're opened; next and previous play the folder's other videos. Played to the end counts as watched
 - Hold a video (or tap ⋯) for its options: resume or start over, mark as watched, rename, move to a folder, share, delete, and what it is (resolution, codecs, size, where it came from). Other files have Share, Rename, Move and Delete
-- Search finds files in every folder; the menu at the top has New folder, Import from Files and Settings
-- First run: Open browser, Paste a link and Import from Files
+- Search finds files in every folder; the menu at the top has New folder, Add a folder from Files, Import from Files and Settings
+- First run: Open browser, Paste a link, Import from Files and Add a folder from Files
 
 ## Downloads
 
@@ -81,7 +83,7 @@ iOS lets a share extension open its app only through a workaround. If iOS refuse
 - Direct HTTP/HTTPS downloads with up to 16 parallel connections (4 by default) and automatic single-connection fallback
 - Torrents and magnet links, saved in the Downloads folder next to file downloads (unless you pick another storage location)
 - A folder's Videos button (in the Library) shows the videos in it and its subfolders in a grid, with duration badges
-- Built-in VLC player: controls over the picture in landscape and above and below it in portrait; previous, play/pause and next at the bottom, with Fit and Rotate; Picture in Picture; playback settings (speed, audio track, video fit, sleep timer, mute, subtitles, lock); subtitles (the file's tracks, on-device generated ones, text size); delete for saved videos; hold for 2× speed; double-tap either side to skip 10 seconds; and streaming from web pages. The picture fits the screen's height in landscape and its width in portrait until you pick a fit. Swiping to seek or to change brightness or volume clears the screen and shows only a small readout
+- Built-in VLC player: controls over the picture in landscape and above and below it in portrait; previous, play/pause and next at the bottom, with Fit and Rotate; Picture in Picture; playback settings (speed, audio track, video fit, sleep timer, mute, subtitles, lock); subtitles (the file's tracks, on-device generated ones, text size); delete for saved videos; hold for 2× speed; sound stays off while dragging the timeline or swiping to seek; double-tap either side to skip 10 seconds; and streaming from web pages. The picture fits the screen's height in landscape and its width in portrait until you pick a fit. Swiping to seek or to change brightness or volume clears the screen and shows only a small readout
 - Download thumbnails use the site's own picture for the video (player poster or page image) when there is one
 - One Live Activity for everything downloading: overall progress, how many (or the name of the only one), combined speed and time left; the Dynamic Island shows the progress ring and the live speed, and tapping opens Downloads
 - RSS feeds, WebDAV sharing and Files app integration

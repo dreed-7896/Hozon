@@ -145,6 +145,8 @@ final class LibraryOperations: NSObject, UIDocumentPickerDelegate, QLPreviewCont
     private var previewURL: URL?
     private weak var importPresenter: UIViewController?
     private var importFolder: URL?
+    /// What the document picker is open for.
+    private var pickingFolderToAdd = false
 
     /// Fills in a screen's actions. `folder` is where new folders and imports go (nil: the Library).
     func connect(_ actions: LibraryActions, to screen: UIViewController, folder: URL?) {
@@ -191,6 +193,14 @@ final class LibraryOperations: NSObject, UIDocumentPickerDelegate, QLPreviewCont
         actions.newFolder = { [weak self, weak screen] in
             guard let self, let screen else { return }
             self.newFolder(in: folder ?? root, from: screen)
+        }
+        actions.addLocation = { [weak self, weak screen] in
+            guard let self, let screen else { return }
+            self.addLocation(in: screen)
+        }
+        actions.removeLocation = { [weak self, weak screen] folder in
+            guard let self, let screen else { return }
+            self.removeLocation(folder, in: screen)
         }
         actions.pasteLink = { [weak screen] in
             screen?.presentAddDownloadSheet {
@@ -578,10 +588,61 @@ final class LibraryOperations: NSObject, UIDocumentPickerDelegate, QLPreviewCont
         picker.delegate = self
         importPresenter = presenter
         importFolder = folder
+        pickingFolderToAdd = false
         presenter.present(picker, animated: true)
     }
 
+    // MARK: Folders from the Files app
+
+    /// Picks a folder in the Files app to show in the library, read where it is.
+    func addLocation(in presenter: UIViewController) {
+        let picker = UIDocumentPickerViewController(forOpeningContentTypes: [.folder])
+        picker.allowsMultipleSelection = false
+        picker.delegate = self
+        importPresenter = presenter
+        pickingFolderToAdd = true
+        presenter.present(picker, animated: true)
+    }
+
+    private func finishAddingLocation(_ url: URL) {
+        let documents = LibraryPath.normalized(TorrentService.downloadPath)
+        let path = LibraryPath.normalized(url)
+        if path == documents || path.hasPrefix(documents + "/") {
+            if let presenter = importPresenter {
+                showMessage("Already in the Library", "This folder is part of Hozon's own storage.", in: presenter)
+            }
+            return
+        }
+        do {
+            try LibraryLocations.shared.add(url)
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
+            store.reload()
+        } catch {
+            if let presenter = importPresenter {
+                showMessage("Couldn't add the folder", error.localizedDescription, in: presenter)
+            }
+        }
+    }
+
+    func removeLocation(_ folder: LibraryStore.Folder, in presenter: UIViewController) {
+        guard let id = folder.locationID else { return }
+        let alert = UIAlertController(title: "Remove \(folder.name) from the Library?",
+                                      message: "The folder and its files stay where they are in the Files app.",
+                                      preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+        alert.addAction(UIAlertAction(title: "Remove", style: .destructive) { [weak self] _ in
+            LibraryLocations.shared.remove(id)
+            self?.store.reload()
+        })
+        presenter.present(alert, animated: true)
+    }
+
     func documentPicker(_ controller: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
+        if pickingFolderToAdd {
+            pickingFolderToAdd = false
+            if let url = urls.first { finishAddingLocation(url) }
+            return
+        }
         let folder = importFolder ?? TorrentService.downloadPath.appendingPathComponent("Imported", isDirectory: true)
         var failures: [String] = []
         do {

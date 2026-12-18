@@ -25,6 +25,9 @@ final class LibraryActions {
     var deleteFolder: (LibraryStore.Folder) -> Void = { _ in }
     var importFiles: () -> Void = {}
     var newFolder: () -> Void = {}
+    /// Adds a folder from the Files app, read where it is.
+    var addLocation: () -> Void = {}
+    var removeLocation: (LibraryStore.Folder) -> Void = { _ in }
     var pasteLink: () -> Void = {}
     var openBrowser: () -> Void = {}
     var openDownloads: () -> Void = {}
@@ -89,6 +92,7 @@ struct LibraryScreen: View {
         GeometryReader { geometry in
             let safeTop = geometry.safeAreaInsets.top
             let safeBottom = geometry.safeAreaInsets.bottom
+            let next = continueItem
             ScrollViewReader { reader in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 24) {
@@ -98,7 +102,7 @@ struct LibraryScreen: View {
                     }
                     .padding(.horizontal, 20)
                     .padding(.top, 14)
-                    .padding(.bottom, Self.dockClearance(safeBottom: safeBottom))
+                    .padding(.bottom, Self.dockClearance(safeBottom: safeBottom) + (next == nil ? 0 : 72))
                     .frame(maxWidth: 900)
                     .frame(maxWidth: .infinity)
                 }
@@ -114,6 +118,17 @@ struct LibraryScreen: View {
                     .offset(y: -safeTop)
                     .allowsHitTesting(false)
             }
+            .overlay(alignment: .bottomTrailing) {
+                if !model.isSearching, let next {
+                    LibraryContinueButton(title: next.item.title, fraction: next.entry.fraction) {
+                        actions.open(next.item, [])
+                    }
+                    .padding(.trailing, 18)
+                    .padding(.bottom, DockMetrics.bottomGap(deviceSafeBottom: safeBottom) - safeBottom + HozonDock.height + 14)
+                    .transition(.scale(scale: 0.6).combined(with: .opacity))
+                }
+            }
+            .animation(.spring(response: 0.35, dampingFraction: 0.8), value: next?.item.id)
             .overlay(alignment: .bottom) {
                 HozonDock(selected: .library, onLibrary: {
                     model.scrollToTopRequest += 1
@@ -129,6 +144,17 @@ struct LibraryScreen: View {
         }
         .background(Color.sBg.ignoresSafeArea())
         .ignoresSafeArea(.keyboard, edges: .bottom)
+    }
+
+    /// The video you were last watching and haven't finished.
+    private var continueItem: (item: LibraryStore.Item, entry: PlaybackProgress.Entry)? {
+        guard progress.entries.values.contains(where: { !$0.watched && $0.position >= 5 }) else { return nil }
+        var best: (item: LibraryStore.Item, entry: PlaybackProgress.Entry)?
+        for item in store.allItems where item.isVideo && item.isReady {
+            guard progress.resumePosition(for: item.url) != nil, let entry = progress.entry(for: item.url) else { continue }
+            if best.map({ entry.updated > $0.entry.updated }) ?? true { best = (item, entry) }
+        }
+        return best
     }
 
     /// Nothing saved yet, and no folders of your own.
@@ -148,7 +174,7 @@ struct LibraryScreen: View {
         } else if isFirstRun {
             LibraryFirstRun(actions: actions)
         } else {
-            LibraryFolderGrid(folders: store.roots, progress: progress, actions: actions)
+            LibraryFolderGrid(folders: store.roots, progress: progress, actions: actions, showsAddCard: true)
             if !store.rootItems.isEmpty {
                 LibrarySectionHeader(title: "Files")
                     .padding(.top, 4)
@@ -229,6 +255,7 @@ private struct LibraryHeader: View {
             }
             Menu {
                 Button { actions.newFolder() } label: { Label("New folder", systemImage: "folder.badge.plus") }
+                Button { actions.addLocation() } label: { Label("Add a folder from Files", systemImage: "externaldrive.badge.plus") }
                 Button { actions.importFiles() } label: { Label("Import from Files", systemImage: "square.and.arrow.down") }
                 Divider()
                 Button { actions.openSettings() } label: { Label("Settings", systemImage: "gearshape") }
@@ -291,6 +318,8 @@ struct LibraryFolderGrid: View {
     let folders: [LibraryStore.Folder]
     @ObservedObject var progress: PlaybackProgress
     let actions: LibraryActions
+    /// A last card that adds a folder from the Files app.
+    var showsAddCard = false
 
     var body: some View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 14, alignment: .top)], alignment: .leading, spacing: 20) {
@@ -303,12 +332,23 @@ struct LibraryFolderGrid: View {
                 .buttonStyle(HozonPressStyle())
                 .contextMenu { folderMenu(folder) }
             }
+            if showsAddCard {
+                Button {
+                    actions.addLocation()
+                } label: {
+                    LibraryAddFolderCard()
+                }
+                .buttonStyle(HozonPressStyle())
+            }
         }
     }
 
     @ViewBuilder
     private func folderMenu(_ folder: LibraryStore.Folder) -> some View {
         Button { actions.openFolder(folder) } label: { Label("Open", systemImage: "folder") }
+        if folder.locationID != nil {
+            Button(role: .destructive) { actions.removeLocation(folder) } label: { Label("Remove from Library", systemImage: "minus.circle") }
+        }
         if !folder.isLocation, !folder.isDownloads {
             Button { actions.renameFolder(folder) } label: { Label("Rename", systemImage: "pencil") }
             Button(role: .destructive) { actions.deleteFolder(folder) } label: { Label("Delete", systemImage: "trash") }
@@ -440,11 +480,76 @@ private struct LibraryFirstRun: View {
                 HozonCapsuleButton(title: "Open browser", icon: .globe, prominent: true) { actions.openBrowser() }
                 HozonCapsuleButton(title: "Paste a link", icon: .link) { actions.pasteLink() }
                 HozonCapsuleButton(title: "Import from Files", icon: .upload) { actions.importFiles() }
+                HozonCapsuleButton(title: "Add a folder from Files", icon: .drive) { actions.addLocation() }
             }
             .frame(maxWidth: 340)
         }
         .padding(.horizontal, 8)
         .padding(.top, 36)
         .frame(maxWidth: .infinity)
+    }
+}
+
+// MARK: - Continue watching
+
+/// Floats above the dock: plays what you were last watching, from where you left it.
+private struct LibraryContinueButton: View {
+    let title: String
+    let fraction: Double
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            ZStack {
+                Circle().fill(Color.sMint)
+                Circle()
+                    .inset(by: 4)
+                    .stroke(Color.sOnAccent.opacity(0.22), lineWidth: 2.5)
+                Circle()
+                    .inset(by: 4)
+                    .trim(from: 0, to: CGFloat(min(max(fraction, 0.02), 1)))
+                    .stroke(Color.sOnAccent, style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                Image(systemName: "play.fill")
+                    .font(.system(size: 20, weight: .bold))
+                    .foregroundStyle(Color.sOnAccent)
+                    .offset(x: 2)
+            }
+            .frame(width: 58, height: 58)
+            .shadow(color: Color(uiColor: SColor.shadow), radius: 14, y: 6)
+            .contentShape(Circle())
+        }
+        .buttonStyle(HozonPressStyle())
+        .accessibilityLabel("Continue watching")
+        .accessibilityValue(title)
+    }
+}
+
+/// The last folder card: adds a folder from the Files app.
+private struct LibraryAddFolderCard: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .strokeBorder(Color.sLine2, style: StrokeStyle(lineWidth: 1.5, dash: [6, 5]))
+                .aspectRatio(16 / 10, contentMode: .fit)
+                .overlay {
+                    Image(systemName: "plus")
+                        .font(.system(size: 24, weight: .semibold))
+                        .foregroundStyle(Color.sText2)
+                }
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Add a folder")
+                    .font(.sInter(15, .semibold))
+                    .foregroundStyle(Color.sText)
+                Text("From the Files app")
+                    .font(.sInter(13))
+                    .foregroundStyle(Color.sText3)
+            }
+            .padding(.horizontal, 2)
+        }
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Add a folder from the Files app")
+        .accessibilityAddTraits(.isButton)
     }
 }

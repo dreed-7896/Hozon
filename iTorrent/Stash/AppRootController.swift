@@ -63,13 +63,19 @@ final class AppRootController: UIViewController {
 
         for child in [downloads, library] as [UIViewController] {
             addChild(child)
-            child.view.frame = view.bounds
-            child.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-            view.addSubview(child.view)
             child.didMove(toParent: self)
         }
-        downloads.view.isHidden = section != .downloads
-        library.view.isHidden = section != .library
+        install(controller(for: section).view)
+    }
+
+    /// Only the home on screen is in the view hierarchy (as with tabs). A hidden one kept its
+    /// last safe area, so its bar could come back laid out under the status bar.
+    private func install(_ home: UIView) {
+        home.frame = view.bounds
+        home.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        view.addSubview(home)
+        home.setNeedsLayout()
+        home.layoutIfNeeded()
     }
 
     // Only the home on screen hears that it appears or goes away.
@@ -129,9 +135,10 @@ final class AppRootController: UIViewController {
             incoming.beginAppearanceTransition(true, animated: false)
         }
         self.section = section
-        incoming.view.isHidden = false
-        outgoing.view.isHidden = true
-        view.bringSubviewToFront(incoming.view)
+        if isViewLoaded {
+            install(incoming.view)
+            outgoing.view.removeFromSuperview()
+        }
         if visible {
             outgoing.endAppearanceTransition()
             incoming.endAppearanceTransition()
