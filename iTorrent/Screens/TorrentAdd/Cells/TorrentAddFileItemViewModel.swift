@@ -30,7 +30,7 @@ class TorrentAddFileItemViewModel: BaseViewModelWith<(TorrentFile, Int, ()->Void
     let selected = PassthroughSubject<Void, Never>()
 
     var path: URL {
-        TorrentService.downloadPath.appending(path: file.path)
+        TorrentService.downloadsFolder.appending(path: file.path)
     }
 
     func setPriority(_ priority: FileEntry.Priority) {

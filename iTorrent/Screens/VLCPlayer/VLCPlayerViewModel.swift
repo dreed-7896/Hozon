@@ -96,7 +96,7 @@ class VLCPlayerViewModel: BaseViewModelWith<VLCPlayerViewModel.Config>, Observab
                 .map { root.appendingPathComponent($0.path) }
         } else {
             let parent = model.url.deletingLastPathComponent()
-            let downloads = TorrentService.downloadPath.appendingPathComponent("Downloads")
+            let downloads = TorrentService.downloadsFolder
             if UUID(uuidString: parent.lastPathComponent) != nil,
                parent.deletingLastPathComponent().standardizedFileURL == downloads.standardizedFileURL {
                 // File downloads have separate UUID folders but form one video collection.

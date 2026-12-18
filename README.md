@@ -70,9 +70,9 @@ iOS lets a share extension open its app only through a workaround. If iOS refuse
 
 - Web page video detection, with the source website saved for every download
 - Direct HTTP/HTTPS downloads with up to 16 parallel connections (4 by default) and automatic single-connection fallback
-- Torrents and magnet links
-- Files browser with thumbnails, and a video gallery with duration badges
-- Built-in VLC player: controls over the picture in landscape and above and below it in portrait; Picture in Picture; playback settings (speed, audio track, video fit, sleep timer, mute); subtitles (the file's tracks, on-device generated ones, text size); lock; delete for saved videos; double-tap to skip; and streaming from web pages. Swiping to seek or to change brightness or volume clears the screen and shows only a small readout
+- Torrents and magnet links, saved in the Downloads folder next to file downloads (unless you pick another storage location)
+- Files browser with thumbnails; its Videos button shows the videos in the folder you're in and its subfolders, with duration badges
+- Built-in VLC player: controls over the picture in landscape and above and below it in portrait; Picture in Picture; playback settings (speed, audio track, video fit, sleep timer, mute); subtitles (the file's tracks, on-device generated ones, text size); lock; delete for saved videos; previous, play/pause and next at the bottom of the screen; double-tap either side to skip 10 seconds; and streaming from web pages. Swiping to seek or to change brightness or volume clears the screen and shows only a small readout
 - Download thumbnails use the site's own picture for the video (player poster or page image) when there is one
 - One Live Activity for everything downloading: overall progress, how many (or the name of the only one), combined speed and time left; the Dynamic Island shows the progress ring and the live speed, and tapping opens Downloads
 - RSS feeds, WebDAV sharing and Files app integration

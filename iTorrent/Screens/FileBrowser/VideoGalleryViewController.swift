@@ -28,9 +28,12 @@ final class VideoGalleryViewController: UICollectionViewController, ToolbarHidin
     private var isSelecting = false
     private var isSharing = false
     private var newestFirst = false
+    /// The folder whose videos (and its subfolders' videos) are shown; nil shows every folder.
+    private let folder: URL?
     var isToolbarItemsHidden: Bool { !isSelecting }
 
-    init() {
+    init(folder: URL? = nil, folderName: String? = nil) {
+        self.folder = folder
         // 16pt page margins and 12pt gutters; each card is a 16:9 thumbnail plus two lines of text.
         let layout = UICollectionViewCompositionalLayout { _, environment in
             let width = environment.container.effectiveContentSize.width
@@ -44,7 +47,7 @@ final class VideoGalleryViewController: UICollectionViewController, ToolbarHidin
             return section
         }
         super.init(collectionViewLayout: layout)
-        title = "Videos"
+        title = folderName.map { "Videos in \($0)" } ?? "Videos"
     }
 
     @available(*, unavailable)
@@ -95,10 +98,15 @@ final class VideoGalleryViewController: UICollectionViewController, ToolbarHidin
         guard !isSharing else { return }
         scopedURLs.forEach { $0.stopAccessingSecurityScopedResource() }
         scopedURLs = []
-        var roots = [TorrentService.downloadPath]
-        for scope in PreferencesStorage.shared.storageScopes.values where scope.allowed {
-            if scope.url.startAccessingSecurityScopedResource() { scopedURLs.append(scope.url) }
-            roots.append(scope.url)
+        var roots: [URL]
+        if let folder {
+            roots = [folder]
+        } else {
+            roots = [TorrentService.downloadPath]
+            for scope in PreferencesStorage.shared.storageScopes.values where scope.allowed {
+                if scope.url.startAccessingSecurityScopedResource() { scopedURLs.append(scope.url) }
+                roots.append(scope.url)
+            }
         }
         var incomplete = Set<String>()
         for handle in Array(TorrentService.shared.torrents.values) {
@@ -161,7 +169,8 @@ final class VideoGalleryViewController: UICollectionViewController, ToolbarHidin
         collectionView.reloadData()
         if filtered.isEmpty {
             collectionView.backgroundView = StashEmptyView(icon: .film, title: "No videos yet",
-                                                           message: "Finished videos from every download folder appear here.")
+                                                           message: folder == nil ? "Finished videos from every download folder appear here."
+                                                               : "Finished videos in this folder and its subfolders appear here.")
         } else { collectionView.backgroundView = nil }
     }
 
@@ -243,7 +252,7 @@ final class VideoGalleryViewController: UICollectionViewController, ToolbarHidin
             return snapshot.files.contains { paths.contains(root.appendingPathComponent($0.path).standardizedFileURL) }
         }
         var message = all
-            ? "Permanently delete all \(targets.count) videos in the gallery?"
+            ? "Permanently delete all \(targets.count) videos shown here?"
             : "Permanently delete \(targets.count) selected video\(targets.count == 1 ? "" : "s") from your device?"
         if hasTorrents {
             message += "\n\nTorrents containing these videos will be removed from Downloads to prevent them being downloaded again. Any in-progress downloads in those torrents will stop. Other files in those torrents will be kept."

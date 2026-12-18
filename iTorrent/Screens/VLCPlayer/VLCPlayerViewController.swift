@@ -5,8 +5,9 @@
 //  Created by Даниил Виноградов on 21.03.2026.
 //
 //  The player: the video edge to edge, with controls that fade in on a tap. Landscape lays them
-//  over the picture; portrait keeps them above and below it. Swipes (seek, brightness, volume)
-//  clear the screen and show only a small readout.
+//  over the picture with play controls at the bottom; portrait keeps them above and below it.
+//  Swipes (seek, brightness, volume) clear the screen and show only a small readout; a double
+//  tap on either side skips 10 seconds.
 //
 
 import Combine
@@ -414,47 +415,43 @@ private extension VLCPlayerViewController.VLCPlayerView {
         .simultaneousGesture(TapGesture().onEnded { interactionTick += 1 })
     }
 
-    /// Landscape: title and buttons at the top, play controls in the middle, the timeline and the
-    /// quick actions at the bottom, all over the picture.
+    /// Landscape: title and buttons at the top; at the bottom the timeline, then previous,
+    /// play/pause and next (left, within reach of a thumb) and the quick actions (right). The
+    /// middle of the picture stays clear.
     var landscapeControls: some View {
         let insets = viewModel.playerSafeAreaInsets
         let side = max(insets.left, insets.right, 16) + 4
-        return ZStack {
-            VStack(spacing: 0) {
-                HStack(alignment: .center, spacing: 12) {
-                    closeButton
-                    titleBlock(large: false)
-                    trailingButtons
-                }
-                .playerControlArea()
-                .opacity(isScrubbingTimeline ? 0 : 1)
-
-                Spacer(minLength: 0)
-
-                VStack(spacing: 0) {
-                    timeline(layout: .inline)
-                    HStack(spacing: 0) {
-                        lockButton(stacked: false)
-                        Spacer(minLength: 8)
-                        speedMenu(stacked: false)
-                        subtitlesButton(stacked: false)
-                        fitButton(stacked: false)
-                        rotateButton(stacked: false)
-                    }
-                    // The labels' own padding lines them up with the times above.
-                    .padding(.horizontal, -12)
-                    .opacity(isScrubbingTimeline ? 0 : 1)
-                }
-                .playerControlArea()
+        return VStack(spacing: 0) {
+            HStack(alignment: .center, spacing: 12) {
+                closeButton
+                titleBlock(large: false)
+                trailingButtons
             }
-            .padding(.top, insets.top + 14)
-            .padding(.bottom, insets.bottom + 4)
-            .padding(.horizontal, side)
+            .playerControlArea()
+            .opacity(isScrubbingTimeline ? 0 : 1)
 
-            transport
-                .playerControlArea()
+            Spacer(minLength: 0)
+
+            VStack(spacing: 2) {
+                timeline(layout: .inline)
+                HStack(spacing: 0) {
+                    transportRow(large: false)
+                    Spacer(minLength: 12)
+                    lockButton(stacked: false)
+                    speedMenu(stacked: false)
+                    subtitlesButton(stacked: false)
+                    fitButton(stacked: false)
+                    rotateButton(stacked: false)
+                }
+                // The buttons' own padding lines their edges up with the times above.
+                .padding(.horizontal, -10)
                 .opacity(isScrubbingTimeline ? 0 : 1)
+            }
+            .playerControlArea()
         }
+        .padding(.top, insets.top + 14)
+        .padding(.bottom, insets.bottom + 4)
+        .padding(.horizontal, side)
     }
 
     /// Portrait: the controls sit in the space above and below the picture instead of covering it.
@@ -476,7 +473,7 @@ private extension VLCPlayerViewController.VLCPlayerView {
 
             VStack(spacing: 16) {
                 timeline(layout: .stacked)
-                transport
+                transportRow(large: true)
                     .opacity(isScrubbingTimeline ? 0 : 1)
                 HStack(spacing: 0) {
                     lockButton(stacked: true)
@@ -572,34 +569,33 @@ private extension VLCPlayerViewController.VLCPlayerView {
 
     // MARK: Play controls
 
-    var transport: some View {
+    /// Previous, play/pause and next; previous and next show when there's more than one video.
+    /// Skipping 10 seconds is a double tap on either side of the picture.
+    func transportRow(large: Bool) -> some View {
         let hasPlaylist = viewModel.playlist.count > 1
-        return HStack(spacing: hasPlaylist ? 16 : 36) {
+        return HStack(spacing: large ? 28 : 4) {
             if hasPlaylist {
-                transportButton("backward.end.fill", size: 22, label: "Previous video", enabled: viewModel.hasPrevious) {
+                transportButton("backward.end.fill", size: large ? 24 : 20, frame: large ? 56 : 44,
+                                label: "Previous video", enabled: viewModel.hasPrevious) {
                     viewModel.moveInPlaylist(by: -1)
                 }
             }
-            transportButton("gobackward.10", size: 30, label: "Back 10 seconds", enabled: mediaTimeDuration > 0) {
-                skip(by: -10)
-            }
-            playPauseButton
-            transportButton("goforward.10", size: 30, label: "Forward 10 seconds", enabled: mediaTimeDuration > 0) {
-                skip(by: 10)
-            }
+            playPauseButton(size: large ? 68 : 52)
             if hasPlaylist {
-                transportButton("forward.end.fill", size: 22, label: "Next video", enabled: viewModel.hasNext) {
+                transportButton("forward.end.fill", size: large ? 24 : 20, frame: large ? 56 : 44,
+                                label: "Next video", enabled: viewModel.hasNext) {
                     viewModel.moveInPlaylist(by: 1)
                 }
             }
         }
     }
 
-    func transportButton(_ symbol: String, size: CGFloat, label: String, enabled: Bool, action: @escaping () -> Void) -> some View {
+    func transportButton(_ symbol: String, size: CGFloat, frame: CGFloat, label: String, enabled: Bool,
+                         action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.system(size: size, weight: .medium))
-                .frame(width: 52, height: 52)
+                .frame(width: frame, height: frame)
                 .contentShape(Rectangle())
         }
         .buttonStyle(HozonPressStyle())
@@ -610,7 +606,7 @@ private extension VLCPlayerViewController.VLCPlayerView {
         .accessibilityLabel(label)
     }
 
-    var playPauseButton: some View {
+    func playPauseButton(size: CGFloat) -> some View {
         Button {
             guard !isRestoringPlayback, !isLoadingMedia else { return }
             togglePlayback()
@@ -620,11 +616,11 @@ private extension VLCPlayerViewController.VLCPlayerView {
                 if isLoadingMedia {
                     ProgressView().tint(Color(white: 0.12))
                 } else {
-                    playPauseSymbol
+                    playPauseSymbol(size: (size * 0.38).rounded())
                 }
             }
-            .frame(width: 72, height: 72)
-            .shadow(color: .black.opacity(0.3), radius: 14, y: 6)
+            .frame(width: size, height: size)
+            .shadow(color: .black.opacity(0.3), radius: 12, y: 5)
             .contentShape(Circle())
         }
         .buttonStyle(HozonPressStyle())
@@ -632,12 +628,12 @@ private extension VLCPlayerViewController.VLCPlayerView {
     }
 
     @ViewBuilder
-    var playPauseSymbol: some View {
+    func playPauseSymbol(size: CGFloat) -> some View {
         let symbol = Image(systemName: showsPlayingState ? "pause.fill" : "play.fill")
-            .font(.system(size: 28, weight: .semibold))
+            .font(.system(size: size, weight: .semibold))
             .foregroundStyle(Color(red: 0.043, green: 0.043, blue: 0.059))
             // The play triangle looks centered a little right of the middle.
-            .offset(x: showsPlayingState ? 0 : 2)
+            .offset(x: showsPlayingState ? 0 : (size * 0.08).rounded())
         if #available(iOS 17.0, *) {
             symbol.contentTransition(.symbolEffect(.replace.downUp, options: .speed(3)))
         } else {
@@ -696,7 +692,7 @@ private extension VLCPlayerViewController.VLCPlayerView {
             fitMode = fitMode.next
             showHUD(fitMode.title, icon: "aspectratio")
         } label: {
-            PlayerActionLabel(systemName: "aspectratio", title: stacked ? "Fit" : fitMode.title, stacked: stacked)
+            PlayerActionLabel(systemName: "aspectratio", title: "Fit", stacked: stacked)
         }
         .buttonStyle(HozonPressStyle())
         .accessibilityLabel("Video fit: \(fitMode.title). Tap for \(fitMode.next.title).")

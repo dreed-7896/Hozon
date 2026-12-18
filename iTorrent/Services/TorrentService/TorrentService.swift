@@ -30,6 +30,8 @@ class TorrentService: @unchecked Sendable, ObservableObject {
     init() { setup() }
 
     static let downloadPath: URL = try! FileManager.default.url(for: .documentDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
+    /// Where downloads are saved: torrents (their default location) and file downloads alike.
+    static let downloadsFolder: URL = downloadPath.appending(path: "Downloads", directoryHint: .isDirectory)
     private static let configurationPath: URL = {
         try! FileManager.default
             .url(for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true)
@@ -46,8 +48,8 @@ class TorrentService: @unchecked Sendable, ObservableObject {
     private lazy var session: Session = {
         configureOpenSSLCerts()
         var settings = Session.Settings()
-        print("Working directory: \(Self.downloadPath.path())")
-        return .init(Self.downloadPath, torrentsPath: Self.torrentPath, fastResumePath: Self.fastResumePath, settings: .fromPreferences(with: []), storages: PreferencesStorage.shared.storageScopes)
+        print("Working directory: \(Self.downloadsFolder.path())")
+        return .init(Self.downloadsFolder, torrentsPath: Self.torrentPath, fastResumePath: Self.fastResumePath, settings: .fromPreferences(with: []), storages: PreferencesStorage.shared.storageScopes)
     }()
 
     private let disposeBag = DisposeBag()

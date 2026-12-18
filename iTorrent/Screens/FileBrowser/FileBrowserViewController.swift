@@ -74,9 +74,13 @@ final class FileBrowserViewController: UITableViewController,
         definesPresentationContext = true
         let videos = UIBarButtonItem(title: "Videos", image: Icon.film.image(22),
                                     primaryAction: UIAction(title: "Videos", image: Icon.film.image(22)) { [weak self] _ in
-            self?.navigationController?.pushViewController(VideoGalleryViewController(), animated: true)
+            guard let self else { return }
+            let isRoot = self.directory.standardizedFileURL == self.rootDirectory.standardizedFileURL
+                && self.rootDirectory.standardizedFileURL == TorrentService.downloadPath.standardizedFileURL
+            let gallery = VideoGalleryViewController(folder: self.directory, folderName: isRoot ? nil : self.title)
+            self.navigationController?.pushViewController(gallery, animated: true)
         })
-        videos.accessibilityLabel = "Video gallery"
+        videos.accessibilityLabel = "Videos in this folder"
         navigationItem.rightBarButtonItems = [sortButton, videos]
         configureSortMenu()
 
@@ -147,7 +151,7 @@ final class FileBrowserViewController: UITableViewController,
                 files.removeAll { $0.name == "config" }
             }
             // Regular downloads have private UUID containers. Show their actual filenames.
-            if directory.standardizedFileURL == TorrentService.downloadPath.appendingPathComponent("Downloads").standardizedFileURL {
+            if directory.standardizedFileURL == TorrentService.downloadsFolder.standardizedFileURL {
                 files = files.flatMap { entry in
                     if entry.isDirectory, UUID(uuidString: entry.name) != nil {
                         return (try? readEntries(at: entry.url)) ?? []
