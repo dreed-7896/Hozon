@@ -400,6 +400,10 @@ private final class PlaybackClock {
     var landingTarget: TimeInterval?
     var landingSince: CFTimeInterval = 0
     var landingRetried = false
+    /// How far this file's seeks land from where they're aimed (some files are off by a fixed amount).
+    var seekCorrection: TimeInterval = 0
+    /// Where a saved file starts (where it was left), once it can seek.
+    var pendingStart: TimeInterval?
 }
 
 // MARK: - Layout
@@ -1376,6 +1380,9 @@ private extension VLCPlayerViewController.VLCPlayerView {
         // The video before this one (next, previous or a deleted one's neighbour) keeps its place.
         saveProgress()
         clock.progressURL = nil
+        clock.pendingStart = nil
+        clock.landingTarget = nil
+        clock.seekCorrection = 0
         resetGestures()
         didStartPlayback = false
         await player.stopAndWait()
@@ -1409,7 +1416,15 @@ private extension VLCPlayerViewController.VLCPlayerView {
                 start = position
                 resumed = true
             }
-            if start > 1 { media.addOption(":start-time=\(Int(start))") }
+            if start > 1 {
+                // A saved file starts at the beginning and seeks once it can: libVLC's start-time
+                // option shifted every later seek of some files by the start position.
+                if url.isFileURL {
+                    clock.pendingStart = start
+                } else {
+                    media.addOption(":start-time=\(Int(start))")
+                }
+            }
             try Task.checkCancellation()
             guard viewModel.url == url else { return }
             try player.play(media)
@@ -1442,6 +1457,12 @@ private extension VLCPlayerViewController.VLCPlayerView {
             switch event {
             case .timeChanged(let time):
                 guard !isSeeking else { continue }
+                if clock.pendingStart != nil {
+                    applyPendingStart()
+                    // Still can't seek a few seconds in: it plays from the start.
+                    if clock.pendingStart != nil, time.timeInterval > 3 { clock.pendingStart = nil }
+                    continue
+                }
                 let newPlaybackTime = max(time.timeInterval, 0)
                 // Just after a seek the player can still report the old position; skip those.
                 if CACurrentMediaTime() - clock.lastSeekAt < 0.6, abs(newPlaybackTime - clock.lastSeekTarget) > 1.5 { continue }
@@ -1459,6 +1480,7 @@ private extension VLCPlayerViewController.VLCPlayerView {
             case .lengthChanged(let duration):
                 updateMediaTimeDuration(duration.timeInterval)
                 updateNowPlaying(duration: duration.timeInterval)
+                applyPendingStart()
             case .tracksChanged, .mediaChanged:
                 applySubtitlePreference()
             case .stateChanged:
@@ -1872,7 +1894,8 @@ private extension VLCPlayerViewController.VLCPlayerView {
             return
         }
 
-        try? player.seek(to: .milliseconds(Int64((clampedTime * 1_000).rounded())), fast: fast)
+        let aimed = max(0, clampedTime - clock.seekCorrection)
+        try? player.seek(to: .milliseconds(Int64((aimed * 1_000).rounded())), fast: fast)
         if wasPlaying {
             pendingPausedSeekRefreshTime = nil
         } else if !fast {
@@ -1924,26 +1947,39 @@ private extension VLCPlayerViewController.VLCPlayerView {
         clock.landingRetried = false
     }
 
-    /// Some files (without a seek index, like saved web streams) land a seek by time somewhere
-    /// else. If the reports after a drag's seek settle away from where it stopped, it tries once
-    /// more, by position in the file.
+    /// Starts a saved file where it was left, once it knows its length and can seek.
+    func applyPendingStart() {
+        guard let start = clock.pendingStart, mediaTimeDuration > 0, player.isSeekable else { return }
+        clock.pendingStart = nil
+        seek(to: start)
+        clock.landingTarget = start
+        clock.landingSince = CACurrentMediaTime()
+        clock.landingRetried = false
+    }
+
+    /// Some files land every seek the same distance from where it was aimed. The reports after a
+    /// drag's seek show how far; seeks then aim that much the other way. If the corrected seek
+    /// misses too, it goes back to plain seeks.
     func checkSeekLanding(at time: TimeInterval) {
         guard let target = clock.landingTarget else { return }
         let elapsed = CACurrentMediaTime() - clock.landingSince
-        if abs(time - target) <= 3 || elapsed > 6 {
+        if abs(time - target) <= 3 {
             clock.landingTarget = nil
             return
         }
         // Still settling.
         guard elapsed > 1.2 else { return }
         clock.landingTarget = nil
-        guard !clock.landingRetried, mediaTimeDuration > 0 else { return }
+        guard elapsed <= 6, mediaTimeDuration > 0 else { return }
+        if clock.landingRetried {
+            clock.seekCorrection = 0
+            return
+        }
+        clock.seekCorrection += time - target
+        seek(to: target)
+        clock.landingTarget = target
+        clock.landingSince = CACurrentMediaTime()
         clock.landingRetried = true
-        clock.time = target
-        clock.lastSeekAt = CACurrentMediaTime()
-        clock.lastSeekTarget = target
-        currentPlaybackTime = target
-        player.seek(toPosition: PlaybackPosition(target / mediaTimeDuration))
     }
 }
 

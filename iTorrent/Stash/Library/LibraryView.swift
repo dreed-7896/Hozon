@@ -174,7 +174,7 @@ struct LibraryScreen: View {
         } else if isFirstRun {
             LibraryFirstRun(actions: actions)
         } else {
-            LibraryFolderGrid(folders: store.roots, progress: progress, actions: actions, showsAddCard: true)
+            LibraryFolderGrid(folders: store.roots, progress: progress, actions: actions)
             if !store.rootItems.isEmpty {
                 LibrarySectionHeader(title: "Files")
                     .padding(.top, 4)
@@ -318,8 +318,6 @@ struct LibraryFolderGrid: View {
     let folders: [LibraryStore.Folder]
     @ObservedObject var progress: PlaybackProgress
     let actions: LibraryActions
-    /// A last card that adds a folder from the Files app.
-    var showsAddCard = false
 
     var body: some View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 14, alignment: .top)], alignment: .leading, spacing: 20) {
@@ -331,14 +329,6 @@ struct LibraryFolderGrid: View {
                 }
                 .buttonStyle(HozonPressStyle())
                 .contextMenu { folderMenu(folder) }
-            }
-            if showsAddCard {
-                Button {
-                    actions.addLocation()
-                } label: {
-                    LibraryAddFolderCard()
-                }
-                .buttonStyle(HozonPressStyle())
             }
         }
     }
@@ -522,34 +512,5 @@ private struct LibraryContinueButton: View {
         .buttonStyle(HozonPressStyle())
         .accessibilityLabel("Continue watching")
         .accessibilityValue(title)
-    }
-}
-
-/// The last folder card: adds a folder from the Files app.
-private struct LibraryAddFolderCard: View {
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .strokeBorder(Color.sLine2, style: StrokeStyle(lineWidth: 1.5, dash: [6, 5]))
-                .aspectRatio(16 / 10, contentMode: .fit)
-                .overlay {
-                    Image(systemName: "plus")
-                        .font(.system(size: 24, weight: .semibold))
-                        .foregroundStyle(Color.sText2)
-                }
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Add a folder")
-                    .font(.sInter(15, .semibold))
-                    .foregroundStyle(Color.sText)
-                Text("From the Files app")
-                    .font(.sInter(13))
-                    .foregroundStyle(Color.sText3)
-            }
-            .padding(.horizontal, 2)
-        }
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Add a folder from the Files app")
-        .accessibilityAddTraits(.isButton)
     }
 }

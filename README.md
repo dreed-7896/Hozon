@@ -15,7 +15,7 @@ Every successful build on `main` publishes a new IPA to it. iOS/iPadOS 16 or lat
 ## Library (home)
 
 - Your folders as cards: Downloads first, then your own folders, then folders added from the Files app (and torrent storage locations). Each card shows pictures of the videos inside, how many are downloading, how much is watched, and what it holds
-- **Add a folder** reads a folder from the Files app where it is (On My iPhone, iCloud Drive, another app's folder, a USB drive), without copying; hold its card to remove it from the Library (the files stay)
+- **Add a folder from Files** (in the menu at the top) reads a folder from the Files app where it is (On My iPhone, iCloud Drive, another app's folder, a USB drive), without copying; hold its card to remove it from the Library (the files stay)
 - A floating play button over the dock continues the video you were last watching
 - A folder shows its folders, then its files: each video with its picture, length, and Watched or the time left; anything still downloading with its live progress and status (downloading, paused, waiting); sort by name, newest or size, make a folder, import into it, or see all its videos (and its subfolders') in a grid
 - Videos pick up where you left off, from anywhere they're opened; next and previous play the folder's other videos. Played to the end counts as watched

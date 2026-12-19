@@ -61,46 +61,45 @@ final class AppRootController: UIViewController {
         super.viewDidLoad()
         view.backgroundColor = SColor.bg
 
-        for child in [downloads, library] as [UIViewController] {
-            addChild(child)
-            child.didMove(toParent: self)
-        }
-        install(controller(for: section).view)
+        attach(controller(for: section))
     }
 
-    /// Only the home on screen is in the view hierarchy (as with tabs). A hidden one kept its
-    /// last safe area, so its bar could come back laid out under the status bar.
-    private func install(_ home: UIView) {
-        home.frame = view.bounds
-        home.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        view.addSubview(home)
-        home.setNeedsLayout()
-        home.layoutIfNeeded()
+    /// Only the home on screen is a child, with its view in the hierarchy (as with tabs); UIKit
+    /// tells it when it appears and lays it out with the real safe area.
+    private func attach(_ home: UIViewController) {
+        addChild(home)
+        home.view.frame = view.bounds
+        home.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        view.addSubview(home.view)
+        home.didMove(toParent: self)
     }
 
-    // Only the home on screen hears that it appears or goes away.
-    override var shouldAutomaticallyForwardAppearanceMethods: Bool { false }
-
-    override func viewWillAppear(_ animated: Bool) {
-        super.viewWillAppear(animated)
-        controller(for: section).beginAppearanceTransition(true, animated: animated)
+    private func detach(_ home: UIViewController) {
+        home.willMove(toParent: nil)
+        home.view.removeFromSuperview()
+        home.removeFromParent()
     }
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        controller(for: section).endAppearanceTransition()
         // Back on a home, however the browser went away.
         if presentedViewController !== browser { isBrowserVisible = false }
+        repairHomeLayoutIfNeeded()
     }
 
-    override func viewWillDisappear(_ animated: Bool) {
-        super.viewWillDisappear(animated)
-        controller(for: section).beginAppearanceTransition(false, animated: animated)
-    }
-
-    override func viewDidDisappear(_ animated: Bool) {
-        super.viewDidDisappear(animated)
-        controller(for: section).endAppearanceTransition()
+    /// After a full-screen cover (the browser, the player) goes away, a home could come back with
+    /// a stale safe area, its bar up under the status bar. Putting it back in place recomputes it.
+    private func repairHomeLayoutIfNeeded() {
+        guard let window = view.window, presentedViewController == nil else { return }
+        let home = controller(for: section)
+        guard home.parent === self else { return }
+        let expected = window.safeAreaInsets.top
+        let barTop = home.isNavigationBarHidden ? expected : home.navigationBar.frame.minY
+        guard abs(home.view.safeAreaInsets.top - expected) > 1 || abs(barTop - expected) > 1 else { return }
+        detach(home)
+        attach(home)
+        home.view.setNeedsLayout()
+        home.view.layoutIfNeeded()
     }
 
     // The homes stay upright on iPhone (turning them sideways and back left their tops under the
@@ -128,20 +127,15 @@ final class AppRootController: UIViewController {
         guard section != self.section else { return }
         let outgoing = controller(for: self.section)
         let incoming = controller(for: section)
-        outgoing.view.endEditing(true)
+        if outgoing.isViewLoaded { outgoing.view.endEditing(true) }
         let visible = viewIfLoaded?.window != nil && presentedViewController == nil
-        if visible {
-            outgoing.beginAppearanceTransition(false, animated: false)
-            incoming.beginAppearanceTransition(true, animated: false)
-        }
         self.section = section
         if isViewLoaded {
-            install(incoming.view)
-            outgoing.view.removeFromSuperview()
+            // UIKit tells each one it goes away or appears as its view leaves or joins the window.
+            detach(outgoing)
+            attach(incoming)
         }
         if visible {
-            outgoing.endAppearanceTransition()
-            incoming.endAppearanceTransition()
             // A quick fade, so the switch doesn't flash.
             incoming.view.alpha = 0
             UIView.animate(withDuration: 0.16, delay: 0, options: [.curveEaseOut, .allowUserInteraction]) {
