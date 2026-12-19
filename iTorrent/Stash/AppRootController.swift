@@ -250,7 +250,7 @@ final class AppRootController: UIViewController {
         downloads.view.endEditing(true)
         // Only the browser is up: slide it down. Otherwise close everything at once.
         let animated = presented === browser && browser.presentedViewController == nil && completion == nil
-        let close = { [weak self] in
+        let close: () -> Void = { [weak self] in
             self?.dismiss(animated: animated) { completion?() }
         }
         if presented === browser { turnBrowserUpright(then: close) } else { close() }
