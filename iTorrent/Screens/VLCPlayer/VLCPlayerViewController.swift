@@ -33,9 +33,14 @@ class VLCPlayerViewController: BaseHostingController<VLCPlayerViewController.Bod
     private var originalIdleTimerDisabled = false
     private var originalOrientation: UIInterfaceOrientation = .portrait
     private var isClosing = false
+    /// While closing from landscape: turn back upright before going, so the screen underneath
+    /// never turns (turning as it came back left its top under the status bar).
+    private var turnsUprightToClose = false
+    private var didFinishClose = false
 
     override var supportedInterfaceOrientations: UIInterfaceOrientationMask {
-        viewModel.isLandscape ? .landscape : .portrait
+        if turnsUprightToClose { return originalOrientation.isLandscape ? .landscape : .portrait }
+        return viewModel.isLandscape ? .landscape : .portrait
     }
 
     override var preferredInterfaceOrientationForPresentation: UIInterfaceOrientation {
@@ -139,12 +144,34 @@ class VLCPlayerViewController: BaseHostingController<VLCPlayerViewController.Bod
             UIView.animate(withDuration: 0.2, delay: 0, options: [.curveEaseIn]) {
                 container.alpha = 0
             } completion: { [weak self] _ in
-                self?.dismiss(animated: false)
+                guard let self else { return }
+                // Turn upright while out of sight, then go.
+                self.turnsUprightToClose = true
+                self.setNeedsUpdateOfSupportedInterfaceOrientations()
+                self.navigationController?.setNeedsUpdateOfSupportedInterfaceOrientations()
+                let mask: UIInterfaceOrientationMask = self.originalOrientation.isLandscape ? .landscape : .portrait
+                self.view.window?.windowScene?.requestGeometryUpdate(.iOS(interfaceOrientations: mask)) { [weak self] _ in
+                    self?.finishClose()
+                }
+                // Done turning (or it couldn't): close.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in self?.finishClose() }
             }
         } else {
             (navigationController ?? self).modalTransitionStyle = .crossDissolve
             dismiss(animated: true)
         }
+    }
+
+    private func finishClose() {
+        guard isClosing, !didFinishClose else { return }
+        didFinishClose = true
+        dismiss(animated: false)
+    }
+
+    override func viewWillTransition(to size: CGSize, with coordinator: UIViewControllerTransitionCoordinator) {
+        super.viewWillTransition(to: size, with: coordinator)
+        guard turnsUprightToClose else { return }
+        coordinator.animate(alongsideTransition: nil) { [weak self] _ in self?.finishClose() }
     }
 
     private func rotatePlayer() {
@@ -200,6 +227,8 @@ class VLCPlayerViewController: BaseHostingController<VLCPlayerViewController.Bod
         @State private var remoteCommands = RemoteCommandController()
         /// Picture in Picture, once the video view has set it up.
         @State private var pipController: PiPController?
+        /// Settings › Player › Picture in Picture.
+        @AppStorage("player.pictureInPicture") private var pictureInPictureEnabled = true
         /// Playback settings or subtitles, beside the picture (landscape) or under it (portrait).
         @State private var panel: PlayerPanel?
         /// Locked controls: a tap only brings up the Unlock button.
@@ -482,11 +511,14 @@ private extension VLCPlayerViewController.VLCPlayerView {
 
             VStack(spacing: 2) {
                 timeline(layout: .inline)
-                HStack(spacing: 0) {
+                // Previous, play/pause and next in the middle; Fit and Rotate at the end.
+                ZStack {
                     transportRow(large: false)
-                    Spacer(minLength: 12)
-                    fitButton(stacked: false)
-                    rotateButton(stacked: false)
+                    HStack(spacing: 0) {
+                        Spacer(minLength: 0)
+                        fitButton(stacked: false)
+                        rotateButton(stacked: false)
+                    }
                 }
                 // The buttons' own padding lines their edges up with the times above.
                 .padding(.horizontal, -10)
@@ -567,7 +599,8 @@ private extension VLCPlayerViewController.VLCPlayerView {
             if let download = viewModel.downloadAction {
                 saveButton(download)
             }
-            if let pipController, pipController.isPossible || pipController.isActive {
+            if let pipController, pictureInPictureEnabled || pipController.isActive,
+               pipController.isPossible || pipController.isActive {
                 PlayerCircleButton(systemName: pipController.isActive ? "pip.exit" : "pip.enter",
                                    label: pipController.isActive ? "Stop Picture in Picture" : "Picture in Picture") {
                     pipController.toggle()

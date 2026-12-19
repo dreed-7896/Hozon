@@ -49,6 +49,19 @@ enum MediaTitle {
         return (title, details.isEmpty ? nil : details.joined(separator: " · "))
     }
 
+    /// What to call a video: the clean title, except that an episode keeps its number and its own
+    /// name when the file has one ("Show.Name.S01E03.Tide.Pools.1080p" → "Show Name S01E03 · Tide Pools",
+    /// "1080p"), so episodes of one show don't all read the same.
+    static func display(_ raw: String) -> (title: String, detail: String?) {
+        let cleaned = clean(raw)
+        guard let episode = episode(in: raw), cleaned.title != raw else { return cleaned }
+        let number = String(format: "S%02dE%02d", episode.season, episode.episode)
+        var title = "\(cleaned.title) \(number)"
+        if let name = episodeTitle(in: raw) { title += " · \(name)" }
+        let rest = (cleaned.detail ?? "").components(separatedBy: " · ").filter { !$0.isEmpty && $0 != number }
+        return (title, rest.isEmpty ? nil : rest.joined(separator: " · "))
+    }
+
     /// Season and episode from a release-style name: "Show.Name.S02E05.720p" → (2, 5).
     static func episode(in raw: String) -> (season: Int, episode: Int)? {
         guard let match = firstMatch(episodePattern, in: raw),

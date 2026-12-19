@@ -239,7 +239,7 @@ final class LibraryStore: ObservableObject {
             guard let url = FileDownloadService.shared.fileURL(download.id),
                   !FileManager.default.fileExists(atPath: url.path) else { continue }
             let kind = Self.kind(of: url)
-            var title = kind == .video ? MediaTitle.clean(url.deletingPathExtension().lastPathComponent).title : url.lastPathComponent
+            var title = kind == .video ? MediaTitle.display(url.deletingPathExtension().lastPathComponent).title : url.lastPathComponent
             if kind == .video, let pageTitle = download.title, !pageTitle.isEmpty { title = pageTitle }
             pending.append(Item(url: url, kind: kind, size: download.totalBytes, added: download.createdAt,
                                 title: title, detail: nil, isIncomplete: true, isPending: true))
@@ -325,7 +325,7 @@ final class LibraryStore: ObservableObject {
                 let isIncomplete = incomplete.contains(LibraryPath.normalized(url))
                 let item: Item
                 if kind == .video {
-                    let cleaned = MediaTitle.clean(url.deletingPathExtension().lastPathComponent)
+                    let cleaned = MediaTitle.display(url.deletingPathExtension().lastPathComponent)
                     item = Item(url: url, kind: kind, size: size, added: added, title: cleaned.title, detail: cleaned.detail, isIncomplete: isIncomplete)
                 } else {
                     item = Item(url: url, kind: kind, size: size, added: added, title: url.lastPathComponent, detail: nil, isIncomplete: isIncomplete)

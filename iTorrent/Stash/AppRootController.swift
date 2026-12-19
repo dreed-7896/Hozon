@@ -83,8 +83,18 @@ final class AppRootController: UIViewController {
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         // Back on a home, however the browser went away.
-        if presentedViewController !== browser { isBrowserVisible = false }
+        if presentedViewController !== browser {
+            isBrowserVisible = false
+            browser.turnsUprightToClose = false
+        }
         repairHomeLayoutIfNeeded()
+        // Anything still settling (a turn, the status bar coming back) gets a second look.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in self?.repairHomeLayoutIfNeeded() }
+    }
+
+    override func viewWillTransition(to size: CGSize, with coordinator: UIViewControllerTransitionCoordinator) {
+        super.viewWillTransition(to: size, with: coordinator)
+        coordinator.animate(alongsideTransition: nil) { [weak self] _ in self?.repairHomeLayoutIfNeeded() }
     }
 
     /// After a full-screen cover (the browser, the player) goes away, a home could come back with
@@ -98,6 +108,11 @@ final class AppRootController: UIViewController {
         guard abs(home.view.safeAreaInsets.top - expected) > 1 || abs(barTop - expected) > 1 else { return }
         detach(home)
         attach(home)
+        // Hiding and showing the bar places it below the status bar again.
+        if !home.isNavigationBarHidden {
+            home.setNavigationBarHidden(true, animated: false)
+            home.setNavigationBarHidden(false, animated: false)
+        }
         home.view.setNeedsLayout()
         home.view.layoutIfNeeded()
     }
@@ -193,11 +208,27 @@ final class AppRootController: UIViewController {
         }
         browser.view.endEditing(true)
         isBrowserVisible = false
-        // Dismissing from here also closes anything the browser itself presented.
-        dismiss(animated: animated) {
-            UIAccessibility.post(notification: .screenChanged, argument: nil)
-            completion?()
+        turnBrowserUpright { [weak self] in
+            // Dismissing from here also closes anything the browser itself presented.
+            self?.dismiss(animated: animated) {
+                UIAccessibility.post(notification: .screenChanged, argument: nil)
+                completion?()
+            }
         }
+    }
+
+    /// The browser can turn sideways, the homes can't (on iPhone). A sideways browser turns
+    /// upright before it goes, so the home under it never turns as it comes back (turning then
+    /// left its bar up under the status bar).
+    private func turnBrowserUpright(then action: @escaping () -> Void) {
+        guard traitCollection.userInterfaceIdiom != .pad, presentedViewController === browser,
+              let scene = browser.view.window?.windowScene, scene.interfaceOrientation.isLandscape else {
+            action()
+            return
+        }
+        browser.turnsUprightToClose = true
+        scene.requestGeometryUpdate(.iOS(interfaceOrientations: .portrait))
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.45, execute: action)
     }
 
     // MARK: - Navigation
@@ -219,7 +250,10 @@ final class AppRootController: UIViewController {
         downloads.view.endEditing(true)
         // Only the browser is up: slide it down. Otherwise close everything at once.
         let animated = presented === browser && browser.presentedViewController == nil && completion == nil
-        dismiss(animated: animated) { completion?() }
+        let close = { [weak self] in
+            self?.dismiss(animated: animated) { completion?() }
+        }
+        if presented === browser { turnBrowserUpright(then: close) } else { close() }
     }
 
     /// Opens `url` in a new browser tab. Returns false if there's no browser.

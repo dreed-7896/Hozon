@@ -128,6 +128,18 @@ final class BrowserViewController: UIViewController {
 
     override var preferredStatusBarStyle: UIStatusBarStyle { statusBarStyle }
 
+    /// Set while closing from landscape on iPhone: the browser turns upright before it goes.
+    var turnsUprightToClose = false {
+        didSet {
+            guard turnsUprightToClose != oldValue else { return }
+            setNeedsUpdateOfSupportedInterfaceOrientations()
+        }
+    }
+
+    override var supportedInterfaceOrientations: UIInterfaceOrientationMask {
+        turnsUprightToClose ? .portrait : super.supportedInterfaceOrientations
+    }
+
     /// VoiceOver's escape gesture goes back to Downloads (unless the address bar is being edited).
     override func accessibilityPerformEscape() -> Bool {
         if isEditingAddress {

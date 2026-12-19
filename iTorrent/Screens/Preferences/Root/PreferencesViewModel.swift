@@ -91,6 +91,12 @@ private extension PreferencesViewModel {
             }
         })
 
+        sections.append(.init(id: "player", header: "Player", footer: "Off: the player has no Picture in Picture button.") {
+            PRSwitchViewModel(with: .init(title: "Picture in Picture", value: Binding(
+                get: { UserDefaults.standard.object(forKey: "player.pictureInPicture") as? Bool ?? true },
+                set: { UserDefaults.standard.set($0, forKey: "player.pictureInPicture") })))
+        })
+
         sections.append(.init(id: "downloads", header: "Downloads", footer: "Limits are shared by files and torrents. Zero means unlimited. Download parts applies to new file downloads; servers without range support use one connection.") {
             PRButtonViewModel(with: .init(title: "Active transfers", value: preferences.$maxActiveTorrents.map { $0 == 0 ? %"preferences.speedLimits.unlimited" : "\($0)" }.eraseToAnyPublisher()) { [unowned self] in
                 textInput(title: "Active transfers", placeholder: %"preferences.speedLimits.unlimited", defaultValue: "\(preferences.maxActiveTorrents)", type: .numberPad) { [unowned self] res in

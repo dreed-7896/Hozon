@@ -59,14 +59,14 @@ class VLCPlayerViewModel: BaseViewModelWith<VLCPlayerViewModel.Config>, Observab
         if let customTitle, !customTitle.isEmpty, url == playlist.first { return customTitle }
         guard let url else { return "" }
         if !url.isFileURL, url.lastPathComponent.isEmpty || url.lastPathComponent == "/" { return url.host ?? "Video" }
-        return MediaTitle.clean(fileName(url)).title
+        return MediaTitle.display(fileName(url)).title
     }
 
     /// Year, episode and resolution from a release-style file name ("2026 · 1080p").
     var displayDetail: String? {
         guard let url, url.isFileURL else { return nil }
         if let customTitle, !customTitle.isEmpty, url == playlist.first { return nil }
-        return MediaTitle.clean(fileName(url)).detail
+        return MediaTitle.display(fileName(url)).detail
     }
 
     private func fileName(_ url: URL) -> String {
