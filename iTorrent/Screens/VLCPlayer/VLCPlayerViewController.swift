@@ -227,7 +227,7 @@ class VLCPlayerViewController: BaseHostingController<VLCPlayerViewController.Bod
         @State private var remoteCommands = RemoteCommandController()
         /// Picture in Picture, once the video view has set it up.
         @State private var pipController: PiPController?
-        /// Settings › Player › Picture in Picture.
+        /// Settings › Player › Picture in Picture. Read once: the video view is chosen when the player opens.
         @AppStorage("player.pictureInPicture") private var pictureInPictureEnabled = true
         /// Playback settings or subtitles, beside the picture (landscape) or under it (portrait).
         @State private var panel: PlayerPanel?
@@ -1371,6 +1371,17 @@ private extension VLCPlayerViewController.VLCPlayerView {
         }
     }
 
+    /// With Picture in Picture off (Settings › Player) the video draws in a plain view, so iOS has
+    /// nothing to float when you leave the app.
+    @ViewBuilder
+    var videoSurface: some View {
+        if pictureInPictureEnabled {
+            PiPVideoView(player, controller: $pipController, startsAutomaticallyFromInline: false, managesAudioSession: false)
+        } else {
+            SwiftVLC.VideoView(player)
+        }
+    }
+
     func videoOutput(in screen: CGSize) -> some View {
         let insets = viewModel.playerSafeAreaInsets
         let safe = fitMode == .safeWidth
@@ -1378,7 +1389,7 @@ private extension VLCPlayerViewController.VLCPlayerView {
         let height = max(1, screen.height - (safe ? insets.top + insets.bottom : 0))
         let videoWidth = fitMode == .fullHeight ? height * videoAspect : width
         let videoHeight = fitMode == .fullHeight ? height : width / videoAspect
-        return PiPVideoView(player, controller: $pipController, startsAutomaticallyFromInline: false, managesAudioSession: false)
+        return videoSurface
             .frame(width: videoWidth, height: videoHeight)
             .frame(width: width, height: height, alignment: .center)
             .clipped()

@@ -56,7 +56,7 @@ private extension PreferencesViewModel {
             colorPickerVM
         })
 
-        sections.append(.init(id: "player", header: "Player", footer: "Off: the player has no Picture in Picture button.") {
+        sections.append(.init(id: "player", header: "Player", footer: "Off: no Picture in Picture button, and the video doesn't float in a window when you leave Hozon. Applies to videos you open next.") {
             PRSwitchViewModel(with: .init(title: "Picture in Picture", value: Binding(
                 get: { UserDefaults.standard.object(forKey: "player.pictureInPicture") as? Bool ?? true },
                 set: { UserDefaults.standard.set($0, forKey: "player.pictureInPicture") })))
