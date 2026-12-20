@@ -29,7 +29,6 @@ final class PlaybackProgress: ObservableObject {
 
     @Published private(set) var entries: [String: Entry] = [:]
     private let fileURL: URL
-    private var saveTask: Task<Void, Never>?
 
     private init() {
         let directory = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -37,11 +36,15 @@ final class PlaybackProgress: ObservableObject {
         fileURL = directory.appendingPathComponent("PlaybackProgress.json")
         if let data = try? Data(contentsOf: fileURL),
            let saved = try? JSONDecoder().decode([String: Entry].self, from: data) {
-            // Entries saved under a full path (the first version) move to the path inside storage.
+            // Entries the first version saved under a full path inside Hozon's own storage move to
+            // the path inside it. Paths elsewhere (folders added from the Files app) stay as they are.
+            let root = LibraryPath.normalized(TorrentService.downloadPath)
             var migrated: [String: Entry] = [:]
             for (key, entry) in saved {
-                if !key.hasPrefix("docs:"), let range = key.range(of: "/Documents/") {
-                    migrated["docs:" + String(key[range.upperBound...])] = entry
+                var path = key
+                if path.hasPrefix("/private/var/") { path.removeFirst("/private".count) }
+                if !key.hasPrefix("docs:"), path.hasPrefix(root + "/") {
+                    migrated["docs:" + String(path.dropFirst(root.count + 1))] = entry
                 } else {
                     migrated[key] = entry
                 }
@@ -111,14 +114,9 @@ final class PlaybackProgress: ObservableObject {
         scheduleSave()
     }
 
+    /// Written right away: an app closed from the app switcher gets no chance to save later.
     private func scheduleSave() {
-        saveTask?.cancel()
-        saveTask = Task { @MainActor [weak self] in
-            try? await Task.sleep(for: .seconds(1))
-            guard let self, !Task.isCancelled else { return }
-            if let data = try? JSONEncoder().encode(self.entries) {
-                try? data.write(to: self.fileURL, options: .atomic)
-            }
-        }
+        guard let data = try? JSONEncoder().encode(entries) else { return }
+        try? data.write(to: fileURL, options: .atomic)
     }
 }

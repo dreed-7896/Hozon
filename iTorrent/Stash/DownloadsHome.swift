@@ -3,8 +3,8 @@
 //  Hozon
 //
 //  The pieces of the Downloads screen: the header above the list (what's transferring now and
-//  the filter chips), the first-run empty state, and the floating dock at the bottom (Library,
-//  Downloads and the Browser).
+//  the filter chips), the first-run empty state, and the floating dock at the bottom (Library
+//  and Downloads).
 //
 
 import Combine
@@ -256,7 +256,8 @@ private extension View {
 /// The first run: nothing downloaded yet.
 struct DownloadsEmptyView: View {
     var onPaste: () -> Void
-    var onBrowse: () -> Void
+    /// Goes to the Library, where files come in from the Files app.
+    var onImport: () -> Void
 
     var body: some View {
         ScrollView {
@@ -278,7 +279,7 @@ struct DownloadsEmptyView: View {
                         .font(.sDisplay(26, .heavy))
                         .tracking(-0.5)
                         .foregroundStyle(Color.sText)
-                    Text("Paste a link to a video, file or magnet, or find a video in the browser and save it.")
+                    Text("Paste a link to a video, a web page with a video, a file or a magnet.")
                         .font(.sInter(15))
                         .foregroundStyle(Color.sText3)
                         .multilineTextAlignment(.center)
@@ -287,14 +288,14 @@ struct DownloadsEmptyView: View {
 
                 VStack(spacing: 10) {
                     HozonCapsuleButton(title: "Paste a link", icon: .link, prominent: true, action: onPaste)
-                    HozonCapsuleButton(title: "Open browser", icon: .globe, action: onBrowse)
+                    HozonCapsuleButton(title: "Go to Library", icon: .film, action: onImport)
                 }
                 .frame(maxWidth: 320)
 
                 VStack(alignment: .leading, spacing: 14) {
-                    step(.globe, "Open a page in the browser and play the video")
-                    step(.saveVideo, "Tap the save button that appears")
-                    step(.playCircle, "Watch it here, offline, any time")
+                    step(.link, "Copy a link to a video, file or magnet")
+                    step(.downloads, "Paste it here; it downloads in the background")
+                    step(.playCircle, "Watch it in the Library, offline, any time")
                 }
                 .padding(16)
                 .frame(maxWidth: 360, alignment: .leading)
@@ -325,17 +326,16 @@ struct DownloadsEmptyView: View {
 
 // MARK: - Dock
 
-/// The floating bar at the bottom of Downloads: the Library, Downloads (this screen) and the Browser.
+/// The floating bar at the bottom of Downloads: the Library and Downloads (this screen).
 struct DownloadsDockView: View {
     var onLibrary: () -> Void
     var onDownloads: () -> Void
-    var onBrowser: () -> Void
 
     /// The dock's height.
     static let height = HozonDock.height
 
     var body: some View {
-        HozonDock(selected: .downloads, onLibrary: onLibrary, onDownloads: onDownloads, onBrowser: onBrowser)
+        HozonDock(selected: .downloads, onLibrary: onLibrary, onDownloads: onDownloads)
             .ignoresSafeArea()
     }
 }

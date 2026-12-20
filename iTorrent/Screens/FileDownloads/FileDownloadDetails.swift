@@ -46,7 +46,7 @@ class FileDownloadDetailsViewModel: BaseViewModelWith<UUID>, ObservableObject {
 
     func openWebsite() {
         guard let website else { return }
-        if !AppRootController.openInBrowser(website) { UIApplication.shared.open(website) }
+        UIApplication.shared.open(website)
     }
 
     func refetch() {

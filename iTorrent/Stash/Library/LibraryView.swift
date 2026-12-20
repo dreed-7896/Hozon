@@ -4,7 +4,7 @@
 //
 //  The Library, where the app opens: your folders (Downloads first, then your own, then the
 //  storage locations you added) as cards, and any files at the top of storage. Search finds
-//  files anywhere. The dock switches to Downloads or opens the browser.
+//  files anywhere. The dock switches to Downloads.
 //
 
 import SwiftUI
@@ -29,7 +29,6 @@ final class LibraryActions {
     var addLocation: () -> Void = {}
     var removeLocation: (LibraryStore.Folder) -> Void = { _ in }
     var pasteLink: () -> Void = {}
-    var openBrowser: () -> Void = {}
     var openDownloads: () -> Void = {}
     var openSettings: () -> Void = {}
 }
@@ -134,8 +133,6 @@ struct LibraryScreen: View {
                     model.scrollToTopRequest += 1
                 }, onDownloads: {
                     actions.openDownloads()
-                }, onBrowser: {
-                    actions.openBrowser()
                 })
                 .padding(.horizontal, 10)
                 // Just above the home indicator, as on Downloads.
@@ -459,7 +456,7 @@ private struct LibraryFirstRun: View {
                     .tracking(-0.5)
                     .foregroundStyle(Color.sText)
                     .multilineTextAlignment(.center)
-                Text("Save videos from the browser, add a link, or bring them in from the Files app. They play right here, even offline.")
+                Text("Add a link, bring videos in from the Files app, or add a folder where they already are. They play right here, even offline.")
                     .font(.sInter(15))
                     .foregroundStyle(Color.sText3)
                     .multilineTextAlignment(.center)
@@ -467,8 +464,7 @@ private struct LibraryFirstRun: View {
             }
 
             VStack(spacing: 10) {
-                HozonCapsuleButton(title: "Open browser", icon: .globe, prominent: true) { actions.openBrowser() }
-                HozonCapsuleButton(title: "Paste a link", icon: .link) { actions.pasteLink() }
+                HozonCapsuleButton(title: "Paste a link", icon: .link, prominent: true) { actions.pasteLink() }
                 HozonCapsuleButton(title: "Import from Files", icon: .upload) { actions.importFiles() }
                 HozonCapsuleButton(title: "Add a folder from Files", icon: .drive) { actions.addLocation() }
             }

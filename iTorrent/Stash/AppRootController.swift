@@ -2,11 +2,9 @@
 //  AppRootController.swift
 //  Hozon
 //
-//  Two homes, each its own navigation stack: the Library (videos, shows, folders; the app opens
-//  here) and Downloads (the downloads list, from which details and settings push in). The dock
-//  at the bottom of each switches between them. The browser is a full-screen cover over both:
-//  it slides up from the dock's Browser button and back down from the Downloads button on the
-//  browser's own dock. Tabs and pages stay loaded while it is down.
+//  Two homes, each its own navigation stack: the Library (your folders; the app opens here) and
+//  Downloads (the downloads list, from which details and settings push in). The dock at the
+//  bottom of each switches between them.
 //
 
 import Combine
@@ -34,13 +32,10 @@ final class DownloadsNavigationController: BaseNavigationController {
 final class AppRootController: UIViewController {
     private(set) static weak var current: AppRootController?
 
-    let browser = BrowserViewController()
     let library: BaseNavigationController
     let downloads: DownloadsNavigationController
-    /// The home on screen (under the browser, when it's up).
+    /// The home on screen.
     @Published private(set) var section: HozonSection = .library
-    /// The browser covers the homes.
-    @Published private(set) var isBrowserVisible = false
 
     init(downloadsRoot: UIViewController) {
         downloads = DownloadsNavigationController()
@@ -49,9 +44,6 @@ final class AppRootController: UIViewController {
         library.viewControllers = [LibraryViewController()]
         super.init(nibName: nil, bundle: nil)
         Self.current = self
-        // A full-screen cover: UIKit lays out both screens with the real safe areas.
-        browser.modalPresentationStyle = .fullScreen
-        browser.modalTransitionStyle = .coverVertical
     }
 
     @available(*, unavailable)
@@ -60,7 +52,6 @@ final class AppRootController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = SColor.bg
-
         attach(controller(for: section))
     }
 
@@ -82,11 +73,6 @@ final class AppRootController: UIViewController {
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        // Back on a home, however the browser went away.
-        if presentedViewController !== browser {
-            isBrowserVisible = false
-            browser.turnsUprightToClose = false
-        }
         repairHomeLayoutIfNeeded()
         // Anything still settling (a turn, the status bar coming back) gets a second look.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in self?.repairHomeLayoutIfNeeded() }
@@ -97,8 +83,8 @@ final class AppRootController: UIViewController {
         coordinator.animate(alongsideTransition: nil) { [weak self] _ in self?.repairHomeLayoutIfNeeded() }
     }
 
-    /// After a full-screen cover (the browser, the player) goes away, a home could come back with
-    /// a stale safe area, its bar up under the status bar. Putting it back in place recomputes it.
+    /// After the player goes away, a home could come back with a stale safe area, its bar up
+    /// under the status bar. Putting it back in place recomputes it.
     private func repairHomeLayoutIfNeeded() {
         guard let window = view.window, presentedViewController == nil else { return }
         let home = controller(for: section)
@@ -118,7 +104,7 @@ final class AppRootController: UIViewController {
     }
 
     // The homes stay upright on iPhone (turning them sideways and back left their tops under the
-    // status bar); the player and the browser turn on their own.
+    // status bar); the player turns on its own.
     override var supportedInterfaceOrientations: UIInterfaceOrientationMask {
         traitCollection.userInterfaceIdiom == .pad ? .all : .portrait
     }
@@ -126,7 +112,7 @@ final class AppRootController: UIViewController {
     override var childForStatusBarStyle: UIViewController? { controller(for: section) }
     override var childForHomeIndicatorAutoHidden: UIViewController? { controller(for: section) }
 
-    var isShowingDownloads: Bool { !isBrowserVisible && section == .downloads }
+    var isShowingDownloads: Bool { section == .downloads }
 
     private func controller(for section: HozonSection) -> UINavigationController {
         switch section {
@@ -137,7 +123,7 @@ final class AppRootController: UIViewController {
 
     // MARK: - Homes
 
-    /// Switches between the Library and Downloads (under the browser, if it's up).
+    /// Switches between the Library and Downloads.
     func select(_ section: HozonSection) {
         guard section != self.section else { return }
         let outgoing = controller(for: self.section)
@@ -162,83 +148,13 @@ final class AppRootController: UIViewController {
         UIAccessibility.post(notification: .screenChanged, argument: nil)
     }
 
-    // MARK: - Browser
-
-    /// Slides the browser up over the home. `completion` runs once it's on screen.
-    func showBrowser(animated: Bool = true, completion: (() -> Void)? = nil) {
-        browser.loadViewIfNeeded()
-        if let presented = presentedViewController, presented.isBeingDismissed {
-            // Still sliding away: open again once it's gone.
-            retry { $0.showBrowser(animated: animated, completion: completion) }
-            return
-        }
-        if presentedViewController === browser {
-            isBrowserVisible = true
-            // Close whatever covers the browser (a sheet opened from Downloads can't be there, but its own can).
-            if browser.presentedViewController != nil, !browser.isBeingPresented {
-                browser.dismiss(animated: animated) { completion?() }
-            } else {
-                completion?()
-            }
-            return
-        }
-        let present = { [weak self] in
-            guard let self else { return }
-            self.controller(for: self.section).view.endEditing(true)
-            self.isBrowserVisible = true
-            self.present(self.browser, animated: animated) {
-                UIAccessibility.post(notification: .screenChanged, argument: nil)
-                completion?()
-            }
-        }
-        // A sheet over the home goes first.
-        if presentedViewController != nil { dismiss(animated: false, completion: present) } else { present() }
-    }
-
-    /// Slides the browser down, back to the home under it.
-    func hideBrowser(animated: Bool = true, completion: (() -> Void)? = nil) {
-        guard presentedViewController === browser else {
-            isBrowserVisible = false
-            completion?()
-            return
-        }
-        if browser.isBeingPresented || browser.isBeingDismissed {
-            retry { $0.hideBrowser(animated: animated, completion: completion) }
-            return
-        }
-        browser.view.endEditing(true)
-        isBrowserVisible = false
-        turnBrowserUpright { [weak self] in
-            // Dismissing from here also closes anything the browser itself presented.
-            self?.dismiss(animated: animated) {
-                UIAccessibility.post(notification: .screenChanged, argument: nil)
-                completion?()
-            }
-        }
-    }
-
-    /// The browser can turn sideways, the homes can't (on iPhone). A sideways browser turns
-    /// upright before it goes, so the home under it never turns as it comes back (turning then
-    /// left its bar up under the status bar).
-    private func turnBrowserUpright(then action: @escaping () -> Void) {
-        guard traitCollection.userInterfaceIdiom != .pad, presentedViewController === browser,
-              let scene = browser.view.window?.windowScene, scene.interfaceOrientation.isLandscape else {
-            action()
-            return
-        }
-        browser.turnsUprightToClose = true
-        scene.requestGeometryUpdate(.iOS(interfaceOrientations: .portrait))
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.45, execute: action)
-    }
-
     // MARK: - Navigation
 
-    /// Brings Downloads to the front: closes the browser and anything presented.
+    /// Brings Downloads to the front: closes anything presented.
     /// `completion` runs once Downloads is visible, so a pushed screen slides in on top of it.
     func showDownloads(completion: (() -> Void)? = nil) {
         select(.downloads)
         guard let presented = presentedViewController else {
-            isBrowserVisible = false
             completion?()
             return
         }
@@ -246,24 +162,8 @@ final class AppRootController: UIViewController {
             retry { $0.showDownloads(completion: completion) }
             return
         }
-        isBrowserVisible = false
         downloads.view.endEditing(true)
-        // Only the browser is up: slide it down. Otherwise close everything at once.
-        let animated = presented === browser && browser.presentedViewController == nil && completion == nil
-        let close: () -> Void = { [weak self] in
-            self?.dismiss(animated: animated) { completion?() }
-        }
-        if presented === browser { turnBrowserUpright(then: close) } else { close() }
-    }
-
-    /// Opens `url` in a new browser tab. Returns false if there's no browser.
-    @discardableResult
-    static func openInBrowser(_ url: URL) -> Bool {
-        guard let current else { return false }
-        current.browser.loadViewIfNeeded()
-        current.browser.open(url, inNewTab: true)
-        current.showBrowser()
-        return true
+        dismiss(animated: false) { completion?() }
     }
 
     /// Runs `action` once a running present or dismiss has had time to finish.

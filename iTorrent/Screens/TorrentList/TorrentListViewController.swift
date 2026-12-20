@@ -3,7 +3,7 @@
 //  Hozon
 //
 //  Downloads: what's running now and filter chips above the list of downloads, Add (＋) in the
-//  bar, and the floating dock at the bottom (Library, Downloads, Browser).
+//  bar, and the floating dock at the bottom (Library, Downloads).
 //  Select (Edit) swaps the dock for a toolbar with batch actions.
 //
 //  Created by Daniil Vinogradov on 29/10/2023.
@@ -53,8 +53,6 @@ class TorrentListViewController<VM: TorrentListViewModel>: BaseViewController<VM
             AppRootController.current?.select(.library)
         }, onDownloads: { [weak self] in
             self?.scrollToTop()
-        }, onBrowser: { [weak self] in
-            self?.openBrowser()
         })
         let host = UIHostingController(rootView: dock)
         // The dock is placed from the window's inset (updateDockBottom). Left to itself, the hosting
@@ -66,8 +64,8 @@ class TorrentListViewController<VM: TorrentListViewModel>: BaseViewController<VM
     private lazy var emptyHost: UIHostingController<DownloadsEmptyView> = {
         let empty = DownloadsEmptyView(onPaste: { [weak self] in
             self?.newDownload()
-        }, onBrowse: { [weak self] in
-            self?.openBrowser()
+        }, onImport: {
+            AppRootController.current?.select(.library)
         })
         return UIHostingController(rootView: empty)
     }()
@@ -99,7 +97,6 @@ class TorrentListViewController<VM: TorrentListViewModel>: BaseViewController<VM
         // A large "Downloads" title, like Apple's own apps. Every screen pushed from here opts out (.never).
         navigationController?.navigationBar.prefersLargeTitles = true
         smoothlyDeselectRows(in: collectionView)
-        updateBrowserSummary()
     }
 
     override func viewSafeAreaInsetsDidChange() {
@@ -301,11 +298,6 @@ private extension TorrentListViewController {
 // MARK: - Actions
 
 private extension TorrentListViewController {
-    func openBrowser() {
-        UIImpactFeedbackGenerator(style: .light).impactOccurred()
-        AppRootController.current?.showBrowser()
-    }
-
     func scrollToTop() {
         collectionView.setContentOffset(CGPoint(x: 0, y: -collectionView.adjustedContentInset.top), animated: true)
     }
@@ -323,10 +315,6 @@ private extension TorrentListViewController {
         viewModel.category = category
     }
 
-    /// The dock's Browser button counts the browser's tabs and names the page it's on.
-    func updateBrowserSummary() {
-        HozonDockState.shared.refresh()
-    }
 
     func setDockHidden(_ hidden: Bool, animated: Bool) {
         let dock: UIView = dockHost.view
@@ -452,13 +440,6 @@ private extension TorrentListViewController {
             }
             .store(in: &cancellables)
 
-        if let root = AppRootController.current {
-            let session = root.browser.session
-            Publishers.CombineLatest3(session.$tabs, session.$selectedID, root.$isBrowserVisible)
-                .receive(on: DispatchQueue.main)
-                .sink { [weak self] _, _, _ in self?.updateBrowserSummary() }
-                .store(in: &cancellables)
-        }
     }
 }
 

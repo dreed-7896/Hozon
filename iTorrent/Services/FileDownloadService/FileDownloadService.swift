@@ -26,7 +26,7 @@ struct FileDownload: Codable, Identifiable {
     var title: String?
     /// `.hls` downloads an HLS stream segment by segment; nil means a plain file.
     var kind: Kind?
-    /// Extra request headers (Referer, User-Agent) captured from the browser.
+    /// Extra request headers (Referer, User-Agent) captured with the link.
     var headers: [String: String]?
     /// The site's picture for the video (player poster or og:image); saved by `PosterStore`.
     var poster: URL?

@@ -3,7 +3,7 @@
 //  Hozon
 //
 //  Hugeicons (stroke rounded, MIT, see docs/licenses) bundled as vector template images in
-//  Assets.xcassets/HugeIcons as "hi.<name>". Used across the browser instead of SF Symbols.
+//  Assets.xcassets/HugeIcons as "hi.<name>". Used across the app instead of SF Symbols.
 //
 
 import SwiftUI

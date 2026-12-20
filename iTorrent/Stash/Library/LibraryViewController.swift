@@ -46,8 +46,7 @@ final class LibraryViewController: UIViewController, HidesNavigationBar {
         super.viewWillAppear(animated)
         navigationController?.setNavigationBarHidden(true, animated: animated)
         navigationController?.setToolbarHidden(true, animated: animated)
-        HozonDockState.shared.refresh()
-        // Back from the player, a folder or the browser: pick up what changed.
+        // Back from the player or a folder: pick up what changed.
         if store.isLoaded { store.scheduleReload() }
     }
 
@@ -207,10 +206,6 @@ final class LibraryOperations: NSObject, UIDocumentPickerDelegate, QLPreviewCont
                 // Show it downloading.
                 AppRootController.current?.select(.downloads)
             }
-        }
-        actions.openBrowser = {
-            UIImpactFeedbackGenerator(style: .light).impactOccurred()
-            AppRootController.current?.showBrowser()
         }
         actions.openDownloads = {
             AppRootController.current?.select(.downloads)

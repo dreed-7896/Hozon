@@ -32,11 +32,6 @@ private extension PreferencesViewModel {
                 .sink { [unowned self] _ in
                     reload()
                 }
-            // Menus show a checkmark on the current choice; rebuild them when it changes.
-            BrowserStore.shared.$searchEngine.dropFirst().map { _ in () }
-                .merge(with: BrowserStore.shared.$autoClearMinutes.dropFirst().removeDuplicates().map { _ in () })
-                .receive(on: DispatchQueue.main)
-                .sink { [unowned self] _ in reload() }
         }
     }
 
@@ -59,36 +54,6 @@ private extension PreferencesViewModel {
             ]))
 #endif
             colorPickerVM
-        })
-
-        let browser = BrowserStore.shared
-        sections.append(.init(id: "browser", header: "Browser", footer: browser.autoClearMinutes >= 0
-            ? "History is cleared when you come back to Hozon after the chosen time away. Bookmarks and downloads stay."
-            : "Videos you start on a page play in Hozon's player, where you can also save them.") {
-            PRButtonViewModel(with: .init(title: "Search engine", value: browser.$searchEngine.map(\.title).eraseToAnyPublisher(), accessories: [
-                .popUpMenu(.init(title: "Search engine", children: SearchEngine.allCases.map { engine in
-                    UIAction(title: engine.title, state: browser.searchEngine == engine ? .on : .off) { _ in browser.searchEngine = engine }
-                }), options: .init(tintColor: .tintColor)),
-            ]))
-            PRSwitchViewModel(with: .init(title: "Block ads", value: Binding(get: { browser.adBlockEnabled }, set: { browser.adBlockEnabled = $0 })))
-            PRSwitchViewModel(with: .init(title: "Play videos in Hozon player", value: Binding(get: { browser.opensVideosInPlayer }, set: { browser.opensVideosInPlayer = $0 })))
-            PRSwitchViewModel(with: .init(title: "Dark pages", value: Binding(get: { browser.darkPages }, set: { browser.darkPages = $0 })))
-            PRButtonViewModel(with: .init(title: "Clear history", value: browser.$autoClearMinutes.map { BrowserStore.autoClearTitle($0) }.eraseToAnyPublisher(), accessories: [
-                .popUpMenu(.init(title: "Clear history after leaving Hozon", children: [-1, 0, 1, 5, 15, 30, 60, 240, 1440].map { minutes in
-                    UIAction(title: BrowserStore.autoClearTitle(minutes), state: browser.autoClearMinutes == minutes ? .on : .off) { _ in
-                        browser.autoClearMinutes = minutes
-                    }
-                } + [UIAction(title: "Custom…") { [unowned self] _ in
-                    textInput(title: "Clear history after", message: "Minutes away from Hozon.", placeholder: "10",
-                              defaultValue: browser.autoClearMinutes > 0 ? "\(browser.autoClearMinutes)" : nil, type: .numberPad) { result in
-                        guard let result, let minutes = Int(result), minutes >= 0 else { return }
-                        browser.autoClearMinutes = minutes
-                    }
-                }]), options: .init(tintColor: .tintColor)),
-            ]))
-            if browser.autoClearMinutes >= 0 {
-                PRSwitchViewModel(with: .init(title: "Close open tabs too", value: Binding(get: { browser.autoClearClosesTabs }, set: { browser.autoClearClosesTabs = $0 })))
-            }
         })
 
         sections.append(.init(id: "player", header: "Player", footer: "Off: the player has no Picture in Picture button.") {

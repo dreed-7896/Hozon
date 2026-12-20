@@ -499,10 +499,14 @@ private extension VLCPlayerViewController.VLCPlayerView {
         let insets = viewModel.playerSafeAreaInsets
         let side = max(insets.left, insets.right, 16) + 4
         return VStack(spacing: 0) {
-            HStack(alignment: .center, spacing: 12) {
-                closeButton
-                titleBlock(large: false)
-                trailingButtons
+            // Landscape has no status bar: the time sits at the top with the other controls.
+            VStack(spacing: 4) {
+                clockLabel
+                HStack(alignment: .center, spacing: 12) {
+                    closeButton
+                    titleBlock(large: false)
+                    trailingButtons
+                }
             }
             .playerControlArea()
             .opacity(isScrubbingTimeline ? 0 : 1)
@@ -526,9 +530,21 @@ private extension VLCPlayerViewController.VLCPlayerView {
             }
             .playerControlArea()
         }
-        .padding(.top, insets.top + 14)
+        .padding(.top, insets.top + 6)
         .padding(.bottom, insets.bottom + 4)
         .padding(.horizontal, side)
+    }
+
+    /// The time of day, updated each minute.
+    var clockLabel: some View {
+        SwiftUI.TimelineView(.everyMinute) { context in
+            Text(context.date, format: .dateTime.hour().minute())
+                .font(.sMono(13, .semibold))
+                .monospacedDigit()
+                .foregroundStyle(.white.opacity(0.9))
+                .shadow(color: .black.opacity(0.35), radius: 6, y: 1)
+        }
+        .accessibilityLabel("Time")
     }
 
     /// Portrait: the controls sit in the space above and below the picture instead of covering it.
